@@ -450,10 +450,10 @@ Migration acceptance rule:
 A rename is not complete until the old and new names both work.
 ```
 
-## 20. Cross-plane parity (JS ↔ Swift ↔ Android)
+## 20. Cross-plane parity (JS ↔ Swift ↔ Android ↔ Rust)
 
-The engine ships on three planes: the JS/TS core (`packages/core`), the Swift port (`swift/`), and the
-Kotlin/Android port (`android/`, foundation stage). The **conformance rule** is that at `depth: 0` a
+The engine ships on four planes: the JS/TS core (`packages/core`), the Swift port (`swift/`), the
+Kotlin/Android port (`android/`, foundation stage), and the f64 Rust port (`rust/`). The **conformance rule** is that at `depth: 0` a
 ported field and a JS field, given the same inputs, produce the same motion. Because the planes are
 hand-ported, parity must be *verified*, not trusted — historically
 it wasn't, and divergences (palette ramps #497, the scroll body-centre fix #509) surfaced as hand-fixed
@@ -464,22 +464,27 @@ loop. It has three models, built on the JS conformance runner (`packages/core/sr
 
 ### Model 1 — numeric conformance · **Status: shipped (#526)**
 
-The JS f64 engine emits **golden vectors**; every f32 port must reproduce them.
+The JS f64 engine emits **golden vectors**; every port must reproduce them.
 
 ```txt
 pnpm gen:golden            # JS fires the canonical forces at probe particles, writes frame-0
                            #   force deltas → swift/Tests/.../Fixtures/conformance-golden.json
 swift test                 # GoldenConformanceTests: Swift reproduces every dv within tolerance
 ./gradlew :fundamental-core:test  # GoldenConformanceTests: Kotlin/Android reproduces every dv
+cargo test --locked --workspace   # golden_conformance.rs (in rust/): Rust reproduces every dv
 pnpm check:golden          # CI gate (JS side): fail if the golden drifts from the JS math
 swift-{linux,macos}.yml    # CI gate (Swift side): fail if a Swift force drifts from the golden
 android.yml                # CI gate (Android side): fail if a Kotlin force drifts from the golden
+rust.yml                   # CI gate (Rust side): fail if a Rust force drifts from the golden
 ```
 
 - **One golden, every plane.** The fixture (`swift/Tests/.../Fixtures/conformance-golden.json`) is the
   single source of truth. Swift's test bundle carries it; the Android build's `syncGolden` Gradle task
   copies that exact file onto the Kotlin test classpath — so JS, Swift, and Android can never silently
   disagree, and a golden change re-checks all three (the `android.yml` paths trigger includes the fixture).
+  The Rust plane embeds its own copy (`rust/crates/fundamental-core/tests/fixtures/conformance-golden.json`),
+  written from the same payload by `scripts/gen-conformance-golden.mjs`; `rust.yml` re-runs on a fixture change.
+  Because Rust is f64 like JS, its tolerance is `1e-9 + 1e-9·|dv|`, not the f32 band below.
 - **Granularity is one apply, not a trajectory** — the ports are f32, JS is f64, so a single force
   application keeps drift sub-tolerance (`2e-4 + 1e-3·|dv|`) while still catching a wrong coefficient,
   missing leg, or sign flip. Integration over many frames diverges by design and is *not* asserted bit-wise.
