@@ -159,6 +159,15 @@ generalizing expansion family.
 |---|---|---|---|
 | 31 | [`31-behavioral-models-after-boids.md`](31-behavioral-models-after-boids.md) | **Substrate, Not Spectacle: Behavioral Models After Boids** | A source-grounded comparison with Reynolds' *Boids* (1987): shared mechanism (local neighborhoods, the three rules by name, spatial-hash neighbors), the per-axis better/worse/something-else verdict, the explainability↔arbitration tradeoff, and behavioral models as computation substrate. Comparison/positioning, not an empirical study. |
 
+## Applied papers (32–)
+
+Systems built outside this repository that read with Fundamental's kernels. The relationship is
+methodological, not evidential: a result here is not evidence for Fundamental's field model.
+
+| # | File | Title | Summary |
+|---|---|---|---|
+| 32 | [`32-relational-fe-graph.md`](32-relational-fe-graph.md) | **Relational Field Reading over a Household Evidence Graph** | A provenance-carrying graph over a household assistant's stores, read per viewer, with a deterministic who/what/where/when/why resolver ranked by Fundamental's world-time kernels. On a fictional household: 33/42 tuned and 11/17 held-out cases, 0 privacy leaks, no model in the loop, reproducible from [`artifacts/32-relational-fe-graph/`](artifacts/32-relational-fe-graph/README.md) (the fixture as the graph holds it, the per-viewer reader, the resolver, the evaluation, and the kernel port with golden vectors). The projection from raw stores is not published. The model-in-the-loop run was not done. |
+
 ## Conventions
 
 - **Audience & register.** Technical-preprint (arXiv) voice: precise, citable, honest about
