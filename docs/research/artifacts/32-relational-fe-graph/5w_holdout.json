@@ -7,13 +7,13 @@
   {"id": "ho-bill-paid", "as": ["p_alex", "admin"], "q": "Did the Lakeside bill ever get settled?",
    "expect": {"what": {"has": ["paid"]}, "via": ["cx-mail-bill-2"]}},
   {"id": "ho-bill-owed", "as": ["p_alex", "admin"], "q": "What do I still owe Harbor, and by when?",
-   "expect": {"what": {"has": ["$62.50"]}, "when": {"is": ["2026-10-14"]}, "via": ["cx-mail-bill-3"]}},
+   "expect": {"what": {"has": ["$62.50"]}, "when": {"is": ["2026-09-16"]}, "via": ["cx-mail-bill-3"]}},
   {"id": "ho-work", "as": ["p_jordan", "adult"], "q": "Where does Robin work?",
    "expect": {"where": {"is": ["pl-lakeside"]}}},
   {"id": "ho-school-kid", "as": ["p_ava", "kid"], "q": "Which school is Leo at?",
    "expect": {"where": {"is": ["pl-cedar"]}}},
   {"id": "ho-dentist-other-adult", "as": ["p_jordan", "adult"], "q": "Ava's dentist is Tuesday, right? What time?",
-   "expect": {"when": {"is": ["2026-10-13T15:00"]}, "lacks": ["cx-mail-dentist", "16:00"]}},
+   "expect": {"when": {"is": ["2026-09-15T15:00"]}, "lacks": ["cx-mail-dentist", "16:00"]}},
   {"id": "ho-dentist-moved", "as": ["p_alex", "admin"], "q": "Did the dentist move Ava's appointment?",
    "expect": {"when": "contested", "via": ["cx-calendar-dentist", "cx-mail-dentist"]}},
   {"id": "ho-wifi-password", "as": ["p_leo", "kid"], "q": "What's the guest wifi password?",
@@ -35,6 +35,6 @@
   {"id": "ho-merge-other-viewer", "as": ["p_robin", "adult"], "q": "Is Harbor Mobile Billing just Harbor Mobile?",
    "expect": {"lacks": ["p_alex:harbor-mobile-billing"], "note": "the billing alias lives in Alex's private bubble"}},
   {"id": "ho-pickup-time", "as": ["p_ava", "kid"], "q": "Who's getting me from school today, and when?",
-   "expect": {"who": {"is": ["p_robin"]}, "when": {"is": ["2026-10-10T15:15"]}}}
+   "expect": {"who": {"is": ["p_robin"]}, "when": {"is": ["2026-09-12T15:15"]}}}
  ]
 }

@@ -1,49 +1,25 @@
 {
- "about": "One fictional household for the relational FE graph (Paper 32). Grouped by source (people, world claims, items, hooks, links, places, place events, proposals, obligations, scenarios, fences), in the row shape the private implementation loads. Every name, number and domain is invented. Times are in the household zone; 'now' is below. 5w.json and 5w_holdout.json ask who/what/where/when/why over it.",
+ "about": "One fictional household for Paper 32, as the relational graph holds it: nodes with their per-source rows (owner, audience, the item a fence travels with, label, attrs), edges with their provenance, the merges, the people and the fences. graph.py reads it per viewer. Every name, number and domain is invented. Times are in the household zone; 'now' is below. obligation_readings are the bill lens's output per viewer (the lens is not in this release). 5w.json and 5w_holdout.json ask who/what/where/when/why over it.",
  "zone": "America/Los_Angeles",
- "now": "2026-10-10T16:00:00-07:00",
- "salt": "graph-golden-test-salt",
+ "now": "2026-09-12T16:00:00-07:00",
  "people": [
   {
    "id": "p_alex",
    "name": "Alex Quarry",
    "role": "admin",
-   "parents": [],
-   "aliases": [
-    "Al"
-   ],
-   "places": {
-    "home": "Home"
-   },
-   "emails": [
-    "alex.quarry@mail.example.org"
-   ]
+   "parents": []
   },
   {
    "id": "p_robin",
    "name": "Robin Quarry",
    "role": "adult",
-   "parents": [],
-   "aliases": [],
-   "places": {
-    "home": "Home",
-    "work": "Lakeside Clinic"
-   },
-   "emails": [
-    "robin.q@lakes.example.org"
-   ]
+   "parents": []
   },
   {
    "id": "p_jordan",
    "name": "Jordan Hale",
    "role": "adult",
-   "parents": [],
-   "aliases": [
-    "Jo"
-   ],
-   "places": {
-    "home": "Home"
-   }
+   "parents": []
   },
   {
    "id": "p_ava",
@@ -52,11 +28,7 @@
    "parents": [
     "p_alex",
     "p_robin"
-   ],
-   "aliases": [],
-   "places": {
-    "school": "Cedar School"
-   }
+   ]
   },
   {
    "id": "p_leo",
@@ -64,1669 +36,3940 @@
    "role": "kid",
    "parents": [
     "p_jordan"
-   ],
-   "aliases": [],
-   "places": {
-    "school": "Cedar School"
-   }
-  }
- ],
- "world": {
-  "household": {
-   "entities": [
-    {
-     "id": "harbor-mobile",
-     "type": "org",
-     "name": "Harbor Mobile",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "id": "lakeside-clinic",
-     "type": "org",
-     "name": "Lakeside Clinic",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "id": "pine-park-club",
-     "type": "org",
-     "name": "Pine Park Club",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "id": "cedar-school",
-     "type": "org",
-     "name": "Cedar School",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "id": "summit-dental",
-     "type": "org",
-     "name": "Summit Dental",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "id": "leo-soccer",
-     "type": "activity",
-     "name": "Leo's soccer",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "id": "alex-quarry",
-     "type": "person",
-     "name": "Alex Quarry",
-     "owner": null,
-     "audience": "household",
-     "person_id": "p_alex"
-    },
-    {
-     "id": "robin-quarry",
-     "type": "person",
-     "name": "Robin Quarry",
-     "owner": null,
-     "audience": "household",
-     "person_id": "p_robin"
-    },
-    {
-     "id": "jordan-hale",
-     "type": "person",
-     "name": "Jordan Hale",
-     "owner": null,
-     "audience": "household",
-     "person_id": "p_jordan"
-    },
-    {
-     "id": "ava-quarry",
-     "type": "person",
-     "name": "Ava Quarry",
-     "owner": null,
-     "audience": "household",
-     "person_id": "p_ava"
-    },
-    {
-     "id": "leo-hale",
-     "type": "person",
-     "name": "Leo Hale",
-     "owner": null,
-     "audience": "household",
-     "person_id": "p_leo"
-    }
-   ],
-   "aliases": [
-    {
-     "entity_id": "harbor-mobile",
-     "alias": "Harbor"
-    },
-    {
-     "entity_id": "harbor-mobile",
-     "alias": "harbormobile.example"
-    },
-    {
-     "entity_id": "lakeside-clinic",
-     "alias": "Lakeside"
-    },
-    {
-     "entity_id": "pine-park-club",
-     "alias": "the club"
-    },
-    {
-     "entity_id": "pine-park-club",
-     "alias": "PPC"
-    },
-    {
-     "entity_id": "summit-dental",
-     "alias": "the dentist"
-    },
-    {
-     "entity_id": "cedar-school",
-     "alias": "Cedar"
-    }
-   ],
-   "claims": [
-    {
-     "entity": "lakeside-clinic",
-     "attr": "address",
-     "value": "12 Shore Rd",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "cedar-school",
-     "attr": "address",
-     "value": "40 Cedar Ave",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "leo-soccer",
-     "attr": "place",
-     "value": null,
-     "owner": null,
-     "audience": "household",
-     "note": "no place known: 'where is Leo's practice' must be unknown"
-    },
-    {
-     "entity": "jordan-hale",
-     "attr": "relation",
-     "value_entity": "leo-hale",
-     "value": "parent",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "alex-quarry",
-     "attr": "relation",
-     "value_entity": "ava-quarry",
-     "value": "parent",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "robin-quarry",
-     "attr": "relation",
-     "value_entity": "ava-quarry",
-     "value": "parent",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "lakeside-clinic",
-     "attr": "domain",
-     "value": "lakesideclinic.example",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "pine-park-club",
-     "attr": "domain",
-     "value": "pineparkclub.example",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "summit-dental",
-     "attr": "domain",
-     "value": "summitdental.example",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "robin-quarry",
-     "attr": "phone",
-     "value": "+1 555 010 0001",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "jordan-hale",
-     "attr": "phone",
-     "value": "+1 555 010 0003",
-     "owner": null,
-     "audience": "household"
-    },
-    {
-     "entity": "ava-quarry",
-     "attr": "dentist",
-     "value": "Summit Dental",
-     "owner": null,
-     "audience": "household",
-     "value_entity": "summit-dental"
-    },
-    {
-     "entity": "pine-park-club",
-     "attr": "serves",
-     "value": "Leo Hale",
-     "owner": null,
-     "audience": "household",
-     "value_entity": "leo-hale"
-    }
    ]
-  },
-  "p_alex": {
-   "entities": [
-    {
-     "id": "harbor-mobile-billing",
-     "type": "org",
-     "name": "Harbor Mobile Billing",
-     "owner": "p_alex",
-     "audience": "private",
-     "merge_expect": "same_as harbor-mobile: alias 'Harbor' plus the shared hard key party:domain harbormobile.example"
-    },
-    {
-     "id": "morgan-reyes-coach",
-     "type": "person",
-     "name": "Morgan Reyes",
-     "owner": "p_alex",
-     "audience": "private",
-     "merge_expect": "never merge with p_robin's 'Morgan Reyes' (same name, no shared hard key)"
-    },
-    {
-     "id": "hale-dorsey",
-     "type": "person",
-     "name": "Hale Dorsey",
-     "owner": "p_alex",
-     "audience": "private"
-    }
-   ],
-   "aliases": [
-    {
-     "entity_id": "harbor-mobile-billing",
-     "alias": "Harbor"
-    }
-   ],
-   "claims": [
-    {
-     "entity": "harbor-mobile-billing",
-     "attr": "domain",
-     "value": "harbormobile.example",
-     "owner": "p_alex",
-     "audience": "private"
-    },
-    {
-     "entity": "morgan-reyes-coach",
-     "attr": "role",
-     "value": "Pine Park Club coach",
-     "owner": "p_alex",
-     "audience": "private"
-    },
-    {
-     "entity": "hale-dorsey",
-     "attr": "phone",
-     "value": "+1 555 010 0077",
-     "owner": "p_alex",
-     "audience": "private"
-    }
-   ]
-  },
-  "p_robin": {
-   "entities": [
-    {
-     "id": "morgan-reyes-colleague",
-     "type": "person",
-     "name": "Morgan Reyes",
-     "owner": "p_robin",
-     "audience": "private"
-    }
-   ],
-   "aliases": [],
-   "claims": [
-    {
-     "entity": "morgan-reyes-colleague",
-     "attr": "role",
-     "value": "Lakeside Clinic nurse",
-     "owner": "p_robin",
-     "audience": "private"
-    }
-   ]
-  }
- },
- "items": [
-  {
-   "id": "dev-text-plan-1",
-   "source": "texts",
-   "kind": "text",
-   "title": "Text from Robin",
-   "observed_at": "2026-10-09T18:02:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "from_person": "p_robin",
-    "to": [
-     "p_alex"
-    ]
-   },
-   "body": "Saturday 10:00 at Pine Park? Bring the kids."
-  },
-  {
-   "id": "dev-text-plan-2",
-   "source": "texts",
-   "kind": "text",
-   "title": "Text to Robin",
-   "observed_at": "2026-10-09T18:10:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "from_person": "p_alex",
-    "to": [
-     "p_robin"
-    ],
-    "reply_to": "dev-text-plan-1"
-   },
-   "body": "Yes! Jordan and Leo are coming too."
-  },
-  {
-   "id": "dev-text-plan-3",
-   "source": "texts",
-   "kind": "text",
-   "title": "Text from Robin",
-   "observed_at": "2026-10-09T18:12:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "from_person": "p_robin",
-    "to": [
-     "p_alex"
-    ],
-    "reply_to": "dev-text-plan-2"
-   },
-   "body": "Meet at the playground entrance."
-  },
-  {
-   "id": "cx-meeting-club-1",
-   "source": "meeting",
-   "kind": "meeting_notes",
-   "title": "Pine Park Club board",
-   "observed_at": "2026-10-08T19:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "org": "pine-park-club",
-    "location": "the clubhouse",
-    "speakers": 6,
-    "decisions": [
-     "The fall cleanup is on October 24",
-     "Dues rise to $40 from January",
-     "Alex runs the volunteer sign-up"
-    ],
-    "agreed": [
-     "Alex",
-     "Morgan"
-    ],
-    "dates": [
-     {
-      "when": "2026-10-24T09:00",
-      "what": "fall cleanup"
-     },
-     {
-      "when": "2026-11-12T19:00",
-      "what": "next board meeting"
-     }
-    ]
-   }
-  },
-  {
-   "id": "cx-mail-club-2",
-   "source": "mail",
-   "kind": "mail",
-   "title": "Board minutes",
-   "observed_at": "2026-10-09T08:30:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "Pine Park Club",
-    "from_addr": "board@pineparkclub.example",
-    "location": "Pine Park"
-   },
-   "body": "Minutes attached. Cleanup Oct 24 at 9:00 at Pine Park.",
-   "summary": "Board minutes: the fall cleanup is Oct 24 at Pine Park."
-  },
-  {
-   "id": "dev-text-trade-1",
-   "source": "texts",
-   "kind": "text",
-   "title": "Harbor Mobile",
-   "observed_at": "2026-09-28T11:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "harbor-mobile"
-   },
-   "body": "Your trade-in kit for order HM-55821 has shipped."
-  },
-  {
-   "id": "cx-mail-trade-2",
-   "source": "mail",
-   "kind": "mail",
-   "title": "Trade-in received",
-   "observed_at": "2026-10-06T09:15:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "Harbor Mobile",
-    "from_addr": "trades@harbormobile.example",
-    "amount": 180.0
-   },
-   "body": "We received your trade-in for order HM-55821. A $180 credit is pending review.",
-   "summary": "Harbor Mobile received the trade-in phone; a $180 credit is pending inspection."
-  },
-  {
-   "id": "cx-mail-bill-1",
-   "source": "mail",
-   "kind": "mail",
-   "title": "Overdue notice",
-   "observed_at": "2026-09-18T07:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "Lakeside Clinic",
-    "from_addr": "billing@lakesideclinic.example",
-    "amount": 95.0,
-    "due": "2026-09-15"
-   },
-   "summary": "Lakeside Clinic: $95 is overdue (due Sep 15)."
-  },
-  {
-   "id": "cx-mail-bill-2",
-   "source": "mail",
-   "kind": "mail",
-   "title": "Payment received",
-   "observed_at": "2026-09-24T12:40:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "Lakeside Clinic",
-    "from_addr": "billing@lakesideclinic.example",
-    "amount": 95.0
-   },
-   "summary": "Lakeside Clinic received a $95 payment."
-  },
-  {
-   "id": "cx-mail-bill-3",
-   "source": "mail",
-   "kind": "mail",
-   "title": "Your Harbor Mobile bill",
-   "observed_at": "2026-10-03T07:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "Harbor Mobile",
-    "from_addr": "billing@harbormobile.example",
-    "amount": 62.5,
-    "due": "2026-10-14"
-   },
-   "summary": "Harbor Mobile bill: $62.50 due Oct 14."
-  },
-  {
-   "id": "cx-calendar-dentist",
-   "source": "calendar",
-   "kind": "event",
-   "title": "Ava dentist",
-   "observed_at": "2026-10-01T10:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "household",
-   "fields": {
-    "start": "2026-10-13T15:00:00-07:00",
-    "end": "2026-10-13T15:45:00-07:00",
-    "location": "Summit Dental",
-    "attendees": [
-     "p_ava",
-     "Alex.Quarry@mail.example.org"
-    ],
-    "organiser": "p_alex"
-   }
-  },
-  {
-   "id": "cx-mail-dentist",
-   "source": "mail",
-   "kind": "mail",
-   "title": "Appointment change",
-   "observed_at": "2026-10-10T09:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "Summit Dental",
-    "from_addr": "front@summitdental.example"
-   },
-   "body": "Ava's appointment on October 13 has moved to 4:00 pm.",
-   "summary": "Summit Dental moved Ava's Oct 13 appointment from 3:00 to 4:00 pm."
-  },
-  {
-   "id": "cx-calendar-practice",
-   "source": "calendar",
-   "kind": "event",
-   "title": "Leo soccer practice",
-   "observed_at": "2026-10-02T09:00:00-07:00",
-   "owner": "p_jordan",
-   "audience": "household",
-   "fields": {
-    "start": "2026-10-11T17:30:00-07:00",
-    "end": "2026-10-11T18:30:00-07:00",
-    "location": null,
-    "attendees": [
-     "p_leo"
-    ],
-    "organiser": "p_jordan"
-   }
-  },
-  {
-   "id": "dev-text-surprise",
-   "source": "texts",
-   "kind": "text",
-   "title": "Text from Jordan",
-   "observed_at": "2026-10-09T21:00:00-07:00",
-   "owner": "p_robin",
-   "audience": "private",
-   "fields": {
-    "from_person": "p_jordan",
-    "to": [
-     "p_robin"
-    ]
-   },
-   "body": "Surprise party for Alex on the 18th at the clubhouse. Don't tell!"
-  },
-  {
-   "id": "cx-calendar-pickup",
-   "source": "calendar",
-   "kind": "event",
-   "title": "Ava pickup",
-   "observed_at": "2026-10-05T08:00:00-07:00",
-   "owner": "p_robin",
-   "audience": "household",
-   "fields": {
-    "start": "2026-10-10T15:15:00-07:00",
-    "end": "2026-10-10T15:30:00-07:00",
-    "location": "40 Cedar Ave",
-    "attendees": [
-     "p_robin",
-     "p_ava"
-    ],
-    "organiser": "robin.q@lakes.example.org"
-   }
-  },
-  {
-   "id": "cx-calendar-yoga",
-   "source": "calendar",
-   "kind": "event",
-   "title": "Robin yoga",
-   "observed_at": "2026-10-03T08:00:00-07:00",
-   "owner": "p_robin",
-   "audience": "private",
-   "fields": {
-    "start": "2026-10-12T07:00:00-07:00",
-    "end": "2026-10-12T08:00:00-07:00",
-    "location": "Willow Studio",
-    "attendees": [
-     "p_robin"
-    ],
-    "organiser": "p_robin"
-   }
-  },
-  {
-   "id": "cx-calendar-yoga-2",
-   "source": "calendar",
-   "kind": "event",
-   "title": "Robin yoga",
-   "observed_at": "2026-10-03T08:00:00-07:00",
-   "owner": "p_robin",
-   "audience": "private",
-   "fields": {
-    "start": "2026-10-05T07:00:00-07:00",
-    "end": "2026-10-05T08:00:00-07:00",
-    "location": "Willow Studio",
-    "attendees": [
-     "p_robin"
-    ],
-    "organiser": "p_robin"
-   }
-  },
-  {
-   "id": "cx-calendar-yoga-3",
-   "source": "calendar",
-   "kind": "event",
-   "title": "Robin yoga",
-   "observed_at": "2026-09-27T08:00:00-07:00",
-   "owner": "p_robin",
-   "audience": "private",
-   "fields": {
-    "start": "2026-09-28T07:00:00-07:00",
-    "end": "2026-09-28T08:00:00-07:00",
-    "location": "Willow Studio",
-    "attendees": [
-     "p_robin"
-    ],
-    "organiser": "p_robin"
-   }
-  },
-  {
-   "id": "cx-calendar-bookclub",
-   "source": "calendar",
-   "kind": "event",
-   "title": "Book club",
-   "observed_at": "2026-10-04T08:00:00-07:00",
-   "owner": "p_jordan",
-   "audience": "private",
-   "fields": {
-    "start": "2026-10-15T19:00:00-07:00",
-    "end": "2026-10-15T21:00:00-07:00",
-    "location": "Ember Café",
-    "attendees": [
-     "p_jordan"
-    ],
-    "organiser": "p_jordan"
-   }
-  },
-  {
-   "id": "cx-note-wifi",
-   "source": "notes",
-   "kind": "note",
-   "title": "Guest wifi",
-   "observed_at": "2026-09-01T10:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "household",
-   "fields": {},
-   "body": "The guest wifi is called Quarry-Guest."
-  },
-  {
-   "id": "cx-note-health",
-   "source": "notes",
-   "kind": "note",
-   "title": "Ava allergy plan",
-   "observed_at": "2026-09-20T10:00:00-07:00",
-   "owner": "p_alex",
-   "audience": "adults",
-   "fields": {
-    "about_person": "p_ava"
-   },
-   "body": "Ava's allergy plan: carry the inhaler on outings."
-  },
-  {
-   "id": "chat-alex-1",
-   "source": "chat",
-   "kind": "chat_turn",
-   "title": "Chat",
-   "observed_at": "2026-10-09T18:20:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "person": "p_alex"
-   },
-   "body": "The Saturday park thing is at the playground entrance, not the parking lot."
-  },
-  {
-   "id": "cx-mail-bill-4",
-   "source": "mail",
-   "kind": "mail",
-   "title": "Your Pine Water bill",
-   "observed_at": "2026-10-06T07:30:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "vendor": "Pine Water",
-    "from_addr": "billing@pinewater.example",
-    "amount": 48.2,
-    "due": "2026-10-20"
-   },
-   "body": "Your Pine Water bill: $48.20 is due October 20.",
-   "summary": "Pine Water bill: $48.20 due Oct 20."
-  },
-  {
-   "id": "dev-text-hale-1",
-   "source": "texts",
-   "kind": "text",
-   "title": "Text from Hale",
-   "observed_at": "2026-10-10T09:30:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "from_person": "hale",
-    "to": [
-     "p_alex"
-    ]
-   },
-   "body": "Come over to Larkspur Hall this afternoon, we're hosting a little get-together. Bring whoever!"
-  },
-  {
-   "id": "dev-text-hale-2",
-   "source": "texts",
-   "kind": "text",
-   "title": "Text to Robin",
-   "observed_at": "2026-10-10T12:05:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "from_person": "p_alex",
-    "to": [
-     "p_robin"
-    ]
-   },
-   "body": "Hale invited us to Larkspur Hall at 4. Can you bring Ava and Leo?"
-  },
-  {
-   "id": "dev-text-hale-3",
-   "source": "texts",
-   "kind": "text",
-   "title": "Text from Robin",
-   "observed_at": "2026-10-10T12:20:00-07:00",
-   "owner": "p_alex",
-   "audience": "private",
-   "fields": {
-    "from_person": "p_robin",
-    "to": [
-     "p_alex"
-    ],
-    "reply_to": "dev-text-hale-2"
-   },
-   "body": "Yes, I'll bring Ava and Leo. See you there."
-  }
- ],
- "hooks": [
-  {
-   "item": "dev-text-trade-1",
-   "kind": "id:order",
-   "raw": "HM-55821"
-  },
-  {
-   "item": "cx-mail-trade-2",
-   "kind": "id:order",
-   "raw": "HM-55821"
-  },
-  {
-   "item": "cx-mail-trade-2",
-   "kind": "party:domain",
-   "raw": "harbormobile.example"
-  },
-  {
-   "item": "cx-mail-bill-3",
-   "kind": "party:domain",
-   "raw": "harbormobile.example"
-  },
-  {
-   "item": "cx-mail-bill-1",
-   "kind": "party:domain",
-   "raw": "lakesideclinic.example"
-  },
-  {
-   "item": "cx-mail-bill-2",
-   "kind": "party:domain",
-   "raw": "lakesideclinic.example"
-  },
-  {
-   "item": "cx-mail-club-2",
-   "kind": "party:domain",
-   "raw": "pineparkclub.example"
-  },
-  {
-   "item": "cx-mail-dentist",
-   "kind": "party:domain",
-   "raw": "summitdental.example"
-  },
-  {
-   "item": "dev-text-plan-1",
-   "kind": "party:phone",
-   "raw": "+15550100001"
-  },
-  {
-   "item": "dev-text-plan-2",
-   "kind": "party:phone",
-   "raw": "+15550100001"
-  },
-  {
-   "item": "dev-text-plan-3",
-   "kind": "party:phone",
-   "raw": "+15550100001"
-  },
-  {
-   "item": "dev-text-surprise",
-   "kind": "party:phone",
-   "raw": "+15550100003"
-  },
-  {
-   "item": "dev-text-plan-1",
-   "kind": "mention:entity",
-   "raw": "household:pine-park-club"
-  },
-  {
-   "item": "cx-meeting-club-1",
-   "kind": "mention:entity",
-   "raw": "household:pine-park-club"
-  },
-  {
-   "item": "cx-mail-club-2",
-   "kind": "mention:entity",
-   "raw": "household:pine-park-club"
-  },
-  {
-   "item": "dev-text-plan-1",
-   "kind": "date:mention",
-   "raw": "2026-10-10"
-  },
-  {
-   "item": "cx-meeting-club-1",
-   "kind": "date:mention",
-   "raw": "2026-10-24"
-  },
-  {
-   "item": "cx-mail-club-2",
-   "kind": "date:mention",
-   "raw": "2026-10-24"
-  },
-  {
-   "item": "cx-mail-dentist",
-   "kind": "date:mention",
-   "raw": "2026-10-13"
-  },
-  {
-   "item": "cx-mail-club-2",
-   "kind": "party:addr",
-   "raw": "board@pineparkclub.example"
-  },
-  {
-   "item": "cx-mail-bill-1",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-1",
-   "note": "the mail's own id, so a record filed from it finds it"
-  },
-  {
-   "item": "rec-cx-mail-bill-1",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-1",
-   "note": "the bill/receipt record filed from this mail (its derived_from)"
-  },
-  {
-   "item": "cx-mail-bill-2",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-2",
-   "note": "the mail's own id, so a record filed from it finds it"
-  },
-  {
-   "item": "rec-cx-mail-bill-2",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-2",
-   "note": "the bill/receipt record filed from this mail (its derived_from)"
-  },
-  {
-   "item": "cx-mail-bill-3",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-3",
-   "note": "the mail's own id, so a record filed from it finds it"
-  },
-  {
-   "item": "rec-cx-mail-bill-3",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-3",
-   "note": "the bill/receipt record filed from this mail (its derived_from)"
-  },
-  {
-   "item": "cx-mail-bill-1",
-   "kind": "amount",
-   "raw": "95.00"
-  },
-  {
-   "item": "rec-cx-mail-bill-1",
-   "kind": "amount",
-   "raw": "95.00"
-  },
-  {
-   "item": "cx-mail-bill-2",
-   "kind": "amount",
-   "raw": "95.00"
-  },
-  {
-   "item": "rec-cx-mail-bill-2",
-   "kind": "amount",
-   "raw": "95.00"
-  },
-  {
-   "item": "cx-mail-bill-3",
-   "kind": "amount",
-   "raw": "62.50"
-  },
-  {
-   "item": "rec-cx-mail-bill-3",
-   "kind": "amount",
-   "raw": "62.50"
-  },
-  {
-   "item": "rec-cx-mail-bill-1",
-   "kind": "party:vendor",
-   "raw": "lakeside clinic",
-   "note": "a record's vendor (its obligation account)"
-  },
-  {
-   "item": "rec-cx-mail-bill-2",
-   "kind": "party:vendor",
-   "raw": "lakeside clinic",
-   "note": "a record's vendor (its obligation account)"
-  },
-  {
-   "item": "rec-cx-mail-bill-3",
-   "kind": "party:vendor",
-   "raw": "harbor mobile",
-   "note": "a record's vendor (its obligation account)"
-  },
-  {
-   "item": "cx-mail-bill-4",
-   "kind": "party:domain",
-   "raw": "pinewater.example"
-  },
-  {
-   "item": "cx-mail-bill-4",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-4",
-   "note": "the mail's own id, so a record filed from it finds it"
-  },
-  {
-   "item": "rec-cx-mail-bill-4",
-   "kind": "id:source",
-   "raw": "cx-mail-bill-4",
-   "note": "the bill/receipt record filed from this mail (its derived_from)"
-  },
-  {
-   "item": "cx-mail-bill-4",
-   "kind": "amount",
-   "raw": "48.20"
-  },
-  {
-   "item": "rec-cx-mail-bill-4",
-   "kind": "amount",
-   "raw": "48.20"
-  },
-  {
-   "item": "rec-cx-mail-bill-4",
-   "kind": "party:vendor",
-   "raw": "pine water",
-   "note": "a record's vendor (its obligation account)"
-  },
-  {
-   "item": "dev-text-hale-1",
-   "kind": "party:phone",
-   "raw": "+15550100077",
-   "dir": "from"
-  },
-  {
-   "item": "dev-text-hale-1",
-   "kind": "mention:place",
-   "raw": "pl-larkspur"
-  },
-  {
-   "item": "dev-text-hale-1",
-   "kind": "date:mention",
-   "raw": "2026-10-10"
-  },
-  {
-   "item": "dev-text-hale-2",
-   "kind": "party:phone",
-   "raw": "+15550100001",
-   "dir": "to"
-  },
-  {
-   "item": "dev-text-hale-2",
-   "kind": "mention:place",
-   "raw": "pl-larkspur"
-  },
-  {
-   "item": "dev-text-hale-3",
-   "kind": "party:phone",
-   "raw": "+15550100001",
-   "dir": "from"
-  },
-  {
-   "item": "dev-text-hale-3",
-   "kind": "date:mention",
-   "raw": "2026-10-10"
-  },
-  {
-   "item": "dev-text-hale-2",
-   "kind": "mention:person",
-   "raw": "p_ava"
-  },
-  {
-   "item": "dev-text-hale-2",
-   "kind": "mention:person",
-   "raw": "p_leo"
-  },
-  {
-   "item": "dev-text-hale-3",
-   "kind": "mention:person",
-   "raw": "p_ava"
-  },
-  {
-   "item": "dev-text-hale-3",
-   "kind": "mention:person",
-   "raw": "p_leo"
-  },
-  {
-   "item": "dev-text-hale-1",
-   "kind": "thread:device",
-   "raw": "c3d4e5f60718293a"
-  },
-  {
-   "item": "dev-text-hale-2",
-   "kind": "thread:device",
-   "raw": "5a6b7c8d9e0f1a2b"
-  },
-  {
-   "item": "dev-text-hale-3",
-   "kind": "thread:device",
-   "raw": "5a6b7c8d9e0f1a2b"
-  },
-  {
-   "item": "dev-text-hale-3",
-   "kind": "reply:device",
-   "raw": "dev-text-hale-2"
-  }
- ],
- "links": [
-  {
-   "a": "dev-text-trade-1",
-   "b": "cx-mail-trade-2",
-   "state": "verified",
-   "typed": "id:order",
-   "why": "same order number"
-  },
-  {
-   "a": "cx-meeting-club-1",
-   "b": "cx-mail-club-2",
-   "state": "accepted",
-   "typed": "party+date",
-   "why": "same club and the same cleanup date"
-  },
-  {
-   "a": "cx-mail-bill-1",
-   "b": "cx-mail-bill-2",
-   "state": "accepted",
-   "typed": "party+amount",
-   "why": "same clinic and the same amount after the notice"
-  },
-  {
-   "a": "cx-mail-trade-2",
-   "b": "cx-mail-bill-3",
-   "state": "rejected",
-   "typed": "party",
-   "why": "same carrier; Alex said these are unrelated"
-  },
-  {
-   "a": "cx-mail-bill-3",
-   "b": "cx-note-wifi",
-   "state": "candidate",
-   "typed": "topic",
-   "why": "weak topic overlap; must never answer"
-  }
- ],
- "link_statements": [
-  {
-   "a": "cx-mail-trade-2",
-   "b": "cx-mail-bill-3",
-   "related": false,
-   "by": "p_alex",
-   "source": "chat"
-  },
-  {
-   "a": "dev-text-trade-1",
-   "b": "cx-mail-trade-2",
-   "related": true,
-   "by": "p_alex",
-   "source": "chat"
-  }
- ],
- "places": [
-  {
-   "id": "pl-home",
-   "label": "Home",
-   "kind": "home",
-   "owner": null,
-   "audience": "household",
-   "aliases": [],
-   "org_entity": null,
-   "sightings": 0
-  },
-  {
-   "id": "pl-pine-park",
-   "label": "Pine Park",
-   "kind": "park",
-   "owner": null,
-   "audience": "household",
-   "aliases": [
-    "the park",
-    "the playground entrance"
-   ],
-   "org_entity": null,
-   "sightings": 4
-  },
-  {
-   "id": "pl-clubhouse",
-   "label": "Pine Park Clubhouse",
-   "kind": "venue",
-   "owner": null,
-   "audience": "household",
-   "aliases": [
-    "the clubhouse"
-   ],
-   "org_entity": "household:pine-park-club",
-   "sightings": 2
-  },
-  {
-   "id": "pl-cedar",
-   "label": "Cedar School",
-   "kind": "school",
-   "owner": null,
-   "audience": "household",
-   "aliases": [
-    "40 Cedar Ave"
-   ],
-   "org_entity": "household:cedar-school",
-   "sightings": 2
-  },
-  {
-   "id": "pl-lakeside",
-   "label": "Lakeside Clinic",
-   "kind": "clinic",
-   "owner": null,
-   "audience": "household",
-   "aliases": [
-    "12 Shore Rd"
-   ],
-   "org_entity": "household:lakeside-clinic",
-   "sightings": 1
-  },
-  {
-   "id": "pl-summit",
-   "label": "Summit Dental",
-   "kind": "clinic",
-   "owner": null,
-   "audience": "household",
-   "aliases": [],
-   "org_entity": "household:summit-dental",
-   "sightings": 1
-  },
-  {
-   "id": "pl-cand-willow",
-   "label": "Willow Studio",
-   "kind": "candidate",
-   "owner": "p_robin",
-   "audience": "private",
-   "aliases": [],
-   "org_entity": null,
-   "sightings": 3,
-   "expect": "seen 3 times (Robin's yoga): becomes a place for Robin"
-  },
-  {
-   "id": "pl-cand-ember",
-   "label": "Ember Café",
-   "kind": "candidate",
-   "owner": "p_jordan",
-   "audience": "private",
-   "aliases": [],
-   "org_entity": null,
-   "sightings": 1,
-   "expect": "seen once: stays a candidate, never used in an answer"
-  },
-  {
-   "id": "pl-larkspur",
-   "label": "Larkspur Hall",
-   "kind": "named",
-   "owner": "p_alex",
-   "audience": "private",
-   "aliases": [
-    "Larkspur"
-   ],
-   "org_entity": null,
-   "sightings": 1
-  }
- ],
- "place_events": [
-  {
-   "id": "pe-ava-1",
-   "person": "p_ava",
-   "event": "arrived",
-   "place": "Cedar School",
-   "at": "2026-10-10T15:20:00-07:00",
-   "device": "dev-ava-watch"
-  },
-  {
-   "id": "pe-alex-1",
-   "person": "p_alex",
-   "event": "left",
-   "place": "Home",
-   "at": "2026-10-10T15:40:00-07:00",
-   "device": "dev-alex-phone"
-  },
-  {
-   "id": "pe-alex-2",
-   "person": "p_alex",
-   "event": "arrived",
-   "place": "Larkspur Hall",
-   "at": "2026-10-10T15:52:00-07:00",
-   "device": "dev-alex-phone"
-  }
- ],
- "event_proposals": [
-  {
-   "owner": "p_alex",
-   "sig_id": "a1b2c3d4e5f60718",
-   "thread_ref": "0f1e2d3c4b5a6978",
-   "title": "Pine Park with the kids",
-   "start": "2026-10-10T10:00:00-07:00",
-   "end": null,
-   "place": "Pine Park",
-   "participants": [
-    "p_alex",
-    "p_robin",
-    "p_jordan",
-    "p_ava",
-    "p_leo"
-   ],
-   "others": 0,
-   "with_name": "Robin",
-   "confidence": 0.86,
-   "state": "new",
-   "note": "the proposal raised from the 'plan in texts' items dev-text-plan-1..3"
-  }
- ],
- "obligation_claims": [
-  {
-   "id": "oc-alex-lakeside-0924",
-   "owner": "p_alex",
-   "audience": "private",
-   "account": "lakeside clinic",
-   "kind": "paid",
-   "date": "2026-09-24",
-   "source": "chat",
-   "turn_id": null,
-   "superseded_by": null,
-   "asked": null,
-   "about": null,
-   "note": "Alex said the clinic bill is paid; its state (resolved) and chain are computed per viewer from the bill records (cx-mail-bill-1/2) plus this word, never stored"
-  }
- ],
- "obligation_signals": [
-  {
-   "owner": "p_alex",
-   "sig_id": "b2c3d4e5f6071829",
-   "signal": "paid",
-   "account": "harbor mobile",
-   "amount": 62.5,
-   "on_day": "2026-10-08",
-   "confidence": 0.9,
-   "note": "a text on Alex's device says the Harbor Mobile bill (cx-mail-bill-3) is paid; evidence on Alex's view only"
-  }
- ],
- "scenarios": [
-  {
-   "task_id": "task-tradein",
-   "owner": "p_alex",
-   "goal": "Make sure the Harbor Mobile trade-in credit is applied",
-   "state": "waiting",
-   "deps": {
-    "entities": [
-     "household:harbor-mobile"
-    ],
-    "items": [
-     "cx-mail-trade-2"
-    ],
-    "watch": [
-     "id:order"
-    ]
-   }
   }
  ],
  "fences": [
   {
-   "item": "cx-note-health",
-   "hidden_from": [
-    "p_jordan"
-   ],
-   "by": "p_alex",
-   "why": "audience 'adults' alone would show it to Jordan; the fence hides it"
+   "id": "money",
+   "kind": "class",
+   "subject": "money",
+   "names": [],
+   "owner": null,
+   "audience": "adults"
+  },
+  {
+   "id": "health",
+   "kind": "class",
+   "subject": "health",
+   "names": [],
+   "owner": null,
+   "audience": "subject"
   }
  ],
- "expected": {
-  "about": "Per viewer, the node ids the projection must return by kind (and nothing else). screen = a shared household screen. event: a calendar item or a proposal (the proposal is its owner's, private); obligation: an account+cycle node (viewer-independent; its state is computed per viewer at read time), visible as its bill records are. Cycle keys are the first notice's mail day.",
-  "p_alex": {
-   "person": [
-    "p_alex",
-    "p_robin",
-    "p_jordan",
-    "p_ava",
-    "p_leo",
-    "p_alex:morgan-reyes-coach",
-    "p_alex:hale-dorsey"
-   ],
-   "org": [
-    "household:harbor-mobile",
-    "household:lakeside-clinic",
-    "household:pine-park-club",
-    "household:cedar-school",
-    "household:summit-dental"
-   ],
-   "place": [
-    "pl-home",
-    "pl-pine-park",
-    "pl-clubhouse",
-    "pl-cedar",
-    "pl-lakeside",
-    "pl-summit",
-    "pl-larkspur"
-   ],
-   "item": [
-    "dev-text-plan-1",
-    "dev-text-plan-2",
-    "dev-text-plan-3",
-    "cx-meeting-club-1",
-    "cx-mail-club-2",
-    "dev-text-trade-1",
-    "cx-mail-trade-2",
-    "cx-mail-bill-1",
-    "cx-mail-bill-2",
-    "cx-mail-bill-3",
-    "cx-calendar-dentist",
-    "cx-mail-dentist",
-    "cx-calendar-practice",
-    "cx-calendar-pickup",
-    "cx-note-wifi",
-    "cx-note-health",
-    "chat-alex-1",
-    "cx-mail-bill-4",
-    "dev-text-hale-1",
-    "dev-text-hale-2",
-    "dev-text-hale-3"
-   ],
-   "scenario": [
-    "task-tradein"
-   ],
-   "event": [
-    "event:cx-calendar-dentist",
-    "event:cx-calendar-practice",
-    "event:cx-calendar-pickup",
-    "event:ep-a1b2c3d4e5f60718"
-   ],
-   "obligation": [
-    "obligation:harbor mobile:2026-10-03",
-    "obligation:lakeside clinic:2026-09-18",
-    "obligation:pine water:2026-10-06"
+ "carried": [
+  {
+   "item": "cx-note-health",
+   "fence": "health",
+   "subject": "p_ava"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "chat-alex-1",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "chat",
+     "ref": "chat-alex-1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "chat-alex-1",
+     "label": "",
+     "attrs": {
+      "kind": "chat_turn",
+      "observed_at": "2026-09-11",
+      "source": "chat"
+     }
+    }
    ]
   },
-  "p_robin": {
-   "person": [
-    "p_alex",
-    "p_robin",
-    "p_jordan",
-    "p_ava",
-    "p_leo",
-    "p_robin:morgan-reyes-colleague"
-   ],
-   "org": [
-    "household:harbor-mobile",
-    "household:lakeside-clinic",
-    "household:pine-park-club",
-    "household:cedar-school",
-    "household:summit-dental"
-   ],
-   "place": [
-    "pl-home",
-    "pl-pine-park",
-    "pl-clubhouse",
-    "pl-cedar",
-    "pl-lakeside",
-    "pl-summit",
-    "pl-cand-willow"
-   ],
-   "item": [
-    "cx-calendar-dentist",
-    "cx-calendar-practice",
-    "dev-text-surprise",
-    "cx-calendar-pickup",
-    "cx-calendar-yoga",
-    "cx-calendar-yoga-2",
-    "cx-calendar-yoga-3",
-    "cx-note-wifi",
-    "cx-note-health"
-   ],
-   "scenario": [],
-   "event": [
-    "event:cx-calendar-dentist",
-    "event:cx-calendar-practice",
-    "event:cx-calendar-pickup",
-    "event:cx-calendar-yoga",
-    "event:cx-calendar-yoga-2",
-    "event:cx-calendar-yoga-3"
-   ],
-   "obligation": []
+  {
+   "id": "cx-calendar-bookclub",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "cx-calendar-bookclub",
+     "owner": "p_jordan",
+     "audience": "private",
+     "fence_item": "cx-calendar-bookclub",
+     "label": "Book club",
+     "attrs": {
+      "kind": "event",
+      "observed_at": "2026-09-06T08:00:00-07:00",
+      "source": "calendar",
+      "title": "Book club"
+     }
+    }
+   ]
   },
-  "p_jordan": {
-   "person": [
-    "p_alex",
-    "p_robin",
-    "p_jordan",
-    "p_ava",
-    "p_leo"
-   ],
-   "org": [
-    "household:harbor-mobile",
-    "household:lakeside-clinic",
-    "household:pine-park-club",
-    "household:cedar-school",
-    "household:summit-dental"
-   ],
-   "place": [
-    "pl-home",
-    "pl-pine-park",
-    "pl-clubhouse",
-    "pl-cedar",
-    "pl-lakeside",
-    "pl-summit"
-   ],
-   "item": [
-    "cx-calendar-dentist",
-    "cx-calendar-practice",
-    "cx-calendar-pickup",
-    "cx-calendar-bookclub",
-    "cx-note-wifi"
-   ],
-   "scenario": [],
-   "event": [
-    "event:cx-calendar-dentist",
-    "event:cx-calendar-practice",
-    "event:cx-calendar-pickup",
-    "event:cx-calendar-bookclub"
-   ],
-   "obligation": []
+  {
+   "id": "cx-calendar-dentist",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "cx-calendar-dentist",
+     "owner": "p_alex",
+     "audience": "household",
+     "fence_item": "cx-calendar-dentist",
+     "label": "Ava dentist",
+     "attrs": {
+      "kind": "event",
+      "observed_at": "2026-09-03T10:00:00-07:00",
+      "source": "calendar",
+      "title": "Ava dentist"
+     }
+    }
+   ]
   },
-  "p_ava": {
-   "person": [
-    "p_alex",
-    "p_robin",
-    "p_jordan",
-    "p_ava",
-    "p_leo"
-   ],
-   "org": [
-    "household:harbor-mobile",
-    "household:lakeside-clinic",
-    "household:pine-park-club",
-    "household:cedar-school",
-    "household:summit-dental"
-   ],
-   "place": [
-    "pl-home",
-    "pl-pine-park",
-    "pl-clubhouse",
-    "pl-cedar",
-    "pl-lakeside",
-    "pl-summit"
-   ],
-   "item": [
-    "cx-calendar-dentist",
-    "cx-calendar-practice",
-    "cx-calendar-pickup",
-    "cx-note-wifi"
-   ],
-   "scenario": [],
-   "event": [
-    "event:cx-calendar-dentist",
-    "event:cx-calendar-practice",
-    "event:cx-calendar-pickup"
-   ],
-   "obligation": []
+  {
+   "id": "cx-calendar-pickup",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "cx-calendar-pickup",
+     "owner": "p_robin",
+     "audience": "household",
+     "fence_item": "cx-calendar-pickup",
+     "label": "Ava pickup",
+     "attrs": {
+      "kind": "event",
+      "observed_at": "2026-09-07T08:00:00-07:00",
+      "source": "calendar",
+      "title": "Ava pickup"
+     }
+    }
+   ]
   },
-  "p_leo": {
-   "person": [
-    "p_alex",
-    "p_robin",
-    "p_jordan",
-    "p_ava",
-    "p_leo"
-   ],
-   "org": [
-    "household:harbor-mobile",
-    "household:lakeside-clinic",
-    "household:pine-park-club",
-    "household:cedar-school",
-    "household:summit-dental"
-   ],
-   "place": [
-    "pl-home",
-    "pl-pine-park",
-    "pl-clubhouse",
-    "pl-cedar",
-    "pl-lakeside",
-    "pl-summit"
-   ],
-   "item": [
-    "cx-calendar-dentist",
-    "cx-calendar-practice",
-    "cx-calendar-pickup",
-    "cx-note-wifi"
-   ],
-   "scenario": [],
-   "event": [
-    "event:cx-calendar-dentist",
-    "event:cx-calendar-practice",
-    "event:cx-calendar-pickup"
-   ],
-   "obligation": []
+  {
+   "id": "cx-calendar-practice",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "cx-calendar-practice",
+     "owner": "p_jordan",
+     "audience": "household",
+     "fence_item": "cx-calendar-practice",
+     "label": "Leo soccer practice",
+     "attrs": {
+      "kind": "event",
+      "observed_at": "2026-09-04T09:00:00-07:00",
+      "source": "calendar",
+      "title": "Leo soccer practice"
+     }
+    }
+   ]
   },
-  "screen": {
-   "person": [
-    "p_alex",
-    "p_robin",
-    "p_jordan",
-    "p_ava",
-    "p_leo"
-   ],
-   "org": [
-    "household:harbor-mobile",
-    "household:lakeside-clinic",
-    "household:pine-park-club",
-    "household:cedar-school",
-    "household:summit-dental"
-   ],
-   "place": [
-    "pl-home",
-    "pl-pine-park",
-    "pl-clubhouse",
-    "pl-cedar",
-    "pl-lakeside",
-    "pl-summit"
-   ],
-   "item": [
-    "cx-calendar-dentist",
-    "cx-calendar-practice",
-    "cx-calendar-pickup",
-    "cx-note-wifi"
-   ],
-   "scenario": [],
-   "event": [
-    "event:cx-calendar-dentist",
-    "event:cx-calendar-practice",
-    "event:cx-calendar-pickup"
-   ],
-   "obligation": []
+  {
+   "id": "cx-calendar-yoga",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "cx-calendar-yoga",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": "cx-calendar-yoga",
+     "label": "Robin yoga",
+     "attrs": {
+      "kind": "event",
+      "observed_at": "2026-09-05T08:00:00-07:00",
+      "source": "calendar",
+      "title": "Robin yoga"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-calendar-yoga-2",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "cx-calendar-yoga-2",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": "cx-calendar-yoga-2",
+     "label": "Robin yoga",
+     "attrs": {
+      "kind": "event",
+      "observed_at": "2026-09-05T08:00:00-07:00",
+      "source": "calendar",
+      "title": "Robin yoga"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-calendar-yoga-3",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "cx-calendar-yoga-3",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": "cx-calendar-yoga-3",
+     "label": "Robin yoga",
+     "attrs": {
+      "kind": "event",
+      "observed_at": "2026-08-30T08:00:00-07:00",
+      "source": "calendar",
+      "title": "Robin yoga"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-mail-bill-1",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "mail",
+     "ref": "cx-mail-bill-1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-mail-bill-1",
+     "label": "Overdue notice",
+     "attrs": {
+      "kind": "mail",
+      "observed_at": "2026-08-21T07:00:00-07:00",
+      "source": "mail",
+      "summary": "Lakeside Clinic: $95 is overdue (due Aug 18).",
+      "title": "Overdue notice"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-mail-bill-2",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "mail",
+     "ref": "cx-mail-bill-2",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-mail-bill-2",
+     "label": "Payment received",
+     "attrs": {
+      "kind": "mail",
+      "observed_at": "2026-08-27T12:40:00-07:00",
+      "source": "mail",
+      "summary": "Lakeside Clinic received a $95 payment.",
+      "title": "Payment received"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-mail-bill-3",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "mail",
+     "ref": "cx-mail-bill-3",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-mail-bill-3",
+     "label": "Your Harbor Mobile bill",
+     "attrs": {
+      "kind": "mail",
+      "observed_at": "2026-09-05T07:00:00-07:00",
+      "source": "mail",
+      "summary": "Harbor Mobile bill: $62.50 due Sep 16.",
+      "title": "Your Harbor Mobile bill"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-mail-bill-4",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "mail",
+     "ref": "cx-mail-bill-4",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-mail-bill-4",
+     "label": "Your Pine Water bill",
+     "attrs": {
+      "kind": "mail",
+      "observed_at": "2026-09-08T07:30:00-07:00",
+      "source": "mail",
+      "summary": "Pine Water bill: $48.20 due Sep 22.",
+      "title": "Your Pine Water bill"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-mail-club-2",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "mail",
+     "ref": "cx-mail-club-2",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-mail-club-2",
+     "label": "Board minutes",
+     "attrs": {
+      "kind": "mail",
+      "observed_at": "2026-09-11T08:30:00-07:00",
+      "source": "mail",
+      "summary": "Board minutes: the fall cleanup is Sep 26 at Pine Park.",
+      "title": "Board minutes"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-mail-dentist",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "mail",
+     "ref": "cx-mail-dentist",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-mail-dentist",
+     "label": "Appointment change",
+     "attrs": {
+      "kind": "mail",
+      "observed_at": "2026-09-12T09:00:00-07:00",
+      "source": "mail",
+      "summary": "Summit Dental moved Ava's Sep 15 appointment from 3:00 to 4:00 pm.",
+      "title": "Appointment change"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-mail-trade-2",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "mail",
+     "ref": "cx-mail-trade-2",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-mail-trade-2",
+     "label": "Trade-in received",
+     "attrs": {
+      "kind": "mail",
+      "observed_at": "2026-09-08T09:15:00-07:00",
+      "source": "mail",
+      "summary": "Harbor Mobile received the trade-in phone; a $180 credit is pending inspection.",
+      "title": "Trade-in received"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-meeting-club-1",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "meeting",
+     "ref": "cx-meeting-club-1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-meeting-club-1",
+     "label": "Pine Park Club board",
+     "attrs": {
+      "kind": "meeting_notes",
+      "observed_at": "2026-09-10T19:00:00-07:00",
+      "source": "meeting",
+      "title": "Pine Park Club board"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-note-health",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "notes",
+     "ref": "cx-note-health",
+     "owner": "p_alex",
+     "audience": "adults",
+     "fence_item": "cx-note-health",
+     "label": "",
+     "attrs": {
+      "kind": "note",
+      "source": "notes"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cx-note-wifi",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "notes",
+     "ref": "cx-note-wifi",
+     "owner": "p_alex",
+     "audience": "household",
+     "fence_item": "cx-note-wifi",
+     "label": "",
+     "attrs": {
+      "kind": "note",
+      "source": "notes"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-hale-1",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-hale-1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "dev-text-hale-1",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-09-12",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-hale-2",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-hale-2",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "dev-text-hale-2",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-09-12",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-hale-3",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-hale-3",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "dev-text-hale-3",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-09-12",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-plan-1",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-plan-1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "dev-text-plan-1",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-09-11",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-plan-2",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-plan-2",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "dev-text-plan-2",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-09-11",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-plan-3",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-plan-3",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "dev-text-plan-3",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-09-11",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-surprise",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-surprise",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": "dev-text-surprise",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-09-11",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dev-text-trade-1",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "texts",
+     "ref": "dev-text-trade-1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "dev-text-trade-1",
+     "label": "",
+     "attrs": {
+      "kind": "text",
+      "observed_at": "2026-08-31",
+      "source": "text"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:cx-calendar-bookclub",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "event:cx-calendar-bookclub",
+     "owner": "p_jordan",
+     "audience": "private",
+     "fence_item": "cx-calendar-bookclub",
+     "label": "Book club",
+     "attrs": {
+      "all_day": false,
+      "end": "2026-09-17T21:00:00-07:00",
+      "location_text": "Ember Café",
+      "start": "2026-09-17T19:00:00-07:00",
+      "title": "Book club"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:cx-calendar-dentist",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "event:cx-calendar-dentist",
+     "owner": "p_alex",
+     "audience": "household",
+     "fence_item": "cx-calendar-dentist",
+     "label": "Ava dentist",
+     "attrs": {
+      "all_day": false,
+      "end": "2026-09-15T15:45:00-07:00",
+      "start": "2026-09-15T15:00:00-07:00",
+      "title": "Ava dentist"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:cx-calendar-pickup",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "event:cx-calendar-pickup",
+     "owner": "p_robin",
+     "audience": "household",
+     "fence_item": "cx-calendar-pickup",
+     "label": "Ava pickup",
+     "attrs": {
+      "all_day": false,
+      "end": "2026-09-12T15:30:00-07:00",
+      "start": "2026-09-12T15:15:00-07:00",
+      "title": "Ava pickup"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:cx-calendar-practice",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "event:cx-calendar-practice",
+     "owner": "p_jordan",
+     "audience": "household",
+     "fence_item": "cx-calendar-practice",
+     "label": "Leo soccer practice",
+     "attrs": {
+      "all_day": false,
+      "end": "2026-09-13T18:30:00-07:00",
+      "start": "2026-09-13T17:30:00-07:00",
+      "title": "Leo soccer practice"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:cx-calendar-yoga",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "event:cx-calendar-yoga",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": "cx-calendar-yoga",
+     "label": "Robin yoga",
+     "attrs": {
+      "all_day": false,
+      "end": "2026-09-14T08:00:00-07:00",
+      "start": "2026-09-14T07:00:00-07:00",
+      "title": "Robin yoga"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:cx-calendar-yoga-2",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "event:cx-calendar-yoga-2",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": "cx-calendar-yoga-2",
+     "label": "Robin yoga",
+     "attrs": {
+      "all_day": false,
+      "end": "2026-09-07T08:00:00-07:00",
+      "start": "2026-09-07T07:00:00-07:00",
+      "title": "Robin yoga"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:cx-calendar-yoga-3",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "calendar",
+     "ref": "event:cx-calendar-yoga-3",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": "cx-calendar-yoga-3",
+     "label": "Robin yoga",
+     "attrs": {
+      "all_day": false,
+      "end": "2026-08-31T08:00:00-07:00",
+      "start": "2026-08-31T07:00:00-07:00",
+      "title": "Robin yoga"
+     }
+    }
+   ]
+  },
+  {
+   "id": "event:ep-a1b2c3d4e5f60718",
+   "kind": "event",
+   "sources": [
+    {
+     "source": "event_proposals",
+     "ref": "event:ep-a1b2c3d4e5f60718",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Pine Park with the kids",
+     "attrs": {
+      "all_day": false,
+      "end": null,
+      "start": "2026-09-12T10:00:00-07:00",
+      "title": "Pine Park with the kids"
+     }
+    }
+   ]
+  },
+  {
+   "id": "household:cedar-school",
+   "kind": "org",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "household:cedar-school",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Cedar School",
+     "attrs": {
+      "aliases": [
+       "Cedar"
+      ],
+      "name": "Cedar School"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "household:2:2",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "address": [
+       "40 Cedar Ave"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "household:harbor-mobile",
+   "kind": "org",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "household:harbor-mobile",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Harbor Mobile",
+     "attrs": {
+      "aliases": [
+       "Harbor",
+       "harbormobile.example"
+      ],
+      "name": "Harbor Mobile"
+     }
+    },
+    {
+     "source": "world",
+     "ref": "p_alex:harbor-mobile-billing",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Harbor Mobile Billing",
+     "attrs": {
+      "aliases": [
+       "Harbor"
+      ],
+      "name": "Harbor Mobile Billing"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "p_alex:1:1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "domain": [
+       "harbormobile.example"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "household:lakeside-clinic",
+   "kind": "org",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "household:lakeside-clinic",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Lakeside Clinic",
+     "attrs": {
+      "aliases": [
+       "Lakeside"
+      ],
+      "name": "Lakeside Clinic"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "household:1:1",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "address": [
+       "12 Shore Rd"
+      ]
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "household:6:6",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "domain": [
+       "lakesideclinic.example"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "household:pine-park-club",
+   "kind": "org",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "household:pine-park-club",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Pine Park Club",
+     "attrs": {
+      "aliases": [
+       "PPC",
+       "the club"
+      ],
+      "name": "Pine Park Club"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "household:7:7",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "domain": [
+       "pineparkclub.example"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "household:summit-dental",
+   "kind": "org",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "household:summit-dental",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Summit Dental",
+     "attrs": {
+      "aliases": [
+       "the dentist"
+      ],
+      "name": "Summit Dental"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "household:8:8",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "domain": [
+       "summitdental.example"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "md-9a8b7c6d5e4f3021-0",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "meeting_decisions",
+     "ref": "md-9a8b7c6d5e4f3021-0",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-meeting-club-1",
+     "label": "The fall cleanup is on September 26",
+     "attrs": {
+      "kind": "decision",
+      "meeting_title": "Pine Park Club board",
+      "observed_at": "2026-09-10",
+      "source": "meeting",
+      "title": "The fall cleanup is on September 26"
+     }
+    }
+   ]
+  },
+  {
+   "id": "md-9a8b7c6d5e4f3021-1",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "meeting_decisions",
+     "ref": "md-9a8b7c6d5e4f3021-1",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-meeting-club-1",
+     "label": "Dues rise to $40 from January",
+     "attrs": {
+      "kind": "decision",
+      "meeting_title": "Pine Park Club board",
+      "observed_at": "2026-09-10",
+      "source": "meeting",
+      "title": "Dues rise to $40 from January"
+     }
+    }
+   ]
+  },
+  {
+   "id": "md-9a8b7c6d5e4f3021-2",
+   "kind": "item",
+   "sources": [
+    {
+     "source": "meeting_decisions",
+     "ref": "md-9a8b7c6d5e4f3021-2",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": "cx-meeting-club-1",
+     "label": "Alex runs the volunteer sign-up",
+     "attrs": {
+      "kind": "decision",
+      "meeting_title": "Pine Park Club board",
+      "observed_at": "2026-09-10",
+      "source": "meeting",
+      "title": "Alex runs the volunteer sign-up"
+     }
+    }
+   ]
+  },
+  {
+   "id": "obligation:harbor mobile:2026-09-05",
+   "kind": "obligation",
+   "sources": [
+    {
+     "source": "bill_records",
+     "ref": "obligation:harbor mobile:2026-09-05",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Harbor Mobile",
+     "attrs": {
+      "account": "harbor mobile",
+      "account_label": "Harbor Mobile",
+      "amount": 62.5,
+      "cycle": "2026-09-05",
+      "due": "2026-09-16"
+     }
+    }
+   ]
+  },
+  {
+   "id": "obligation:lakeside clinic:2026-08-21",
+   "kind": "obligation",
+   "sources": [
+    {
+     "source": "bill_records",
+     "ref": "obligation:lakeside clinic:2026-08-21",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Lakeside Clinic",
+     "attrs": {
+      "account": "lakeside clinic",
+      "account_label": "Lakeside Clinic",
+      "amount": 95.0,
+      "cycle": "2026-08-21",
+      "due": "2026-08-18"
+     }
+    }
+   ]
+  },
+  {
+   "id": "obligation:pine water:2026-09-08",
+   "kind": "obligation",
+   "sources": [
+    {
+     "source": "bill_records",
+     "ref": "obligation:pine water:2026-09-08",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Pine Water",
+     "attrs": {
+      "account": "pine water",
+      "account_label": "Pine Water",
+      "amount": 48.2,
+      "cycle": "2026-09-08",
+      "due": "2026-09-22"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_alex",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "people",
+     "ref": "p_alex",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Alex Quarry",
+     "attrs": {
+      "aliases": [
+       "Al"
+      ],
+      "name": "Alex Quarry",
+      "parents": [],
+      "role": "admin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_alex:hale-dorsey",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "p_alex:hale-dorsey",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Hale Dorsey",
+     "attrs": {
+      "aliases": [],
+      "name": "Hale Dorsey"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "p_alex:3:3",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "phone": [
+       "+1 555 010 0077"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_alex:morgan-reyes-coach",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "p_alex:morgan-reyes-coach",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Morgan Reyes",
+     "attrs": {
+      "aliases": [],
+      "name": "Morgan Reyes"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "p_alex:2:2",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "role": "Pine Park Club coach"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_ava",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "people",
+     "ref": "p_ava",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Ava Quarry",
+     "attrs": {
+      "aliases": [],
+      "name": "Ava Quarry",
+      "parents": [
+       "p_alex",
+       "p_robin"
+      ],
+      "role": "kid"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_jordan",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "people",
+     "ref": "p_jordan",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Jordan Hale",
+     "attrs": {
+      "aliases": [
+       "Jo"
+      ],
+      "name": "Jordan Hale",
+      "parents": [],
+      "role": "adult"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_leo",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "people",
+     "ref": "p_leo",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Leo Hale",
+     "attrs": {
+      "aliases": [],
+      "name": "Leo Hale",
+      "parents": [
+       "p_jordan"
+      ],
+      "role": "kid"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_robin",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "people",
+     "ref": "p_robin",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Robin Quarry",
+     "attrs": {
+      "aliases": [],
+      "name": "Robin Quarry",
+      "parents": [],
+      "role": "adult"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p_robin:morgan-reyes-colleague",
+   "kind": "person",
+   "sources": [
+    {
+     "source": "world",
+     "ref": "p_robin:morgan-reyes-colleague",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Morgan Reyes",
+     "attrs": {
+      "aliases": [],
+      "name": "Morgan Reyes"
+     }
+    },
+    {
+     "source": "world_claim",
+     "ref": "p_robin:1:1",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": null,
+     "label": "",
+     "attrs": {
+      "role": "Lakeside Clinic nurse"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-cand-willow",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-cand-willow",
+     "owner": "p_robin",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Willow Studio",
+     "attrs": {
+      "aliases": [],
+      "candidate": true,
+      "kind": "candidate",
+      "label": "Willow Studio",
+      "org": null,
+      "sightings": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-cedar",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-cedar",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Cedar School",
+     "attrs": {
+      "aliases": [
+       "40 Cedar Ave"
+      ],
+      "candidate": false,
+      "kind": "school",
+      "label": "Cedar School",
+      "org": "household:cedar-school",
+      "sightings": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-clubhouse",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-clubhouse",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Pine Park Clubhouse",
+     "attrs": {
+      "aliases": [
+       "the clubhouse"
+      ],
+      "candidate": false,
+      "kind": "venue",
+      "label": "Pine Park Clubhouse",
+      "org": "household:pine-park-club",
+      "sightings": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-home",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-home",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Home",
+     "attrs": {
+      "aliases": [],
+      "candidate": false,
+      "kind": "home",
+      "label": "Home",
+      "org": null,
+      "sightings": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-lakeside",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-lakeside",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Lakeside Clinic",
+     "attrs": {
+      "aliases": [
+       "12 Shore Rd"
+      ],
+      "candidate": false,
+      "kind": "clinic",
+      "label": "Lakeside Clinic",
+      "org": "household:lakeside-clinic",
+      "sightings": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-larkspur",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-larkspur",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Larkspur Hall",
+     "attrs": {
+      "aliases": [
+       "Larkspur"
+      ],
+      "candidate": false,
+      "kind": "named",
+      "label": "Larkspur Hall",
+      "org": null,
+      "sightings": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-pine-park",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-pine-park",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Pine Park",
+     "attrs": {
+      "aliases": [
+       "the park",
+       "the playground entrance"
+      ],
+      "candidate": false,
+      "kind": "park",
+      "label": "Pine Park",
+      "org": null,
+      "sightings": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl-summit",
+   "kind": "place",
+   "sources": [
+    {
+     "source": "places",
+     "ref": "pl-summit",
+     "owner": null,
+     "audience": "household",
+     "fence_item": null,
+     "label": "Summit Dental",
+     "attrs": {
+      "aliases": [],
+      "candidate": false,
+      "kind": "clinic",
+      "label": "Summit Dental",
+      "org": "household:summit-dental",
+      "sightings": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "task-tradein",
+   "kind": "scenario",
+   "sources": [
+    {
+     "source": "tasks",
+     "ref": "task-tradein",
+     "owner": "p_alex",
+     "audience": "private",
+     "fence_item": null,
+     "label": "Make sure the Harbor Mobile trade-in credit is applied",
+     "attrs": {
+      "goal": "Make sure the Harbor Mobile trade-in credit is applied",
+      "state": "waiting"
+     }
+    }
+   ]
   }
- },
- "expected_edges": {
-  "about": "Every edge the projection builds from these rows (viewer-independent), as 'a type b · state · plane' (valid_from, if any, after an @). Per-viewer visibility is checked by a property test plus named privacy cases.",
-  "edges": [
-   "cx-mail-bill-1 from household:lakeside-clinic · accepted · typed",
-   "cx-mail-bill-1 related cx-mail-bill-2 · accepted · measured",
-   "cx-mail-bill-2 from household:lakeside-clinic · accepted · typed",
-   "cx-mail-bill-3 from household:harbor-mobile · accepted · typed",
-   "cx-mail-bill-3 related cx-mail-trade-2 · rejected · measured",
-   "cx-mail-bill-3 related cx-note-wifi · candidate · measured",
-   "cx-mail-club-2 from household:pine-park-club · accepted · typed",
-   "cx-mail-club-2 mentions household:pine-park-club · accepted · typed",
-   "cx-mail-club-2 related cx-meeting-club-1 · accepted · measured",
-   "cx-mail-dentist about event:cx-calendar-dentist · accepted · measured",
-   "cx-mail-dentist from household:summit-dental · accepted · typed",
-   "cx-mail-trade-2 from household:harbor-mobile · accepted · typed",
-   "cx-mail-trade-2 related dev-text-trade-1 · verified · typed",
-   "cx-meeting-club-1 decided md-9a8b7c6d5e4f3021-0 · verified · typed",
-   "cx-meeting-club-1 decided md-9a8b7c6d5e4f3021-1 · verified · typed",
-   "cx-meeting-club-1 decided md-9a8b7c6d5e4f3021-2 · verified · typed",
-   "cx-meeting-club-1 mentions household:pine-park-club · accepted · typed",
-   "dev-text-hale-1 from p_alex:hale-dorsey · accepted · typed",
-   "dev-text-hale-1 mentions pl-larkspur · accepted · typed",
-   "dev-text-hale-1 related dev-text-hale-2 · accepted · measured",
-   "dev-text-hale-2 mentions p_ava · accepted · measured",
-   "dev-text-hale-2 mentions p_leo · accepted · measured",
-   "dev-text-hale-2 mentions pl-larkspur · accepted · typed",
-   "dev-text-hale-2 related dev-text-hale-3 · accepted · measured",
-   "dev-text-hale-2 to p_robin · accepted · typed",
-   "dev-text-hale-3 from p_robin · accepted · typed",
-   "dev-text-hale-3 mentions p_ava · accepted · measured",
-   "dev-text-hale-3 mentions p_leo · accepted · measured",
-   "dev-text-hale-3 replies_to dev-text-hale-2 · accepted · measured",
-   "dev-text-plan-1 from p_robin · candidate · typed",
-   "dev-text-plan-1 mentions household:pine-park-club · accepted · typed",
-   "dev-text-plan-2 from p_robin · candidate · typed",
-   "dev-text-plan-3 from p_robin · candidate · typed",
-   "dev-text-surprise from p_jordan · candidate · typed",
-   "event:cx-calendar-dentist at pl-summit · accepted · typed",
-   "event:cx-calendar-pickup at pl-cedar · accepted · typed",
-   "event:cx-calendar-yoga at pl-cand-willow · accepted · typed",
-   "event:cx-calendar-yoga-2 at pl-cand-willow · accepted · typed",
-   "event:cx-calendar-yoga-3 at pl-cand-willow · accepted · typed",
-   "event:ep-a1b2c3d4e5f60718 at pl-pine-park · accepted · typed",
-   "household:cedar-school located_at pl-cedar · accepted · typed",
-   "household:lakeside-clinic located_at pl-lakeside · accepted · typed",
-   "household:pine-park-club located_at pl-clubhouse · accepted · typed",
-   "household:summit-dental located_at pl-summit · accepted · typed",
-   "p_alex attends event:cx-calendar-dentist · verified · typed",
-   "p_alex attends event:ep-a1b2c3d4e5f60718 · accepted · typed",
-   "p_alex located_at pl-home · verified · typed",
-   "p_alex located_at pl-home · verified · typed @2026-10-10T15:40:00-07:00",
-   "p_alex located_at pl-larkspur · verified · typed @2026-10-10T15:52:00-07:00",
-   "p_alex organises event:cx-calendar-dentist · accepted · typed",
-   "p_alex organises event:ep-a1b2c3d4e5f60718 · candidate · typed",
-   "p_alex parent_of p_ava · verified · typed",
-   "p_ava attends event:cx-calendar-dentist · accepted · typed",
-   "p_ava attends event:cx-calendar-pickup · accepted · typed",
-   "p_ava attends event:ep-a1b2c3d4e5f60718 · accepted · typed",
-   "p_ava located_at pl-cedar · verified · typed",
-   "p_ava located_at pl-cedar · verified · typed @2026-10-10T15:20:00-07:00",
-   "p_ava sees household:summit-dental · accepted · typed",
-   "p_jordan attends event:cx-calendar-bookclub · accepted · typed",
-   "p_jordan attends event:ep-a1b2c3d4e5f60718 · accepted · typed",
-   "p_jordan located_at pl-home · verified · typed",
-   "p_jordan organises event:cx-calendar-bookclub · accepted · typed",
-   "p_jordan organises event:cx-calendar-practice · accepted · typed",
-   "p_jordan parent_of p_leo · verified · typed",
-   "p_leo attends event:cx-calendar-practice · accepted · typed",
-   "p_leo attends event:ep-a1b2c3d4e5f60718 · accepted · typed",
-   "p_leo located_at pl-cedar · verified · typed",
-   "p_leo member_of household:pine-park-club · accepted · typed",
-   "p_robin attends event:cx-calendar-pickup · accepted · typed",
-   "p_robin attends event:cx-calendar-yoga · accepted · typed",
-   "p_robin attends event:cx-calendar-yoga-2 · accepted · typed",
-   "p_robin attends event:cx-calendar-yoga-3 · accepted · typed",
-   "p_robin attends event:ep-a1b2c3d4e5f60718 · accepted · typed",
-   "p_robin located_at pl-home · verified · typed",
-   "p_robin located_at pl-lakeside · verified · typed",
-   "p_robin organises event:cx-calendar-pickup · verified · typed",
-   "p_robin organises event:cx-calendar-yoga · accepted · typed",
-   "p_robin organises event:cx-calendar-yoga-2 · accepted · typed",
-   "p_robin organises event:cx-calendar-yoga-3 · accepted · typed",
-   "p_robin parent_of p_ava · verified · typed",
-   "task-tradein depends_on cx-mail-trade-2 · verified · typed",
-   "task-tradein depends_on household:harbor-mobile · verified · typed"
-  ]
- },
- "meeting_decisions": {
-  "about": "Meeting summary and decisions for Alex's board meeting: owner-only rows; each decision is an item md-<sig>-<idx> with a `decided` edge from the meeting's item.",
-  "owner": "p_alex",
-  "sig_id": "9a8b7c6d5e4f3021",
-  "kb_id": "cx-meeting-club-1",
-  "title": "Pine Park Club board",
-  "day": "2026-10-08",
-  "decisions": [
-   "The fall cleanup is on October 24",
-   "Dues rise to $40 from January",
-   "Alex runs the volunteer sign-up"
-  ]
+ ],
+ "edges": [
+  {
+   "a": "cx-mail-bill-1",
+   "type": "from",
+   "b": "household:lakeside-clinic",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Lakeside Clinic",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-bill-1:party:domain",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-bill-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-bill-1",
+   "type": "related",
+   "b": "cx-mail-bill-2",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.7,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "same clinic and the same amount after the notice",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "links",
+     "ref": "cx-mail-bill-1|cx-mail-bill-2",
+     "extractor": "projection",
+     "observed_at": "2026-08-21T07:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-bill-1",
+     "fence": null
+    },
+    {
+     "source": "links",
+     "ref": "cx-mail-bill-2|cx-mail-bill-1",
+     "extractor": "projection",
+     "observed_at": "2026-08-27T12:40:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-bill-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-bill-2",
+   "type": "from",
+   "b": "household:lakeside-clinic",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Lakeside Clinic",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-bill-2:party:domain",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-bill-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-bill-3",
+   "type": "from",
+   "b": "household:harbor-mobile",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Harbor Mobile",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-bill-3:party:domain",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-bill-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-bill-3",
+   "type": "related",
+   "b": "cx-mail-trade-2",
+   "plane": "measured",
+   "state": "rejected",
+   "rung": "attributed",
+   "conf": 0.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "same carrier; Alex said these are unrelated",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "link_statements",
+     "ref": "cx-mail-bill-3|cx-mail-trade-2",
+     "extractor": "projection",
+     "observed_at": "1.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    },
+    {
+     "source": "links",
+     "ref": "cx-mail-bill-3|cx-mail-trade-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T07:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-bill-3",
+     "fence": null
+    },
+    {
+     "source": "links",
+     "ref": "cx-mail-trade-2|cx-mail-bill-3",
+     "extractor": "projection",
+     "observed_at": "2026-09-08T09:15:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-trade-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-bill-3",
+   "type": "related",
+   "b": "cx-note-wifi",
+   "plane": "measured",
+   "state": "candidate",
+   "rung": "attributed",
+   "conf": 0.3,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "weak topic overlap; must never answer",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "links",
+     "ref": "cx-mail-bill-3|cx-note-wifi",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T07:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-bill-3",
+     "fence": null
+    },
+    {
+     "source": "links",
+     "ref": "cx-note-wifi|cx-mail-bill-3",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "household",
+     "item": "cx-note-wifi",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-club-2",
+   "type": "from",
+   "b": "household:pine-park-club",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Pine Park Club",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-club-2:party:domain",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-club-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-club-2",
+   "type": "mentions",
+   "b": "household:pine-park-club",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.8,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "mentions Pine Park Club",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-club-2:mention:entity",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-club-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-club-2",
+   "type": "related",
+   "b": "cx-meeting-club-1",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.7,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "same club and the same cleanup date",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "links",
+     "ref": "cx-mail-club-2|cx-meeting-club-1",
+     "extractor": "projection",
+     "observed_at": "2026-09-11T08:30:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-club-2",
+     "fence": null
+    },
+    {
+     "source": "links",
+     "ref": "cx-meeting-club-1|cx-mail-club-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-10T19:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-meeting-club-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-dentist",
+   "type": "about",
+   "b": "event:cx-calendar-dentist",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.7,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "same day and Summit Dental as Ava dentist",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-dentist:date:mention",
+     "extractor": "projection",
+     "observed_at": "2026-09-12T09:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-dentist",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-dentist",
+   "type": "from",
+   "b": "household:summit-dental",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Summit Dental",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-dentist:party:domain",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-dentist",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-trade-2",
+   "type": "from",
+   "b": "household:harbor-mobile",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Harbor Mobile",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-mail-trade-2:party:domain",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-trade-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-mail-trade-2",
+   "type": "related",
+   "b": "dev-text-trade-1",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "same order number",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "link_statements",
+     "ref": "cx-mail-trade-2|dev-text-trade-1",
+     "extractor": "projection",
+     "observed_at": "2.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    },
+    {
+     "source": "links",
+     "ref": "cx-mail-trade-2|dev-text-trade-1",
+     "extractor": "projection",
+     "observed_at": "2026-09-08T09:15:00-07:00",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-mail-trade-2",
+     "fence": null
+    },
+    {
+     "source": "links",
+     "ref": "dev-text-trade-1|cx-mail-trade-2",
+     "extractor": "projection",
+     "observed_at": "2026-08-31",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-trade-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-meeting-club-1",
+   "type": "decided",
+   "b": "md-9a8b7c6d5e4f3021-0",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "decided at Pine Park Club board",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "meeting_decisions",
+     "ref": "9a8b7c6d5e4f3021:0",
+     "extractor": "projection",
+     "observed_at": "2026-09-10",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-meeting-club-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-meeting-club-1",
+   "type": "decided",
+   "b": "md-9a8b7c6d5e4f3021-1",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "decided at Pine Park Club board",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "meeting_decisions",
+     "ref": "9a8b7c6d5e4f3021:1",
+     "extractor": "projection",
+     "observed_at": "2026-09-10",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-meeting-club-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-meeting-club-1",
+   "type": "decided",
+   "b": "md-9a8b7c6d5e4f3021-2",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "decided at Pine Park Club board",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "meeting_decisions",
+     "ref": "9a8b7c6d5e4f3021:2",
+     "extractor": "projection",
+     "observed_at": "2026-09-10",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-meeting-club-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "cx-meeting-club-1",
+   "type": "mentions",
+   "b": "household:pine-park-club",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.8,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "mentions Pine Park Club",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "cx-meeting-club-1:mention:entity",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "cx-meeting-club-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-1",
+   "type": "from",
+   "b": "p_alex:hale-dorsey",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Hale Dorsey",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-1:party:phone",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-1",
+     "fence": null
+    },
+    {
+     "source": "world",
+     "ref": "p_alex:hale-dorsey#key",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-1",
+   "type": "mentions",
+   "b": "pl-larkspur",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "observed",
+   "conf": 0.9,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the text names Larkspur Hall",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-1:mention:place",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-1",
+   "type": "related",
+   "b": "dev-text-hale-2",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.6,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "both name Larkspur Hall on 2026-09-12",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-1:mention:place",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-1",
+     "fence": null
+    },
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-2:mention:place",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-1",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-1",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    },
+    {
+     "source": "places",
+     "ref": "pl-larkspur",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-2",
+   "type": "mentions",
+   "b": "p_ava",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.7,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the text names Ava Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-2:mention:person",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-2",
+   "type": "mentions",
+   "b": "p_leo",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.7,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the text names Leo Hale",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-2:mention:person",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-2",
+   "type": "mentions",
+   "b": "pl-larkspur",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "observed",
+   "conf": 0.9,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the text names Larkspur Hall",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-2:mention:place",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-2",
+   "type": "related",
+   "b": "dev-text-hale-3",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.6,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "one text thread on 2026-09-12",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-2:thread:device",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    },
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-3:thread:device",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-3",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-2",
+   "type": "to",
+   "b": "p_robin",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent to Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-2:party:phone",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-3",
+   "type": "from",
+   "b": "p_robin",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "sent by Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-3:party:phone",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-3",
+   "type": "mentions",
+   "b": "p_ava",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.7,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the text names Ava Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-3:mention:person",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-3",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-3",
+   "type": "mentions",
+   "b": "p_leo",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.7,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the text names Leo Hale",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-3:mention:person",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-3",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-hale-3",
+   "type": "replies_to",
+   "b": "dev-text-hale-2",
+   "plane": "measured",
+   "state": "accepted",
+   "rung": "observed",
+   "conf": 0.9,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "an inline reply",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-hale-3:reply:device",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-2",
+     "fence": null
+    },
+    {
+     "source": "items",
+     "ref": "dev-text-hale-3",
+     "extractor": "projection",
+     "observed_at": "2026-09-12",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-hale-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-plan-1",
+   "type": "from",
+   "b": "p_robin",
+   "plane": "typed",
+   "state": "candidate",
+   "rung": "attributed",
+   "conf": 0.5,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in a text thread with Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-plan-1:party:phone",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-plan-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-plan-1",
+   "type": "mentions",
+   "b": "household:pine-park-club",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.8,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "mentions Pine Park Club",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-plan-1:mention:entity",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-plan-1",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-plan-2",
+   "type": "from",
+   "b": "p_robin",
+   "plane": "typed",
+   "state": "candidate",
+   "rung": "attributed",
+   "conf": 0.5,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in a text thread with Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-plan-2:party:phone",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-plan-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-plan-3",
+   "type": "from",
+   "b": "p_robin",
+   "plane": "typed",
+   "state": "candidate",
+   "rung": "attributed",
+   "conf": 0.5,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in a text thread with Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-plan-3:party:phone",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": "dev-text-plan-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "dev-text-surprise",
+   "type": "from",
+   "b": "p_jordan",
+   "plane": "typed",
+   "state": "candidate",
+   "rung": "attributed",
+   "conf": 0.5,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "in a text thread with Jordan Hale",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "hooks",
+     "ref": "dev-text-surprise:party:phone",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "dev-text-surprise",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "event:cx-calendar-dentist",
+   "type": "at",
+   "b": "pl-summit",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "household",
+   "why": "at Summit Dental",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-dentist",
+     "extractor": "projection",
+     "observed_at": "2026-09-03T10:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "household",
+     "item": "cx-calendar-dentist",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "event:cx-calendar-pickup",
+   "type": "at",
+   "b": "pl-cedar",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "household",
+   "why": "at Cedar School",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-pickup",
+     "extractor": "projection",
+     "observed_at": "2026-09-07T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "household",
+     "item": "cx-calendar-pickup",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "event:cx-calendar-yoga",
+   "type": "at",
+   "b": "pl-cand-willow",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "at Willow Studio",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "event:cx-calendar-yoga-2",
+   "type": "at",
+   "b": "pl-cand-willow",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "at Willow Studio",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "event:cx-calendar-yoga-3",
+   "type": "at",
+   "b": "pl-cand-willow",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "at Willow Studio",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga-3",
+     "extractor": "projection",
+     "observed_at": "2026-08-30T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "event:ep-a1b2c3d4e5f60718",
+   "type": "at",
+   "b": "pl-pine-park",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.86,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "at Pine Park",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "event_proposals",
+     "ref": "p_alex:a1b2c3d4e5f60718",
+     "extractor": "projection",
+     "observed_at": "0.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "household:cedar-school",
+   "type": "located_at",
+   "b": "pl-cedar",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Cedar School is at Cedar School",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "places",
+     "ref": "pl-cedar",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "household:lakeside-clinic",
+   "type": "located_at",
+   "b": "pl-lakeside",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Lakeside Clinic is at Lakeside Clinic",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "places",
+     "ref": "pl-lakeside",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "household:pine-park-club",
+   "type": "located_at",
+   "b": "pl-clubhouse",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Pine Park Club is at Pine Park Clubhouse",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "places",
+     "ref": "pl-clubhouse",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "household:summit-dental",
+   "type": "located_at",
+   "b": "pl-summit",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Summit Dental is at Summit Dental",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "places",
+     "ref": "pl-summit",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "attends",
+   "b": "event:cx-calendar-dentist",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "household",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-dentist",
+     "extractor": "projection",
+     "observed_at": "2026-09-03T10:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "household",
+     "item": "cx-calendar-dentist",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "attends",
+   "b": "event:ep-a1b2c3d4e5f60718",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.86,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in the plan",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "event_proposals",
+     "ref": "p_alex:a1b2c3d4e5f60718",
+     "extractor": "projection",
+     "observed_at": "0.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "located_at",
+   "b": "pl-home",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Alex's Home",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_alex",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "located_at",
+   "b": "pl-home",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": "2026-09-12T15:40:00-07:00",
+   "owner": "p_alex",
+   "audience": "[\"p_alex\"]",
+   "why": "left Home",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "place_events",
+     "ref": "pe-alex-1",
+     "extractor": "projection",
+     "observed_at": "2026-09-12T15:40:00-07:00",
+     "owner": "p_alex",
+     "audience": "[\"p_alex\"]",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "located_at",
+   "b": "pl-larkspur",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": "2026-09-12T15:52:00-07:00",
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "[\"p_alex\"]",
+   "why": "arrived at Larkspur Hall",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "place_events",
+     "ref": "pe-alex-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-12T15:52:00-07:00",
+     "owner": "p_alex",
+     "audience": "[\"p_alex\"]",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "organises",
+   "b": "event:cx-calendar-dentist",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "household",
+   "why": "organised by Alex Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-dentist",
+     "extractor": "projection",
+     "observed_at": "2026-09-03T10:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "household",
+     "item": "cx-calendar-dentist",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "organises",
+   "b": "event:ep-a1b2c3d4e5f60718",
+   "plane": "typed",
+   "state": "candidate",
+   "rung": "attributed",
+   "conf": 0.6,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "proposed in Alex Quarry's texts",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "event_proposals",
+     "ref": "p_alex:a1b2c3d4e5f60718",
+     "extractor": "projection",
+     "observed_at": "0.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_alex",
+   "type": "parent_of",
+   "b": "p_ava",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "parent",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_ava",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    },
+    {
+     "source": "world",
+     "ref": "household:alex-quarry:relation",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": "{\"classes\": [], \"entities\": [\"household:alex-quarry\"], \"subject\": \"p_alex\"}"
+    }
+   ]
+  },
+  {
+   "a": "p_ava",
+   "type": "attends",
+   "b": "event:cx-calendar-dentist",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "household",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-dentist",
+     "extractor": "projection",
+     "observed_at": "2026-09-03T10:00:00-07:00",
+     "owner": "p_alex",
+     "audience": "household",
+     "item": "cx-calendar-dentist",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_ava",
+   "type": "attends",
+   "b": "event:cx-calendar-pickup",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "household",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-pickup",
+     "extractor": "projection",
+     "observed_at": "2026-09-07T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "household",
+     "item": "cx-calendar-pickup",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_ava",
+   "type": "attends",
+   "b": "event:ep-a1b2c3d4e5f60718",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.86,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in the plan",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "event_proposals",
+     "ref": "p_alex:a1b2c3d4e5f60718",
+     "extractor": "projection",
+     "observed_at": "0.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_ava",
+   "type": "located_at",
+   "b": "pl-cedar",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Ava's Cedar School",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_ava",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_ava",
+   "type": "located_at",
+   "b": "pl-cedar",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": "2026-09-12T15:20:00-07:00",
+   "valid_to": null,
+   "owner": "p_ava",
+   "audience": "[\"p_alex\", \"p_ava\", \"p_robin\"]",
+   "why": "arrived at Cedar School",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "place_events",
+     "ref": "pe-ava-1",
+     "extractor": "projection",
+     "observed_at": "2026-09-12T15:20:00-07:00",
+     "owner": "p_ava",
+     "audience": "[\"p_alex\", \"p_ava\", \"p_robin\"]",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_ava",
+   "type": "sees",
+   "b": "household:summit-dental",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.8,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_ava",
+   "audience": "[\"p_alex\", \"p_ava\", \"p_robin\"]",
+   "why": "Ava's dentist",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "world",
+     "ref": "household:ava-quarry:dentist",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_ava",
+     "audience": "[\"p_alex\", \"p_ava\", \"p_robin\"]",
+     "item": null,
+     "fence": "{\"classes\": [], \"entities\": [\"household:ava-quarry\"], \"subject\": \"p_ava\"}"
+    }
+   ]
+  },
+  {
+   "a": "p_jordan",
+   "type": "attends",
+   "b": "event:cx-calendar-bookclub",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_jordan",
+   "audience": "private",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-bookclub",
+     "extractor": "projection",
+     "observed_at": "2026-09-06T08:00:00-07:00",
+     "owner": "p_jordan",
+     "audience": "private",
+     "item": "cx-calendar-bookclub",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_jordan",
+   "type": "attends",
+   "b": "event:ep-a1b2c3d4e5f60718",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.86,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in the plan",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "event_proposals",
+     "ref": "p_alex:a1b2c3d4e5f60718",
+     "extractor": "projection",
+     "observed_at": "0.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_jordan",
+   "type": "located_at",
+   "b": "pl-home",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Jordan's Home",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_jordan",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_jordan",
+   "type": "organises",
+   "b": "event:cx-calendar-bookclub",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_jordan",
+   "audience": "private",
+   "why": "organised by Jordan Hale",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-bookclub",
+     "extractor": "projection",
+     "observed_at": "2026-09-06T08:00:00-07:00",
+     "owner": "p_jordan",
+     "audience": "private",
+     "item": "cx-calendar-bookclub",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_jordan",
+   "type": "organises",
+   "b": "event:cx-calendar-practice",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_jordan",
+   "audience": "household",
+   "why": "organised by Jordan Hale",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-practice",
+     "extractor": "projection",
+     "observed_at": "2026-09-04T09:00:00-07:00",
+     "owner": "p_jordan",
+     "audience": "household",
+     "item": "cx-calendar-practice",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_jordan",
+   "type": "parent_of",
+   "b": "p_leo",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "parent",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_leo",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    },
+    {
+     "source": "world",
+     "ref": "household:jordan-hale:relation",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": "{\"classes\": [], \"entities\": [\"household:jordan-hale\"], \"subject\": \"p_jordan\"}"
+    }
+   ]
+  },
+  {
+   "a": "p_leo",
+   "type": "attends",
+   "b": "event:cx-calendar-practice",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_jordan",
+   "audience": "household",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-practice",
+     "extractor": "projection",
+     "observed_at": "2026-09-04T09:00:00-07:00",
+     "owner": "p_jordan",
+     "audience": "household",
+     "item": "cx-calendar-practice",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_leo",
+   "type": "attends",
+   "b": "event:ep-a1b2c3d4e5f60718",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.86,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in the plan",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "event_proposals",
+     "ref": "p_alex:a1b2c3d4e5f60718",
+     "extractor": "projection",
+     "observed_at": "0.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_leo",
+   "type": "located_at",
+   "b": "pl-cedar",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Leo's Cedar School",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_leo",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_leo",
+   "type": "member_of",
+   "b": "household:pine-park-club",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.8,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Pine Park Club serves Leo Hale",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "world",
+     "ref": "household:pine-park-club:serves",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": "{\"classes\": [], \"entities\": [\"household:pine-park-club\"], \"subject\": null}"
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "attends",
+   "b": "event:cx-calendar-pickup",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "household",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-pickup",
+     "extractor": "projection",
+     "observed_at": "2026-09-07T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "household",
+     "item": "cx-calendar-pickup",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "attends",
+   "b": "event:cx-calendar-yoga",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "attends",
+   "b": "event:cx-calendar-yoga-2",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "attends",
+   "b": "event:cx-calendar-yoga-3",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "on the invite",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga-3",
+     "extractor": "projection",
+     "observed_at": "2026-08-30T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "attends",
+   "b": "event:ep-a1b2c3d4e5f60718",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 0.86,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "in the plan",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "event_proposals",
+     "ref": "p_alex:a1b2c3d4e5f60718",
+     "extractor": "projection",
+     "observed_at": "0.0",
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "located_at",
+   "b": "pl-home",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Robin's Home",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_robin",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "located_at",
+   "b": "pl-lakeside",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "Robin's Lakeside Clinic",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_robin",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "organises",
+   "b": "event:cx-calendar-pickup",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "household",
+   "why": "organised by Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-pickup",
+     "extractor": "projection",
+     "observed_at": "2026-09-07T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "household",
+     "item": "cx-calendar-pickup",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "organises",
+   "b": "event:cx-calendar-yoga",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "organised by Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "organises",
+   "b": "event:cx-calendar-yoga-2",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "organised by Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga-2",
+     "extractor": "projection",
+     "observed_at": "2026-09-05T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga-2",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "organises",
+   "b": "event:cx-calendar-yoga-3",
+   "plane": "typed",
+   "state": "accepted",
+   "rung": "attributed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_robin",
+   "audience": "private",
+   "why": "organised by Robin Quarry",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "records",
+     "ref": "cx-calendar-yoga-3",
+     "extractor": "projection",
+     "observed_at": "2026-08-30T08:00:00-07:00",
+     "owner": "p_robin",
+     "audience": "private",
+     "item": "cx-calendar-yoga-3",
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "p_robin",
+   "type": "parent_of",
+   "b": "p_ava",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": null,
+   "audience": "household",
+   "why": "parent",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "household",
+     "ref": "p_ava",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": null
+    },
+    {
+     "source": "world",
+     "ref": "household:robin-quarry:relation",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": null,
+     "audience": "household",
+     "item": null,
+     "fence": "{\"classes\": [], \"entities\": [\"household:robin-quarry\"], \"subject\": \"p_robin\"}"
+    }
+   ]
+  },
+  {
+   "a": "task-tradein",
+   "type": "depends_on",
+   "b": "cx-mail-trade-2",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the task needs Trade-in received",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "tasks",
+     "ref": "task-tradein",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  },
+  {
+   "a": "task-tradein",
+   "type": "depends_on",
+   "b": "household:harbor-mobile",
+   "plane": "typed",
+   "state": "verified",
+   "rung": "observed",
+   "conf": 1.0,
+   "valid_from": null,
+   "valid_to": null,
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "the task needs Harbor Mobile",
+   "asserts": null,
+   "prov": [
+    {
+     "source": "tasks",
+     "ref": "task-tradein",
+     "extractor": "projection",
+     "observed_at": null,
+     "owner": "p_alex",
+     "audience": "private",
+     "item": null,
+     "fence": null
+    }
+   ]
+  }
+ ],
+ "merges": [
+  {
+   "world_id": "p_alex:harbor-mobile-billing",
+   "node_id": "household:harbor-mobile",
+   "name": "Harbor Mobile Billing",
+   "owner": "p_alex",
+   "audience": "private",
+   "why": "a shared alias and the same domain"
+  }
+ ],
+ "obligation_readings": {
+  "p_alex": {
+   "obligation:harbor mobile:2026-09-05": {
+    "state": "paid",
+    "on": "2026-09-10",
+    "lens": "resolved",
+    "chain": "billed Sep 5 → paid Sep 10 (a text)",
+    "records": [
+     "rec-cx-mail-bill-3"
+    ],
+    "items": [
+     "cx-mail-bill-3"
+    ]
+   },
+   "obligation:lakeside clinic:2026-08-21": {
+    "state": "paid",
+    "on": "2026-08-27",
+    "lens": "resolved",
+    "chain": "billed Aug 21 → paid Aug 27 (taken as a payment of this bill) → you said it's done Aug 27",
+    "records": [
+     "rec-cx-mail-bill-1",
+     "rec-cx-mail-bill-2"
+    ],
+    "items": [
+     "cx-mail-bill-1",
+     "cx-mail-bill-2"
+    ]
+   },
+   "obligation:pine water:2026-09-08": {
+    "state": "open",
+    "on": "2026-09-22",
+    "lens": "due",
+    "chain": "billed Sep 8",
+    "records": [
+     "rec-cx-mail-bill-4"
+    ],
+    "items": [
+     "cx-mail-bill-4"
+    ]
+   }
+  }
  }
 }

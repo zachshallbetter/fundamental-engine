@@ -2,14 +2,13 @@
 
 > **Status: research draft (preprint, work in progress). Not peer reviewed.** Paper 32 of the
 > Fundamental family: an applied paper about a system built *outside* this repository that reads with
-> Fundamental's world-time kernels. The graph, the projection and the resolver live in a private
-> household implementation that is not published. What this repository holds is the paper, the
-> fictional evaluation fixture and both question sets, and the Python port of Fundamental's kernels with
-> its golden vectors ([`artifacts/32-relational-fe-graph/`](artifacts/32-relational-fe-graph/README.md)).
-> The resolver's numbers were measured on the private implementation on 2026-12-01 and **cannot be
-> reproduced from this repository** (§7.4). The kernel port can be (Appendix A). See the
-> [series index](README.md) and *the caveat canon* therein; where the code and a claim disagree, the code
-> wins.
+> Fundamental's world-time kernels. The projection that builds the graph from a household's stores is
+> part of a private implementation and is not published. This repository holds the paper and, in
+> [`artifacts/32-relational-fe-graph/`](artifacts/32-relational-fe-graph/README.md), the fictional
+> household as the graph holds it, the per-viewer reader, the resolver, the 5W evaluation, and the
+> Python port of Fundamental's kernels with its golden vectors. The 5W numbers reproduce from this
+> repository (Appendix A). See the [series index](README.md) and *the caveat canon* therein; where the
+> code and a claim disagree, the code wins.
 
 **Author:** Zach Shallbetter
 **Series:** Fundamental Research Papers, Paper 32 (applied)
@@ -189,8 +188,10 @@ The graph holds nodes with their per-source rows, the cross-walk, edges with the
 
 ## 5. Answering
 
-`situation(query, viewer, role)` reads the graph only through two calls, `visible_nodes` and
-`visible_edges`, and makes no model call. It runs four steps.
+`situation(query, viewer, role)`
+([`situation.py`](artifacts/32-relational-fe-graph/situation.py)) reads the graph only through its
+per-viewer calls (`visible_nodes`, `visible_edges`, `same_as` and `obligation_state`) and makes no
+model call. It runs four steps.
 
 1. **Anchor.** Mentions in the query are resolved to nodes in code: names, first names and aliases; "I",
    "me" and "my" as the viewer, and family words ("my kids"); place kinds; a private record's name merged
@@ -284,10 +285,13 @@ household audience.
 
 The household is fictional throughout
 ([`household.json`](artifacts/32-relational-fe-graph/household.json)). Every name, phone number
-(555-01xx), domain (`.example`) and address is invented. It has five people (three adults, two kids),
-five household organisations plus private records in two adults' views, nine places, 26 items across
-mail, texts, calendars, a meeting, notes and a chat turn, three meeting decisions, and 82 expected
-edges, plus hooks, links, statements, fences and a scenario. Its traps:
+(555-01xx), domain (`.example`) and address is invented. It is published as the graph holds it after
+projection: 62 nodes (8 people, 5 organisations, 8 places, 29 items, 8 events, 3 obligations, 1
+scenario), each with its per-source rows, and 82 edges with their provenance (20 verified, 55 accepted,
+6 candidate, 1 rejected), plus one merge, the people with their roles, and the fences. The household
+has five members (three adults, two kids), private records in two adults' views, and items across mail,
+texts, calendars, a board meeting with three decisions, notes and a chat turn. Text bodies are not in
+the graph, by design (§8). Its traps:
 
 - two people who share a name, one of whom must never surface for the other's viewer;
 - a merge by alias plus hard key;
@@ -310,8 +314,12 @@ which must resolve to nothing.
 
 ### 7.2 Results (resolver only, no model)
 
-Measured on 2026-12-01 on the private implementation (`TZ=UTC`, exit code 0), with the projection
-building from this fixture loaded into temporary copies of the implementation's own stores:
+Measured on 2026-12-01 in this repository
+([`test_situation.py`](artifacts/32-relational-fe-graph/test_situation.py), `TZ=UTC`, exit code 0), over
+[`graph.py`](artifacts/32-relational-fe-graph/graph.py)'s per-viewer reading of the fixture. The private
+implementation, projecting the same household from its own stores, gives the same result case by case,
+and its reader returns the same nodes, edges, merges and obligation states as `graph.py` for all six
+viewers (42 comparisons, 0 differences):
 
 | Set | Cases | Checks | Leaks |
 |---|---|---|---|
@@ -344,12 +352,15 @@ reports no accuracy with a model in the loop and no comparison of turns with the
 
 ### 7.4 What can and cannot be reproduced here
 
-- **Reproducible from this repository:** the kernel port against vectors regenerated from Fundamental's
-  core (Appendix A), and inspection of the fixture and both question sets.
-- **Not reproducible from this repository:** every number in §7.2. The projection, the stores it reads
-  and the resolver are part of the private implementation and are not published. The fixture is
-  published in the row shape that implementation loads, so an independent implementation could be
-  scored against the same cases, but none exists.
+- **Reproducible from this repository:** every number in §7.2 (the resolver over the per-viewer reader
+  and the fixture), and the kernel port against vectors regenerated from Fundamental's core
+  (Appendix A).
+- **Not reproducible from this repository:** the projection that builds the graph from a household's
+  stores (fusion, extraction, linking), and the bill lens that computes an obligation's state. The
+  fixture is the projection's output, and it carries the bill lens's readings per viewer
+  (`obligation_readings`); `graph.py` returns a reading only for an obligation the viewer can see. The
+  §6 tests of the projection's write-time rules (an edge with no source refused, a fenced source) run
+  in the private implementation.
 
 ### 7.5 What the evidence supports
 
@@ -369,7 +380,8 @@ Fundamental's kernels improve the ranking, or that it generalises beyond the one
 
 1. **One fictional household of five.** All results are on one fixture. Real households differ in size,
    language and sources.
-2. **Not reproducible here.** The resolver's numbers come from a private implementation (§7.4).
+2. **The projection and the bill lens are not published.** The fixture is the projection's output,
+   and obligation states are stored readings, not computed here (§7.4).
 3. **Rule-based anchoring.** The held-out drop is its measure. Synonyms, possessives and pronouns are
    partly handled.
 4. **Data held elsewhere by design.** Text bodies stay on the member's device, so text-derived facts
@@ -391,7 +403,7 @@ Fundamental's kernels improve the ranking, or that it generalises beyond the one
 - Close the nine data-blocked tuned cases and write a fresh held-out set to replace the published one.
 - Add a ranking ablation (kernels on and off) and a retrieval baseline over the same fixture.
 - Fuse a calendar event with the proposal it came from.
-- Publish a standalone loader so that §7.2 can be reproduced without the private stores.
+- Publish the projection from raw records, and the bill lens, so the fixture can be rebuilt from items.
 
 ## 10. Conclusion
 
@@ -417,7 +429,13 @@ git diff --exit-code -I fe_commit docs/research/artifacts/32-relational-fe-graph
 The last line confirms that the regenerated vectors equal the committed ones except for the recorded
 core commit.
 
-The resolver evaluation (§7.2) runs only in the private implementation.
+The 5W evaluation (§7.2), standard library only:
+
+```bash
+TZ=UTC python3 docs/research/artifacts/32-relational-fe-graph/test_situation.py
+# 33/42 cases, 86/104 checks; privacy leaks: 0
+# held-out: 11/17 cases, 19/28 checks, privacy leaks 0
+```
 
 ## Conversion notes
 
