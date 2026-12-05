@@ -189,6 +189,10 @@ interaction.
 (and may also appear in named-metric contexts). `--load` is the canonical sink/accretion fill channel;
 `--mass` is a legacy alias of `--load`.
 
+## Implementation assurance
+
+A declared capability is not proof of a reachable consumer workflow. The clean-consumer gate checks installation and builds from packed packages; runtime behavior requires separate execution evidence. The contract-gap report distinguishes observed zero warnings from incomplete observations, and strict comparison requires a pinned baseline revision. See [testing and conformance](docs/canonical/testing-and-conformance.md). The broader consumer workflow acceptance program is tracked in #1273; headless comparative implementations remain scoped research under #1299.
+
 ## Native ports
 
 The DOM is the first host, not the only one. The engine is ported natively to Apple and Android
