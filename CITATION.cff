@@ -10,8 +10,8 @@ authors:
   - family-names: Shallbetter
     given-names: Zachary
     orcid: "https://orcid.org/0009-0009-9450-3429"
-version: "0.11.1"
-date-released: "2026-10-14"
+version: "0.12.0"
+date-released: "2026-11-04"
 license: MIT
 repository-code: "https://github.com/zachshallbetter/fundamental-engine"
 url: "https://fundamental-engine.com"
@@ -33,7 +33,7 @@ references:
       - family-names: Shallbetter
         given-names: Zachary
         orcid: "https://orcid.org/0009-0009-9450-3429"
-    version: "0.5.1"
+    version: "0.5.3"
     doi: "10.5281/zenodo.23290487"
-    url: "https://doi.org/10.5281/zenodo.23290488"
+    url: "https://doi.org/10.5281/zenodo.23798208"
     notes: "Related research program on formally describing, measuring, modeling, and predicting human-computer interaction."

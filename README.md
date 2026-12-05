@@ -530,18 +530,11 @@ npm i @fundamental-engine/elements  # the web component
 npm i @fundamental-engine/core      # own the canvas / renderer-agnostic core
 ```
 
-### Install with Homebrew
+### Homebrew (not yet published)
 
-The scaffolder is also available as a Homebrew formula, so you can install the
-`create-fundamental-engine` CLI without npm:
-
-```bash
-brew tap zachshallbetter/tap
-brew install zachshallbetter/tap/fundamental
-```
-
-This installs the same CLI that `npm create @fundamental-engine` runs. The
-formula source lives in [`HomebrewFormula/`](HomebrewFormula/).
+A Homebrew formula for the scaffolder is drafted in [`HomebrewFormula/`](HomebrewFormula/), but it is
+not in the `zachshallbetter/tap` tap yet and its checksum is still a placeholder, so there is no
+`brew install` command to run. Use npm (above) until it is published.
 
 The `@fundamental-engine/kit` / `fundamental-engine` umbrella packages were **retired in 0.7.0**. The
 dependency direction is strict and uniform:
@@ -659,7 +652,7 @@ build-time tool and ships no runtime JavaScript by default.
 
 If you use this work, please cite it via its concept DOI (it always resolves to the latest release):
 
-> Shallbetter, Z. (2026). *Fundamental* (Version 0.11.1) [Computer software].
+> Shallbetter, Z. (2026). *Fundamental* (Version 0.12.0) [Computer software].
 > Zenodo. https://doi.org/10.5281/zenodo.20989937
 
 <details>
@@ -671,7 +664,7 @@ If you use this work, please cite it via its concept DOI (it always resolves to 
   title     = {Fundamental},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {0.11.1},
+  version   = {0.12.0},
   doi       = {10.5281/zenodo.20989937},
   url       = {https://doi.org/10.5281/zenodo.20989937}
 }
@@ -686,7 +679,7 @@ Zenodo release; the concept DOI stays the same.
 
 Fundamental is a **runtime**. A related research program by the same author develops the broader formal treatment of interaction:
 
-- Shallbetter, Z. (2026). *Foundations of Computational Interaction* (Version 0.5.1) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.23290488
+- Shallbetter, Z. (2026). *Foundations of Computational Interaction* (Version 0.5.3) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.23798208
 
 That work addresses how interaction can be declared, constrained, measured, and projected under explicit authority. Fundamental does not depend on it as a package; the connection is scholarly and architectural (shared concern with inspectable interaction and independent layer versioning), not a software import.
 
