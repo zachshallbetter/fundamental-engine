@@ -21,7 +21,8 @@
  * fast unit loop.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,6 +50,22 @@ try {
   const engine = Object.fromEntries(
     Object.entries(tarball).filter(([n]) => n !== '@fundamental-engine/create').map(([n, f]) => [n, `file:${f}`]),
   );
+
+  // A build is not an execution test. Install the exact packed core in its own consumer.
+  const headless = join(work, 'headless');
+  mkdirSync(headless);
+  writeFileSync(join(headless, 'package.json'), JSON.stringify({ name: 'fe-headless-consumer', private: true, type: 'module' }));
+  const coreTarball = tarball['@fundamental-engine/core'];
+  const digest = createHash('sha256').update(readFileSync(coreTarball)).digest('hex');
+  copyFileSync(join(root, 'scripts/fixtures/packed-headless.mjs'), join(headless, 'smoke.mjs'));
+  try {
+    run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', coreTarball], headless);
+    const output = run(process.execPath, ['smoke.mjs'], headless).trim();
+    console.log('  packed core SHA-256:', digest);
+    console.log('  headless runtime:', output);
+  } catch (e) {
+    problems.push(`headless runtime (core SHA-256 ${digest}): ${(e.stderr || e.stdout || e.message).trim()}`);
+  }
 
   for (const t of TEMPLATES) {
     const app = join(work, `app-${t}`);
