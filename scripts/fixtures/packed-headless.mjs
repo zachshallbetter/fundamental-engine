@@ -35,6 +35,10 @@ try {
   const removedAt = reports;
   host.tick();
   assert.equal(reports, removedAt, 'removed agent must not report');
+  // Leave another active agent attached so the destroy assertion is non-vacuous.
+  field.addAgent({ x: 120, y: 120, mass: 1, maxSpeed: 6, report: () => { reports++; } });
+  host.tick();
+  assert.ok(reports > removedAt, 'second agent must report before destruction');
 } finally {
   field.destroy();
 }
