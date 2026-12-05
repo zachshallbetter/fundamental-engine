@@ -223,6 +223,8 @@ The JS core remains the source of truth; engine/physics fixes land on every plan
 
 The [D2 evaluation protocol](docs/analysis/headless-workflow-protocol.md) and [runnable policy baseline](scripts/fixtures/headless-workflow/scenario.mjs) define a conventional, engine-independent release workflow for comparison with experimental FE semantics (#1313). Run `node scripts/fixtures/headless-workflow/scenario.mjs` for synthetic transition receipts or `node --test scripts/fixtures/headless-workflow/policy.test.mjs` for its regression checks. This is a reference baseline, not a shipped FE policy engine or evidence of FE benefit.
 
+The [experimental FE adapter](scripts/fixtures/headless-workflow/fe-adapter.mjs) adds opportunity and projection diagnostics to this same workflow without owning its effects. Run `node --experimental-strip-types --test scripts/fixtures/headless-workflow/fe-adapter.test.mjs` and `node --experimental-strip-types scripts/fixtures/headless-workflow/compare.mjs` from the repository root. [Initial results](docs/analysis/headless-workflow-fe-adapter-results.md) record source-extracted verification, diagnostic distinctions and measured annotation overhead; the full comparison and qualification remain open.
+
 
 Fundamental can run **without the DOM, without Canvas, and without `requestAnimationFrame`**. A headless
 host lets the same field model run in a service, test harness, native sidecar, AI agent, OS-level tool,
