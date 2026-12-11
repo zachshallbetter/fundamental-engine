@@ -7,7 +7,8 @@ test("the home wordmark accents the u and keeps its favicon", async ({ page }) =
   await expect(favicon).toHaveAttribute("href", "/favicon.svg");
   await expect(home).toHaveAttribute("href", "/");
   await expect(home).toHaveText("Fundamental");
-  await expect(home.locator(".sn-name > span")).toHaveText("u");
+  await expect(home.locator(".sn-initial")).toHaveText("F");
+  await expect(home.locator(".sn-accent")).toHaveText("u");
 });
 
 // The Wayfinding Field family (experimental recipes `wayfinding-field` / `wayfinding-current`) —

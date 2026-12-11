@@ -32,7 +32,7 @@ const dest = [
       aria-label="Fundamental — home"
       aria-current={current === 'home' ? 'page' : undefined}
     >
-      <span class="sn-name">F<span class="sn-accent">u</span>ndamental</span>
+      <span class="sn-name"><span class="sn-initial">F</span><span class="sn-accent">u</span>ndamental</span>
     </a>
     <a class="sn-version" href="/changelog" title={`What's new — v${version}`}>v{version}</a>
     <nav class="sn-dest" aria-label="Primary">
@@ -317,15 +317,18 @@ const dest = [
     font-size: 1rem;
     letter-spacing: -0.02em;
   }
+  .sn-initial {
+    font-size: 1.25em;
+    line-height: 1;
+  }
   .sn-accent {
     position: relative;
   }
   .sn-accent::before {
     content: '';
     position: absolute;
-    top: 0.1em;
-    left: 50%;
-    transform: translateX(-50%);
+    top: 0.16em;
+    left: 0.05em;
     width: 0.19em;
     height: 0.19em;
     background: #ff8200;
