@@ -32,14 +32,7 @@ const dest = [
       aria-label="Fundamental — home"
       aria-current={current === 'home' ? 'page' : undefined}
     >
-      <svg viewBox="0 0 1565.12 1565.12" aria-hidden="true">
-        <g fill="none" stroke="#005aff" stroke-miterlimit="10">
-          <circle cx="782.56" cy="782.56" r="712.56" stroke-width="140"></circle>
-          <circle cx="782.56" cy="782.56" r="461.38" stroke-width="150"></circle>
-        </g>
-        <circle cx="782.56" cy="782.56" r="208.76" fill="#ff8200"></circle>
-      </svg>
-      <span class="sn-name">Fundamental</span>
+      <img src="/wordmark.svg" alt="" width="124" height="18" />
     </a>
     <a class="sn-version" href="/changelog" title={`What's new — v${version}`}>v{version}</a>
     <nav class="sn-dest" aria-label="Primary">
@@ -315,21 +308,12 @@ const dest = [
   .sn-mark {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
     text-decoration: none;
     color: var(--text, #f3f6fc);
   }
-  .sn-mark svg {
-    width: 20px;
-    height: 20px;
-    color: var(--accent, #4da3ff);
-    flex: none;
-  }
-  .sn-name {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: -0.02em;
+  .sn-mark img {
+    display: block;
+    height: auto;
   }
   .sn-dim {
     color: var(--text-3, rgba(200, 212, 230, 0.46));

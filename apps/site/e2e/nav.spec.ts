@@ -1,5 +1,17 @@
 import { test, expect } from "./fixtures";
 
+test("the home link loads the wordmark and its standalone favicon", async ({ page, request }) => {
+  await page.goto("/writings", { waitUntil: "domcontentloaded" });
+  const home = page.getByRole("link", { name: "Fundamental — home", exact: true });
+  const favicon = page.locator('link[rel="icon"]');
+  await expect(favicon).toHaveAttribute("href", "/favicon.svg");
+  await expect(home).toHaveAttribute("href", "/");
+  const wordmark = home.locator("img");
+  await expect(wordmark).toHaveAttribute("src", "/wordmark.svg");
+  await wordmark.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(await request.get("/favicon.svg")).toBeOK();
+});
+
 // The Wayfinding Field family (experimental recipes `wayfinding-field` / `wayfinding-current`) —
 // the invisible-fields family applied to the site's own navigation chrome. Both run SIGNALS-ONLY
 // (render: []): the engine measures + accretes, draws no canvas, and the only output is a CSS custom
