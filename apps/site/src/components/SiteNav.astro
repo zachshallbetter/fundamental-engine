@@ -32,7 +32,7 @@ const dest = [
       aria-label="Fundamental — home"
       aria-current={current === 'home' ? 'page' : undefined}
     >
-      <span class="sn-name"><span class="sn-initial">F</span><span class="sn-accent">u</span>ndamental</span>
+      <img src="/wordmark.svg" alt="" width="124" height="18" />
     </a>
     <a class="sn-version" href="/changelog" title={`What's new — v${version}`}>v{version}</a>
     <nav class="sn-dest" aria-label="Primary">
@@ -311,28 +311,9 @@ const dest = [
     text-decoration: none;
     color: var(--text, #f3f6fc);
   }
-  .sn-name {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: -0.02em;
-  }
-  .sn-initial {
-    font-size: 1.5em;
-    line-height: 1;
-  }
-  .sn-accent {
-    position: relative;
-  }
-  .sn-accent::before {
-    content: '';
-    position: absolute;
-    top: -0.0625em;
-    left: 0.02em;
-    width: 0.25em;
-    height: 0.25em;
-    border-radius: 50%;
-    background: #ff8200;
+  .sn-mark img {
+    display: block;
+    height: auto;
   }
   .sn-dim {
     color: var(--text-3, rgba(200, 212, 230, 0.46));

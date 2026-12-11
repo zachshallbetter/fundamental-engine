@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.4 -10.1 94.29 94.29" width="16" height="16">
   <style>
     @media (prefers-color-scheme: light) {
-      path { fill: #0a0d14; }
-      circle { fill: #b84f0b; }
+      path { fill: #11131a; }
+      circle { fill: #bb4805; }
     }
   </style>
-  <path fill="#f3f6fc" d="M2 2h8v3H5v2h5v3H5v4H2z"/>
-  <circle fill="#ff8200" cx="12.5" cy="3.5" r="1.5"/>
+  <path fill="#f3f6fc" d="M2.641 73.986V0H18.84V73.986ZM10.526 46.578V33.256H48.752V46.578ZM10.526 13.601V0H52.825V13.601Z"/>
+  <circle fill="#ff8200" cx="69.325" cy="8" r="7.5"/>
 </svg>
