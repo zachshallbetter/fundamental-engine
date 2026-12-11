@@ -4,8 +4,8 @@ Verified 2026-10-16.
 
 ## fundamental-engine.com — `apps/site` (this repo)
 
-Astro, static output, deployed by Vercel on every merge to `main` (PRs get preview deployments; the
-`vercel[bot]` comment links them). Build it with the packages: `pnpm build`, or
+Astro, static output, deployed by Vercel from `main`. The [ignore script](../../vercel-ignore.sh)
+skips changes limited to the listed paths. Build it with the packages: `pnpm build`, or
 `pnpm --filter @fundamental-engine/site build` once `packages/*/dist` exist. To look at the built site,
 serve `apps/site/dist` statically (`python3 -m http.server 4397 --bind 127.0.0.1 --directory apps/site/dist`).
 
