@@ -32,13 +32,7 @@ const dest = [
       aria-label="Fundamental — home"
       aria-current={current === 'home' ? 'page' : undefined}
     >
-      <svg viewBox="0 0 1565.12 1565.12" aria-hidden="true">
-        <g fill="none" stroke="#005aff" stroke-miterlimit="10">
-          <circle cx="782.56" cy="782.56" r="712.56" stroke-width="140"></circle>
-          <circle cx="782.56" cy="782.56" r="461.38" stroke-width="150"></circle>
-        </g>
-        <circle cx="782.56" cy="782.56" r="208.76" fill="#ff8200"></circle>
-      </svg>
+      <img src="/favicon.svg" alt="" width="20" height="20" />
       <span class="sn-name">Fundamental</span>
     </a>
     <a class="sn-version" href="/changelog" title={`What's new — v${version}`}>v{version}</a>
@@ -319,10 +313,8 @@ const dest = [
     text-decoration: none;
     color: var(--text, #f3f6fc);
   }
-  .sn-mark svg {
-    width: 20px;
-    height: 20px;
-    color: var(--accent, #4da3ff);
+  .sn-mark img {
+    color-scheme: dark;
     flex: none;
   }
   .sn-name {
