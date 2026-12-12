@@ -590,6 +590,17 @@ surface is frozen, with new surface added additively; the support and versioning
 - [`docs/canonical/authoring-and-recipes.md`](docs/canonical/authoring-and-recipes.md): FieldPattern, authoring levels, validation, and reduced-motion requirements.
 - [`docs/planning/critical-path`](docs/planning/critical-path): Field Query, Field Snapshot, Causal Replay, the dimension-aware accumulator, body authority, the projection registry, and governance planning.
 
+## CI workflow change
+
+The consumer job joins CI and waits for the changes and gate jobs.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diagrams/animated/still-dark.png">
+  <img alt="The consumer job joins CI and waits for the changes and gate jobs." src="docs/diagrams/animated/change-dark.png">
+</picture>
+
+[Still image](docs/diagrams/animated/still-dark.png) · [Source comparison and replay](docs/diagrams/animated/README.md) · [GitHub Next’s Projections](https://github.com/githubnext/projections)
+
 ## Develop
 
 Fundamental is a pnpm monorepo. Development needs Node 22 or newer, because the test runner executes
