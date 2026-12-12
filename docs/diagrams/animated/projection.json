@@ -1,0 +1,14 @@
+{
+  "id": "ci-jobs",
+  "title": "Fundamental Engine CI",
+  "renderer": "dag",
+  "extractor": "github-actions-jobs",
+  "inputs": {
+    "workflowPath": ".github/workflows/ci.yml"
+  },
+  "presentation": {
+    "rendererOptions": {
+      "colorBy": "kind"
+    }
+  }
+}
