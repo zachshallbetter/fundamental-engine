@@ -592,6 +592,19 @@ surface is frozen, with new surface added additively; the support and versioning
 
 ## Develop
 
+[![Fundamental Engine CI jobs and the dependencies connecting them.](docs/diagrams/ci-jobs-dark.png)](docs/diagrams/ci-jobs-dark.png)
+
+Generated with [GitHub Next’s Projections](https://github.com/githubnext/projections) from [ci.yml](https://github.com/zachshallbetter/fundamental-engine/blob/bbaa5de9a5de890647b96c81218a2e20d89395af/.github/workflows/ci.yml) at `bbaa5de9`. Refresh locally with `./docs/diagrams/refresh.sh <git-revision>` and update the source link to that revision.
+
+<details>
+<summary>See how the consumer gate changed CI</summary>
+
+[![Dark animation showing the consumer job and its two prerequisites added to CI.](docs/diagrams/ci-jobs-change-dark.png)](docs/diagrams/ci-jobs-change-dark.png)
+
+The comparison uses [`74172468`](https://github.com/zachshallbetter/fundamental-engine/commit/74172468508681477d0e632041bcf2657d40658a) and its parent. Regenerate with `./docs/diagrams/refresh-animation.sh 74172468^ 74172468` (FFmpeg required).
+
+</details>
+
 Fundamental is a pnpm monorepo. Development needs Node 22 or newer, because the test runner executes
 TypeScript directly.
 
