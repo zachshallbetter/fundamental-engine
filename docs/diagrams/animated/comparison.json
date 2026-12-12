@@ -1,0 +1,1062 @@
+{
+  "after": {
+    "digest": "d8634ca3792789dfc218f9aeb73a257918e9b2257f04db81ca65f37634feaf33",
+    "extraction": {
+      "entities": [
+        {
+          "confidence": "authoritative",
+          "data": {
+            "name": "detect changes",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                }
+              ],
+              "run": 1,
+              "total": 2
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:changes",
+          "kind": "job",
+          "label": "detect changes"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ !cancelled() }}",
+            "name": "conclusion",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [],
+              "run": 1,
+              "total": 1
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:conclusion",
+          "kind": "job",
+          "label": "conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ needs.changes.outputs.js == 'true' }}",
+            "name": "clean consumer (packed tarballs)",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "pnpm/action-setup",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v6"
+                }
+              ],
+              "run": 3,
+              "total": 6
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:consumer",
+          "kind": "job",
+          "label": "clean consumer (packed tarballs)"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ needs.changes.outputs.js == 'true' }}",
+            "name": "e2e · chromium",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "pnpm/action-setup",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/upload-artifact",
+                  "count": 1,
+                  "ref": "v7"
+                }
+              ],
+              "run": 4,
+              "total": 8
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:e2e",
+          "kind": "job",
+          "label": "e2e · chromium"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ needs.changes.outputs.js == 'true' }}",
+            "matrix": {
+              "dimensions": [
+                {
+                  "key": "project",
+                  "values": [
+                    "webkit",
+                    "mobile"
+                  ]
+                }
+              ],
+              "failFast": false,
+              "named": [
+                "project"
+              ],
+              "runs": [
+                {
+                  "name": "e2e-extra · webkit",
+                  "values": {
+                    "project": "webkit"
+                  }
+                },
+                {
+                  "name": "e2e-extra · mobile",
+                  "values": {
+                    "project": "mobile"
+                  }
+                }
+              ]
+            },
+            "name": "e2e-extra · ${{ matrix.project }}",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "pnpm/action-setup",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/upload-artifact",
+                  "count": 1,
+                  "ref": "v7"
+                }
+              ],
+              "run": 4,
+              "total": 8
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:e2e-extra",
+          "kind": "job",
+          "label": "e2e-extra"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ needs.changes.outputs.js == 'true' }}",
+            "name": "typecheck · test · build",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "pnpm/action-setup",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v6"
+                }
+              ],
+              "run": 13,
+              "total": 16
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:gate",
+          "kind": "job",
+          "label": "typecheck · test · build"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "events": [
+              {
+                "event": "merge_group"
+              },
+              {
+                "event": "pull_request",
+                "filters": [
+                  {
+                    "key": "branches",
+                    "values": [
+                      "main"
+                    ]
+                  }
+                ]
+              },
+              {
+                "event": "push",
+                "filters": [
+                  {
+                    "key": "branches",
+                    "values": [
+                      "main"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "workflow": "CI"
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "trigger:on",
+          "kind": "trigger",
+          "label": "merge_group, pull_request, push"
+        }
+      ],
+      "metadata": {
+        "limitations": [
+          "Declaration graph only: a matrix expands and its values fill names and runners, but other expressions, reusable workflows' own jobs, conditions and runtime scheduling are not evaluated."
+        ],
+        "source": "GitHub Actions workflow declaration",
+        "workflow": ".github/workflows/ci.yml"
+      },
+      "presence": "present",
+      "protocolVersion": 0,
+      "relationships": [
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Aconclusion",
+          "kind": "precedes",
+          "to": "job:conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Aconsumer",
+          "kind": "precedes",
+          "to": "job:consumer"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Ae2e",
+          "kind": "precedes",
+          "to": "job:e2e"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Ae2e-extra",
+          "kind": "precedes",
+          "to": "job:e2e-extra"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Agate",
+          "kind": "precedes",
+          "to": "job:gate"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:e2e",
+          "id": "precedes:job%3Ae2e:job%3Aconclusion",
+          "kind": "precedes",
+          "to": "job:conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:gate",
+          "id": "precedes:job%3Agate:job%3Aconclusion",
+          "kind": "precedes",
+          "to": "job:conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:gate",
+          "id": "precedes:job%3Agate:job%3Aconsumer",
+          "kind": "precedes",
+          "to": "job:consumer"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:gate",
+          "id": "precedes:job%3Agate:job%3Ae2e",
+          "kind": "precedes",
+          "to": "job:e2e"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:gate",
+          "id": "precedes:job%3Agate:job%3Ae2e-extra",
+          "kind": "precedes",
+          "to": "job:e2e-extra"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "trigger:on",
+          "id": "triggers:trigger%3Aon:job%3Achanges",
+          "kind": "triggers",
+          "to": "job:changes"
+        }
+      ],
+      "schema": "dag/v0"
+    },
+    "format": "projections.extraction",
+    "projection": {
+      "id": "ci-jobs",
+      "renderer": "dag",
+      "title": "Fundamental Engine CI"
+    },
+    "provenance": {
+      "configuration": {
+        "declared": [],
+        "files": []
+      },
+      "definition": {
+        "extractor": "github-actions-jobs",
+        "id": "ci-jobs",
+        "inputs": {
+          "workflowPath": ".github/workflows/ci.yml"
+        },
+        "presentation": {
+          "rendererOptions": {
+            "colorBy": "kind"
+          }
+        },
+        "renderer": "dag",
+        "title": "Fundamental Engine CI"
+      },
+      "definitionDigest": "sha256:3224a89f02893ae0bb82ed00562c403ca73a02cb3dcfefbe43a0b730aa941ca4",
+      "execution": {
+        "at": "2026-12-12T04:08:27Z",
+        "determinism": "pure",
+        "environment": "sha256:015014b3cb036ca1c428cd1b785a8a54fff6eeb5d34fa3ce2b4af393da955f8b",
+        "fidelity": "exact",
+        "scope": [
+          ".github/workflows/ci.yml"
+        ],
+        "source": "local-git-objects",
+        "tree": "7022c115ec2918bce6e29a79ba01b93a952883fb"
+      },
+      "extractor": {
+        "id": "github-actions-jobs",
+        "release": "0.5.0",
+        "version": "1"
+      },
+      "limitations": [
+        "Local execution is not a sandbox; network and reproducibility declarations are descriptive, not enforcement.",
+        "External toolchains are not installed or pinned automatically.",
+        "Read from immutable Git objects without checkout filters; nothing was materialized."
+      ],
+      "reproducibility": "local",
+      "revision": {
+        "commit": "74172468508681477d0e632041bcf2657d40658a",
+        "dirty": false,
+        "kind": "commit",
+        "ref": "74172468508681477d0e632041bcf2657d40658a"
+      },
+      "toolchain": {
+        "projections": "0.5.0"
+      }
+    },
+    "version": 0
+  },
+  "attribution": {
+    "differences": [],
+    "status": "same",
+    "unrecorded": []
+  },
+  "before": {
+    "digest": "f1937d861d7dcfed2b3c5cecb9cd87ee771d62b5bac275aea0500985004d8061",
+    "extraction": {
+      "entities": [
+        {
+          "confidence": "authoritative",
+          "data": {
+            "name": "detect changes",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                }
+              ],
+              "run": 1,
+              "total": 2
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:changes",
+          "kind": "job",
+          "label": "detect changes"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ !cancelled() }}",
+            "name": "conclusion",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [],
+              "run": 1,
+              "total": 1
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:conclusion",
+          "kind": "job",
+          "label": "conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ needs.changes.outputs.js == 'true' }}",
+            "name": "e2e · chromium",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "pnpm/action-setup",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/upload-artifact",
+                  "count": 1,
+                  "ref": "v7"
+                }
+              ],
+              "run": 4,
+              "total": 8
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:e2e",
+          "kind": "job",
+          "label": "e2e · chromium"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ needs.changes.outputs.js == 'true' }}",
+            "matrix": {
+              "dimensions": [
+                {
+                  "key": "project",
+                  "values": [
+                    "webkit",
+                    "mobile"
+                  ]
+                }
+              ],
+              "failFast": false,
+              "named": [
+                "project"
+              ],
+              "runs": [
+                {
+                  "name": "e2e-extra · webkit",
+                  "values": {
+                    "project": "webkit"
+                  }
+                },
+                {
+                  "name": "e2e-extra · mobile",
+                  "values": {
+                    "project": "mobile"
+                  }
+                }
+              ]
+            },
+            "name": "e2e-extra · ${{ matrix.project }}",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "pnpm/action-setup",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/upload-artifact",
+                  "count": 1,
+                  "ref": "v7"
+                }
+              ],
+              "run": 4,
+              "total": 8
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:e2e-extra",
+          "kind": "job",
+          "label": "e2e-extra"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "if": "${{ needs.changes.outputs.js == 'true' }}",
+            "name": "typecheck · test · build",
+            "runsOn": [
+              "ubuntu-latest"
+            ],
+            "steps": {
+              "actions": [
+                {
+                  "action": "actions/checkout",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "pnpm/action-setup",
+                  "count": 1,
+                  "ref": "v6"
+                },
+                {
+                  "action": "actions/setup-node",
+                  "count": 1,
+                  "ref": "v6"
+                }
+              ],
+              "run": 13,
+              "total": 16
+            }
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "job:gate",
+          "kind": "job",
+          "label": "typecheck · test · build"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {
+            "events": [
+              {
+                "event": "merge_group"
+              },
+              {
+                "event": "pull_request",
+                "filters": [
+                  {
+                    "key": "branches",
+                    "values": [
+                      "main"
+                    ]
+                  }
+                ]
+              },
+              {
+                "event": "push",
+                "filters": [
+                  {
+                    "key": "branches",
+                    "values": [
+                      "main"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "workflow": "CI"
+          },
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "id": "trigger:on",
+          "kind": "trigger",
+          "label": "merge_group, pull_request, push"
+        }
+      ],
+      "metadata": {
+        "limitations": [
+          "Declaration graph only: a matrix expands and its values fill names and runners, but other expressions, reusable workflows' own jobs, conditions and runtime scheduling are not evaluated."
+        ],
+        "source": "GitHub Actions workflow declaration",
+        "workflow": ".github/workflows/ci.yml"
+      },
+      "presence": "present",
+      "protocolVersion": 0,
+      "relationships": [
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Aconclusion",
+          "kind": "precedes",
+          "to": "job:conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Ae2e",
+          "kind": "precedes",
+          "to": "job:e2e"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Ae2e-extra",
+          "kind": "precedes",
+          "to": "job:e2e-extra"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:changes",
+          "id": "precedes:job%3Achanges:job%3Agate",
+          "kind": "precedes",
+          "to": "job:gate"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:e2e",
+          "id": "precedes:job%3Ae2e:job%3Aconclusion",
+          "kind": "precedes",
+          "to": "job:conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:gate",
+          "id": "precedes:job%3Agate:job%3Aconclusion",
+          "kind": "precedes",
+          "to": "job:conclusion"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:gate",
+          "id": "precedes:job%3Agate:job%3Ae2e",
+          "kind": "precedes",
+          "to": "job:e2e"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "job:gate",
+          "id": "precedes:job%3Agate:job%3Ae2e-extra",
+          "kind": "precedes",
+          "to": "job:e2e-extra"
+        },
+        {
+          "confidence": "authoritative",
+          "data": {},
+          "evidence": [
+            {
+              "kind": "github-actions-workflow",
+              "source": ".github/workflows/ci.yml"
+            }
+          ],
+          "from": "trigger:on",
+          "id": "triggers:trigger%3Aon:job%3Achanges",
+          "kind": "triggers",
+          "to": "job:changes"
+        }
+      ],
+      "schema": "dag/v0"
+    },
+    "format": "projections.extraction",
+    "projection": {
+      "id": "ci-jobs",
+      "renderer": "dag",
+      "title": "Fundamental Engine CI"
+    },
+    "provenance": {
+      "configuration": {
+        "declared": [],
+        "files": []
+      },
+      "definition": {
+        "extractor": "github-actions-jobs",
+        "id": "ci-jobs",
+        "inputs": {
+          "workflowPath": ".github/workflows/ci.yml"
+        },
+        "presentation": {
+          "rendererOptions": {
+            "colorBy": "kind"
+          }
+        },
+        "renderer": "dag",
+        "title": "Fundamental Engine CI"
+      },
+      "definitionDigest": "sha256:3224a89f02893ae0bb82ed00562c403ca73a02cb3dcfefbe43a0b730aa941ca4",
+      "execution": {
+        "at": "2026-12-12T04:08:26Z",
+        "determinism": "pure",
+        "environment": "sha256:015014b3cb036ca1c428cd1b785a8a54fff6eeb5d34fa3ce2b4af393da955f8b",
+        "fidelity": "exact",
+        "scope": [
+          ".github/workflows/ci.yml"
+        ],
+        "source": "local-git-objects",
+        "tree": "4f734548b59ce97124f9acf8ee1cafb7da1d8693"
+      },
+      "extractor": {
+        "id": "github-actions-jobs",
+        "release": "0.5.0",
+        "version": "1"
+      },
+      "limitations": [
+        "Local execution is not a sandbox; network and reproducibility declarations are descriptive, not enforcement.",
+        "External toolchains are not installed or pinned automatically.",
+        "Read from immutable Git objects without checkout filters; nothing was materialized."
+      ],
+      "reproducibility": "local",
+      "revision": {
+        "commit": "89e9b9c0b2fc94f1502815f5dbc528b72faba8b3",
+        "dirty": false,
+        "kind": "commit",
+        "ref": "89e9b9c0b2fc94f1502815f5dbc528b72faba8b3"
+      },
+      "toolchain": {
+        "projections": "0.5.0"
+      }
+    },
+    "version": 0
+  },
+  "comparator": {
+    "digest": "sha256:5730233fafc52ccbbc338b4fe93a4c3068cfd002f03d12593ea65b8282120636",
+    "id": "default"
+  },
+  "comparison": {
+    "changes": [
+      {
+        "after": [
+          "job:consumer"
+        ],
+        "before": [],
+        "collection": "entities",
+        "correspondence": "none",
+        "id": "job:consumer",
+        "status": "added"
+      },
+      {
+        "after": [
+          "precedes:job%3Achanges:job%3Aconsumer"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "job:changes",
+            "job:consumer"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "precedes:job%3Achanges:job%3Aconsumer",
+        "status": "added"
+      },
+      {
+        "after": [
+          "precedes:job%3Agate:job%3Aconsumer"
+        ],
+        "before": [],
+        "collection": "relationships",
+        "context": {
+          "after": [
+            "job:consumer",
+            "job:gate"
+          ],
+          "before": []
+        },
+        "correspondence": "none",
+        "id": "precedes:job%3Agate:job%3Aconsumer",
+        "status": "added"
+      }
+    ],
+    "order": {
+      "reverse": "mirror"
+    },
+    "protocolVersion": 0,
+    "steps": [
+      {
+        "changes": [
+          "job:consumer",
+          "precedes:job%3Achanges:job%3Aconsumer",
+          "precedes:job%3Agate:job%3Aconsumer"
+        ],
+        "kind": "add"
+      }
+    ]
+  },
+  "format": "projections.comparison",
+  "notices": [
+    "Both revisions were extracted with the working tree's definition of ci-jobs."
+  ],
+  "version": 0
+}
