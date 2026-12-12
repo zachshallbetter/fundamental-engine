@@ -4,9 +4,14 @@ Verified 2026-10-16.
 
 ## fundamental-engine.com — `apps/site` (this repo)
 
-Astro, static output, deployed by Vercel from `main`. The [ignore script](../../vercel-ignore.sh)
-skips changes limited to the listed paths. Build it with the packages: `pnpm build`, or
-`pnpm --filter @fundamental-engine/site build` once `packages/*/dist` exist. To look at the built site,
+Astro, static output, deployed by Vercel on request. The [Git configuration](../../vercel.json)
+keeps automatic preview and production deployments off. Request previews for the branch commit
+and production deployments for an approved commit on `main` after its GitHub checks pass.
+Verify the deployment's commit and domain assignment. To roll back, restore the previous
+known-good deployment in Vercel and check the live domain again.
+
+Build it with the packages: `pnpm build`, or `pnpm --filter @fundamental-engine/site build`
+once `packages/*/dist` exist. To look at the built site,
 serve `apps/site/dist` statically (`python3 -m http.server 4397 --bind 127.0.0.1 --directory apps/site/dist`).
 
 **One version source.** `apps/site/src/lib/build-info.ts` exports the engine version (from

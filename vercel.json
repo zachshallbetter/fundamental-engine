@@ -1,13 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "pnpm -r build",
-  "ignoreCommand": "sh vercel-ignore.sh",
   "outputDirectory": "apps/site/dist",
   "git": {
-    "deploymentEnabled": {
-      "**": false,
-      "main": true
-    }
+    "deploymentEnabled": false
   },
   "headers": [
     {

@@ -19,7 +19,7 @@ web, native properties on Swift/Kotlin, plain records headlessly). One core, man
 | Swift | `swift/`, `Package.swift` | SwiftPM (the same `vX.Y.Z` git tag) |
 | Kotlin / Android | `android/` | Maven (published from `android.yml` on the release tag) |
 | Rust (experimental, headless) | `rust/` | not yet on crates.io |
-| Docs + demo site | `apps/site` → fundamental-engine.com | Vercel, on merge to `main` |
+| Docs + demo site | `apps/site` → fundamental-engine.com | Vercel, on request |
 
 `FIELD_VERSION` is hand-maintained per plane and lockstep-tested against `packages/core/package.json`.
 Canonical design docs: `docs/canonical/`. Engineering practices: `docs/engineering-practices.md`.
