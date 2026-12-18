@@ -1,0 +1,26 @@
+name: Projections pull request
+
+on:
+  workflow_run:
+    workflows: [Projections]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  # Keep every main snapshot available. Only newer runs of the same PR replace
+  # older comparisons.
+  group: projections-review-${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha || format('{0}-{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) }}
+  cancel-in-progress: ${{ github.event.workflow_run.event == 'pull_request' }}
+
+jobs:
+  review:
+    if: github.event.workflow_run.conclusion == 'success'
+    uses: githubnext/projections/.github/workflows/pull-request.yml@49be220bab785d5b307a2821fca45f578fd2c402 # v0.8.0
+    permissions:
+      actions: read
+      contents: write # Publish the inline PNGs to the snapshots branch.
+      pull-requests: write
+    with:
+      pr-artifacts: true
+      snapshots-branch: projections-snapshots
