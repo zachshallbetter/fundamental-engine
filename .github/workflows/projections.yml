@@ -1,0 +1,35 @@
+name: Projections
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/projections*.yml'
+      - '.github/projections/**'
+  # The comparison uses the exact base revision, including after unrelated
+  # changes land. This job only extracts the graph and runs no project build.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: projections-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: githubnext/projections@49be220bab785d5b307a2821fca45f578fd2c402 # v0.8.0
+        with:
+          version: v0.8.0
+          trust: false
+          fail-on-error: true
