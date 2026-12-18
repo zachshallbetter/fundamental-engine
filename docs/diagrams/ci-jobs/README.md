@@ -18,8 +18,10 @@ When the source graph changes, render the new revision and update the source lin
 to the CI workflow or its projection setup. It also records the graph on each
 push to `main` so the comparison has the exact base revision.
 
-When a PR changes the graph, the Projections comment links the interactive
-`projections.ci-jobs` artifact for that PR's head commit. Enable **Pull Request
-Artifacts** under **Feature preview** in GitHub to open it in the PR's
-**Artifacts** tab. The comment also links the rendered comparison in the
-Actions run. See the [Projections guide](https://github.com/githubnext/projections/blob/main/docs/setup/pull-request-artifacts.md).
+When a PR changes the graph, the Projections comment embeds a light or dark
+comparison image and links the interactive `projections.ci-jobs` artifact for
+that PR's head commit. The images live under `pull/<number>/compare/` on the
+`projections-snapshots` branch, which has automatic Vercel deployments disabled.
+Enable **Pull Request Artifacts** under **Feature preview** in GitHub to open
+the interactive comparison in the PR's **Artifacts** tab. See the
+[Projections guide](https://github.com/githubnext/projections/blob/main/docs/setup/pull-request-artifacts.md).

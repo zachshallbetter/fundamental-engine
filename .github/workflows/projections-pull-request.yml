@@ -19,10 +19,8 @@ jobs:
     uses: githubnext/projections/.github/workflows/pull-request.yml@49be220bab785d5b307a2821fca45f578fd2c402 # v0.8.0
     permissions:
       actions: read
-      # Required by the reusable workflow. The empty snapshots branch skips
-      # its contents-writing job.
-      contents: write
+      contents: write # Publish the inline PNGs to the snapshots branch.
       pull-requests: write
     with:
       pr-artifacts: true
-      snapshots-branch: ''
+      snapshots-branch: projections-snapshots
