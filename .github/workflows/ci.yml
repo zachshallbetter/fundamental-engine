@@ -29,7 +29,7 @@ jobs:
   # skipped dependency as satisfied — see below). Changing this workflow itself counts as JS so the
   # filter is always self-tested.
   changes:
-    name: detect changes
+    name: detect JS-relevant changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
