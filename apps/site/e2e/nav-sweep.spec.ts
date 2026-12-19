@@ -14,7 +14,7 @@ test.describe("breadcrumbs + pager", () => {
     const bc = page.locator(".breadcrumbs");
     await expect(bc).toBeVisible();
     await expect(bc.locator('a[href="/"]')).toHaveText("Home");
-    await expect(bc.locator('a[href="/docs"]')).toHaveText("Docs");
+    await expect(bc.locator('a[href="/docs/"]')).toHaveText("Docs");
     // last crumb is the current page, not a link
     await expect(bc.locator('[aria-current="page"]')).toHaveText("Imperative reference");
     // pager progress reads "N / M"
@@ -33,7 +33,7 @@ test.describe("breadcrumbs + pager", () => {
     await page.goto(href!, { waitUntil: "domcontentloaded" });
     const bc = page.locator(".breadcrumbs");
     await expect(bc).toBeVisible();
-    await expect(bc.locator('a[href="/writings"]')).toHaveText("Writings");
+    await expect(bc.locator('a[href="/writings/"]')).toHaveText("Writings");
     await expect(bc.locator('[aria-current="page"]')).toHaveCount(1);
   });
 });
@@ -57,7 +57,7 @@ test.describe("footer · Wayfinding Field", () => {
     page,
   }) => {
     await page.goto("/docs", { waitUntil: "domcontentloaded" }); // footer carries a Docs link → current section
-    const link = page.locator('.sf-links a[href="/docs"]');
+    const link = page.locator('.sf-links a[href="/docs/"]');
     await expect(link).toHaveCount(1);
     // the attention ramp only starts once the footer field boots — give the cold-start runner
     // room to reach the pinned value rather than the tighter 10s the warm path needs.

@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkMermaid from './src/lib/remark-mermaid.mjs';
 import { redirectMap, LEGACY_REDIRECTS } from './src/lib/docs-redirects.mjs';
+import { withTrailingSlash } from './src/lib/trailing-slash.mjs';
 
 // The retired docs routes as sitemap path fragments (Astro emits each stub at `<route>/index.html`,
 // so the sitemap sees `<route>/`).
@@ -48,8 +49,12 @@ export default defineConfig({
   // into the consolidated references, and `src/lib/docs-redirects.mjs` is the single source of truth
   // for those — spread in here, asserted by `src/lib/docs-redirects.test.ts`, and served-checked by
   // `e2e/redirects.spec.ts`. Never delete a page without adding its entry there.
-  redirects: {
-    ...LEGACY_REDIRECTS,
-    ...redirectMap(),
-  },
+  // Every stub points at its target's canonical, trailing-slash form (#1323). A dynamic target
+  // (`/patterns/[id]`) is left as written: Astro resolves it against the route of that exact name.
+  redirects: Object.fromEntries(
+    Object.entries({ ...LEGACY_REDIRECTS, ...redirectMap() }).map(([from, to]) => [
+      from,
+      to.includes('[') ? to : withTrailingSlash(to),
+    ]),
+  ),
 });
