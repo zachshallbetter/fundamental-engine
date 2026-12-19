@@ -28,7 +28,7 @@ public func linkAlpha(d: Float, r: Float, maxAlpha: Float = 0.12) -> Float {
 public struct ParticleSprite: Equatable {
     /// Core disc radius: `(size · (1 − 0.4·rs) + heat · 2 · glow) · zk`.
     public let size: Float
-    /// Core alpha: `clamp((0.5 − 0.3·rs + heat · 0.5 · glow) · zk, 0, 1)`.
+    /// Core alpha: `clamp((0.82 − 0.22·rs + heat · 0.45 · glow) · zk, 0, 1)`.
     public let alpha: Float
     /// Bloom disc radius — a fixed pad past the core (`size + 1.2`), NOT heat-scaled:
     /// heat reads only through the brighter, slightly larger core, never a growing
@@ -80,7 +80,7 @@ public func particleSprite(size: Float, heat: Float, rs: Float,
                            depthHint: Float = 0, glow: Float = 1) -> ParticleSprite {
     let zk = 1 - clamp(depthHint, 0, 1) * 0.55
     let s = (size * (1 - 0.4 * rs) + heat * 2 * glow) * zk
-    let a = clamp((0.5 - 0.3 * rs + heat * 0.5 * glow) * zk, 0, 1)
+    let a = clamp((0.82 - 0.22 * rs + heat * 0.45 * glow) * zk, 0, 1)
     return ParticleSprite(size: s, alpha: a, bloomSize: s + 1.2, bloomAlpha: 0.12 * a)
 }
 

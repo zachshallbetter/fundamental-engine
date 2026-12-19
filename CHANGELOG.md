@@ -14,7 +14,7 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 ### Changed
 
-- **Resting particles in the `dots` renderer draw more opaque.** The per-particle alpha moved from `0.5 − 0.3·rs + 0.5·h` to `0.82 − 0.22·rs + 0.45·h` (`rs` the squared distance from the field's centre, normalised to 0–1; `h` the particle's heat), so a cool particle near the edge keeps its colour instead of fading toward the background. Halo radius is unchanged, so the bloom fixed in #434 does not return. Every consumer of `render: 'dots'` sees brighter resting particles; hot particles still clamp at full alpha.
+- **Resting particles draw more opaque, in JS and Swift.** The per-particle alpha moved from `0.5 − 0.3·rs + 0.5·h` to `0.82 − 0.22·rs + 0.45·h` (`rs` the squared distance from the field's centre, normalised to 0–1; `h` the particle's heat), so a cool particle near the edge keeps its colour instead of fading toward the background. Halo radius is unchanged, so the bloom fixed in #434 does not return. The JS `dots` and depth render paths and Swift's `particleSprite` share the new formula; the Kotlin renderers draw particles with their own maths and are unchanged. Every consumer sees brighter resting particles, and hot particles still clamp at full alpha.
 
 ## [0.12.0] — 2026-11-03
 
