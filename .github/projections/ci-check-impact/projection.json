@@ -1,0 +1,24 @@
+{
+  "id": "ci-check-impact",
+  "title": "CI check impact",
+  "extractor": "github-actions-jobs",
+  "renderer": {
+    "sources": [
+      ".github/projections/ci-check-impact/renderer/src",
+      ".github/projections/ci-check-impact/renderer/package.json"
+    ],
+    "bundle": ".github/projections/ci-check-impact/renderer/dist"
+  },
+  "inputs": {
+    "workflowPath": ".github/workflows/ci.yml"
+  },
+  "presentation": {
+    "versionAttributes": [
+      "ref",
+      "uses",
+      "container",
+      "image",
+      "action"
+    ]
+  }
+}
