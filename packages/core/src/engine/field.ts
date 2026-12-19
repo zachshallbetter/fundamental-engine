@@ -961,6 +961,12 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
    *  otherwise hold a flare lit forever (#567). Capped so a tab-switch stall resolves flares to
    *  rest in one step instead of leaving the decay to a huge exponent. */
   let frameSeconds = 1 / 60;
+  // The clock the animated DRAW paths read (thread pulses, wave travel, bound-matter twinkle). It is
+  // `env.t` while the field may move and holds its last value while the motion budget is 0, so a
+  // reduced-motion field draws a still scene. `env.t` itself keeps running: focus decay and query
+  // timestamps read it, and those are not motion. On resume the draw clock rejoins `env.t`, the same
+  // clock the integrator reads for wave attraction, so drawn waves and the matter riding them agree.
+  let animT = 0;
 
   const env: Env = {
     dx: 0,
@@ -1058,7 +1064,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   };
 
   function spawnSpark(x: number, y: number, power: number, color?: string): void {
-    if (reduceMotion || sparks.length > 260) return;
+    // read live, like the timestep: reduced motion can be turned on long after boot
+    if (effectiveMotion() <= 0 || sparks.length > 260) return;
     const c: RGB = color ? hexToRgb(color) : [255, 122, 69]; // WARM default (§20.8)
     const n = sparkCount(power, rng); // count through the injected rng too (#371) — directions already are
     for (let k = 0; k < n; k++) {
@@ -1751,7 +1758,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
 
   function drawThreads(): void {
     if (threadLinks.length === 0) return;
-    const time = env.t;
+    const time = animT;
     ctx!.globalCompositeOperation = 'lighter';
     for (const th of threadLinks) {
       const ra = th.a.getBoundingClientRect();
@@ -1868,7 +1875,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   }
 
   function drawWaves(): void {
-    const time = env.t;
+    const time = animT;
     const STEP = 16;
     if (cfg.waveStyle === 'circular') {
       const c = resolvedWaveCenter || { x: W / 2, y: H / 2 };
@@ -1960,7 +1967,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
 
   function drawBound(): void {
     ctx!.globalCompositeOperation = 'lighter';
-    const time = env.t;
+    const time = animT;
     let i = 0;
     if (cfg.waveStyle === 'circular') {
       const c = resolvedWaveCenter || { x: W / 2, y: H / 2 };
@@ -3186,6 +3193,9 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     // half speed. Reduced-motion always forces this to 0 (see `effectiveMotion`).
     const motion = effectiveMotion();
     env.dt = motion <= 0 ? 0 : clamp(dtRaw, 0.2, 2) * motion;
+    if (motion > 0) animT = env.t;
+    // sparks already in flight when motion is switched off would keep travelling in the draw pass
+    if (motion <= 0 && sparks.length) sparks.length = 0;
     if (boot < 1) boot = Math.min(1, boot + 0.012);
     easeFormation(env.form, formTarget, 0.03); // glide between formations (§7)
 

@@ -15,6 +15,9 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 ### Changed
 
 - **Resting particles draw more opaque, in JS and Swift.** The per-particle alpha moved from `0.5 − 0.3·rs + 0.5·h` to `0.82 − 0.22·rs + 0.45·h` (`rs` the squared distance from the field's centre, normalised to 0–1; `h` the particle's heat), so a cool particle near the edge keeps its colour instead of fading toward the background. Halo radius is unchanged, so the bloom fixed in #434 does not return. The JS `dots` and depth render paths and Swift's `particleSprite` share the new formula; the Kotlin renderers draw particles with their own maths and are unchanged. Every consumer sees brighter resting particles, and hot particles still clamp at full alpha.
+### Fixed
+
+- **Reduced motion turned on after load now stills the draw path, not only the timestep.** The integrator already followed the host's setting each frame, but three things did not. `burst()` and the other spark sources checked a value captured when the field was created, so they kept popping sparks. Thread pulses, wave travel and bound-matter twinkle animated from the running clock, so they kept moving. Both now read the live motion budget: no sparks are spawned at a budget of 0, sparks already in flight are cleared, and the animated draws hold their last frame until motion is allowed again. `prefersReducedMotion()` in `@fundamental-engine/dom` also reuses one `MediaQueryList`; it built a new one on every call, and hosts call it every frame.
 
 ## [0.12.0] — 2026-11-03
 
