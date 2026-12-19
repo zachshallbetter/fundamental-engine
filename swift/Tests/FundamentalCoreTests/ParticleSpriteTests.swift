@@ -15,47 +15,48 @@ struct ParticleSpriteTests {
 
     // MARK: the sprite (size / alpha / bloom)
 
-    @Test("at the anchor, cold: the JS base case — size unscaled, alpha 0.5, bloom +1.2 at 0.12×")
+    @Test("at the anchor, cold: the JS base case — size unscaled, alpha 0.82, bloom +1.2 at 0.12×")
     func baseCase() {
         let s = particleSprite(size: 2, heat: 0, rs: 0)
         #expect(abs(s.size - 2) < 1e-6)
-        #expect(abs(s.alpha - 0.5) < 1e-6)
+        #expect(abs(s.alpha - 0.82) < 1e-6)
         #expect(abs(s.bloomSize - 3.2) < 1e-6)
-        #expect(abs(s.bloomAlpha - 0.06) < 1e-6)
+        #expect(abs(s.bloomAlpha - 0.0984) < 1e-6)
     }
 
-    @Test("at the field edge (rs = 1): size shrinks by 0.4, alpha fades to 0.2")
+    @Test("at the field edge (rs = 1): size shrinks by 0.4, alpha fades to 0.6")
     func edgeRecession() {
         let s = particleSprite(size: 2, heat: 0, rs: 1)
         #expect(abs(s.size - 1.2) < 1e-6)   // 2 · (1 − 0.4)
-        #expect(abs(s.alpha - 0.2) < 1e-6)  // 0.5 − 0.3
+        #expect(abs(s.alpha - 0.6) < 1e-6)  // 0.82 − 0.22
     }
 
-    @Test("heat inflates (+2) and brightens (+0.5, clamped at 1)")
+    @Test("heat inflates (+2) and brightens (+0.45, clamped at 1)")
     func heatBloom() {
         let s = particleSprite(size: 2, heat: 1, rs: 0)
         #expect(abs(s.size - 4) < 1e-6)     // 2 + 1·2
-        #expect(abs(s.alpha - 1) < 1e-6)    // clamp(0.5 + 0.5)
+        #expect(abs(s.alpha - 1) < 1e-6)    // clamp(0.82 + 0.45)
         #expect(abs(s.bloomSize - 5.2) < 1e-6)
         #expect(abs(s.bloomAlpha - 0.12) < 1e-6)
     }
 
     @Test("the glow dial scales ONLY the heat term — glow 0.5 halves heat's contribution")
     func glowDial() {
-        let s = particleSprite(size: 2, heat: 1, rs: 0, glow: 0.5)
-        #expect(abs(s.size - 3) < 1e-6)      // 2 + 1·2·0.5
-        #expect(abs(s.alpha - 0.75) < 1e-6)  // 0.5 + 1·0.5·0.5
+        // heat 0.2 keeps alpha under the clamp, so the halved heat term is visible
+        let s = particleSprite(size: 2, heat: 0.2, rs: 0, glow: 0.5)
+        #expect(abs(s.size - 2.2) < 1e-6)     // 2 + 0.2·2·0.5
+        #expect(abs(s.alpha - 0.865) < 1e-6)  // 0.82 + 0.2·0.45·0.5
         // and glow leaves the cold sprite untouched
         let cold = particleSprite(size: 2, heat: 0, rs: 0, glow: 0)
         #expect(abs(cold.size - 2) < 1e-6)
-        #expect(abs(cold.alpha - 0.5) < 1e-6)
+        #expect(abs(cold.alpha - 0.82) < 1e-6)
     }
 
     @Test("depth recession: both size and alpha recede by the JS factor 0.55")
     func depthRecession() {
         let s = particleSprite(size: 2, heat: 0, rs: 0, depthHint: 1)
         #expect(abs(s.size - 0.9) < 1e-6)     // 2 · (1 − 0.55)
-        #expect(abs(s.alpha - 0.225) < 1e-6)  // 0.5 · 0.45
+        #expect(abs(s.alpha - 0.369) < 1e-6)  // 0.82 · 0.45
         // flat host (depthHint 0) is the identity
         let flat = particleSprite(size: 2, heat: 0, rs: 0, depthHint: 0)
         #expect(abs(flat.size - 2) < 1e-6)

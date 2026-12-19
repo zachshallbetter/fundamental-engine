@@ -2384,7 +2384,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
       // enough to soften the point into a star. NOT the old wide, heat-scaled halo (`size+3+6*h`):
       // near an accretion sink every particle heats to h≈1, so that halo bloomed the whole cluster
       // into big overlapping rings (the repeatedly-flagged "glow" — #434 follow-up). Heat now reads
-      // only through the brighter, slightly larger core (the `+ h*2` size and `+ h*0.5` alpha above),
+      // only through the brighter, slightly larger core (the `+ h*2` size and `+ h*0.45` alpha above),
       // never a growing aura. Radius is fixed (size + ~1px), so points stay crisp at any heat.
       ctx!.fillStyle = `rgba(${cr},${cg},${cb},${0.12 * alpha})`;
       ctx!.beginPath();
@@ -2624,7 +2624,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
         const h = p.heat;
         particleRGBInto(_rgb, rs, h, acc, cfg.gradientCool, cfg.gradientWarm);
         const size = (p.size * (1 - 0.4 * rs) + h * 2) * scale;
-        const alpha = clamp((0.5 - 0.3 * rs + h * 0.5) * boot * depthAlpha(zn), 0, 1);
+        const alpha = clamp((0.82 - 0.22 * rs + h * 0.45) * boot * depthAlpha(zn), 0, 1);
         const cr = _rgb[0] | 0;
         const cg = _rgb[1] | 0;
         const cb = _rgb[2] | 0;
