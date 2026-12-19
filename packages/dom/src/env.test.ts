@@ -86,3 +86,21 @@ test('setEnvOverrides is shallow-merge: setting one field leaves the other live'
     clearEnvOverrides();
   }
 });
+
+test('prefersReducedMotion queries once and reads the live result (no per-call MediaQueryList)', () => {
+  const g = globalThis as Record<string, unknown>;
+  const prev = g.matchMedia;
+  let queries = 0;
+  const list = { matches: false };
+  g.matchMedia = (_q: string) => (queries++, list);
+  try {
+    assert.equal(prefersReducedMotion(), false);
+    list.matches = true; // the user flips the OS setting; the same list reports it
+    assert.equal(prefersReducedMotion(), true);
+    for (let i = 0; i < 100; i++) prefersReducedMotion();
+    assert.equal(queries, 1, 'one MediaQueryList for any number of calls');
+  } finally {
+    if (prev !== undefined) g.matchMedia = prev;
+    else delete g.matchMedia;
+  }
+});

@@ -35,13 +35,23 @@ export function clearEnvOverrides(): void {
   _overrides = {};
 }
 
+let _reducedMotionSource: typeof matchMedia | undefined;
+let _reducedMotionQuery: { readonly matches: boolean } | undefined;
+
 /**
  * Returns `true` when `prefers-reduced-motion: reduce` is active.
  * SSR-safe: returns `false` when `matchMedia` is not available.
  */
 export function prefersReducedMotion(): boolean {
   if (_overrides.reducedMotion !== undefined) return _overrides.reducedMotion;
-  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof matchMedia === 'undefined') return false;
+  // One MediaQueryList, reused: its `matches` is live, and hosts call this every frame. Keyed on
+  // the `matchMedia` function so a replaced global (a test stub, another realm) is re-queried.
+  if (_reducedMotionSource !== matchMedia) {
+    _reducedMotionSource = matchMedia;
+    _reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  }
+  return _reducedMotionQuery!.matches;
 }
 
 /**
