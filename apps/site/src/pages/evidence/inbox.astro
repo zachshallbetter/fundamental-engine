@@ -3,6 +3,7 @@ import { freshness, logNormalizeBetween, weightToStrength } from "@fundamental-e
 import ExampleShell from "../../components/examples/ExampleShell.astro";
 import CodeTabs from "../../components/CodeTabs.astro";
 import inbox from "../../data/examples/inbox.json";
+import { decodeEntities } from "../../lib/decode-entities";
 import "../../styles/examples/inbox.css";
 
 // The Inbox Field — attention as a CONSERVED budget over real unanswered Stack Overflow
@@ -19,7 +20,13 @@ const BUDGET_PER_ITEM = 0.42;
 const REC_HALF_LIFE_MS = 7 * 86_400_000;
 
 const hoursOf = (askedAt: number) => Math.max(0.5, (snapshot - askedAt) / 3600);
-const items0 = inbox.items.map((it) => ({ ...it, hours: hoursOf(it.askedAt) }));
+// The API ships titles and names HTML-entity-encoded; decode them once, server-side, to plain text.
+const items0 = inbox.items.map((it) => ({
+  ...it,
+  title: decodeEntities(it.title),
+  author: decodeEntities(it.author),
+  hours: hoursOf(it.askedAt),
+}));
 
 // normalize votes/views to 0..1 once, server-side; the runtime re-blends them per lens.
 // Views ride core's logNormalizeBetween (contrast-stretched, log scale) over the snapshot's

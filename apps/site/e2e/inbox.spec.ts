@@ -17,6 +17,19 @@ test.describe("/evidence/inbox", () => {
     await page.goto("/evidence/inbox");
   });
 
+  // #1324: the API ships titles entity-encoded; the page shows the characters, as text.
+  test("question titles render as readable text: no entity spellings, no injected elements", async ({ page }) => {
+    const titles = page.locator(`${ITEMS} .ix-title`);
+    const texts = await titles.allTextContents();
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) expect(t).not.toMatch(/&(?:#x?[0-9a-f]+|quot|apos|lt|gt|amp);/i);
+    // the snapshot carries titles that decode to quotes and angle brackets
+    expect(texts.some((t) => t.includes('"'))).toBe(true);
+    expect(texts.some((t) => t.includes("<"))).toBe(true);
+    // decoded angle brackets stay text: a title link holds no child elements
+    expect(await titles.evaluateAll((els) => els.filter((el) => el.childElementCount > 0).length)).toBe(0);
+  });
+
   test("the attention budget is conserved: Σ --w = items × 0.42", async ({ page }) => {
     const items = page.locator(ITEMS);
     const n = await items.count();
