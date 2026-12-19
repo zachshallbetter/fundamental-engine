@@ -3,6 +3,7 @@ import { logNormalize, logNormalizeBetween, weightToStrength } from "@fundamenta
 import ExampleShell from "../../components/examples/ExampleShell.astro";
 import CodeTabs from "../../components/CodeTabs.astro";
 import threads from "../../data/examples/threads.json";
+import { decodeEntities } from "../../lib/decode-entities";
 import { fmtInt } from "../../lib/fmt.ts";
 import "../../styles/examples/threads.css";
 
@@ -14,15 +15,6 @@ const story = threads.story;
 const snapshotDay = threads.snapshotAt.slice(0, 10);
 
 // HN's Algolia API ships comment text HTML-entity-encoded; decode it once, server-side.
-// (&amp; goes last so it can't re-introduce entities.)
-const decode = (s: string) =>
-  s
-    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
 
 const byId = new Map(threads.comments.map((c) => [c.id, c]));
 
@@ -64,7 +56,7 @@ const subtreeOf = (id: number): number => {
 
 const comments = threads.comments.map((c, i) => ({
   ...c,
-  text: decode(c.text),
+  text: decodeEntities(c.text),
   w: logNormalize(c.replies, maxReplies),
   tempo: 1 - tempoOf(i),
   into: c.createdAt - story.createdAt,
