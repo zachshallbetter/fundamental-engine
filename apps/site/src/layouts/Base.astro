@@ -214,9 +214,12 @@ const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/eli5' || A
       grid-warp="3"
       grid-intensity="0.5"
       accent="#4da3ff"
-      density="3.6"
+      palette="#005aff #2f7bff #ff9a2e #ff8200"
+      gradient-warm="#ff8200"
+      gradient-cool="#005aff"
+      density="5.2"
       waves="false"
-      resting-motion="flow"
+      resting-motion="flow 3"
       data-nav-flow="off"
       data-nav-grid="off"
       data-nav-heatmap="off"
@@ -343,7 +346,7 @@ const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/eli5' || A
         background:
           radial-gradient(40vw 40vw at 18% 22%, rgba(77, 163, 255, 0.16), transparent 70%),
           radial-gradient(36vw 36vw at 82% 28%, rgba(167, 139, 250, 0.14), transparent 70%),
-          radial-gradient(46vw 46vw at 70% 86%, rgba(45, 212, 191, 0.12), transparent 70%),
+          radial-gradient(46vw 46vw at 70% 86%, rgba(255, 122, 26, 0.24), transparent 70%),
           radial-gradient(40vw 40vw at 24% 82%, rgba(255, 110, 156, 0.1), transparent 70%);
         filter: saturate(1.1);
         animation: drift 26s ease-in-out infinite alternate;
@@ -365,8 +368,8 @@ const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/eli5' || A
            hero stays bright; (2) a faint flat floor so the field dims just enough behind body copy to lift
            text legibility everywhere — without hiding the field (particles/streamlines still read through). */
         background:
-          radial-gradient(120% 80% at 50% -10%, transparent 55%, rgba(0, 0, 0, 0.55)),
-          rgba(0, 0, 0, 0.12);
+          radial-gradient(120% 80% at 50% -10%, transparent 60%, rgba(0, 0, 0, 0.42)),
+          rgba(0, 0, 0, 0.05);
       }
       @media (prefers-reduced-motion: reduce) {
         .field {
