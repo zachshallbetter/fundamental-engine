@@ -592,24 +592,14 @@ surface is frozen, with new surface added additively; the support and versioning
 
 ## Develop
 
-[![Fundamental Engine CI jobs and their prerequisites](docs/diagrams/ci-jobs/overview-dark.png)](docs/diagrams/ci-jobs/overview-dark.png)
+<a href="docs/diagrams/ci-jobs/overview-dark.png"><img src="docs/diagrams/ci-jobs/overview-dark.png" alt="Fundamental Engine CI jobs and their prerequisites" width="760"></a>
 
 CI detects what changed before running the relevant checks. The clean consumer
 job checks packed tarballs, and browser jobs exercise Chromium and WebKit.
 
 [Source revision and refresh command](docs/diagrams/ci-jobs/README.md) · [GitHub Next Projections](https://github.com/githubnext/projections).
 
-<details>
-<summary>See how the packed-package check joined CI</summary>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diagrams/animated/still-dark.png">
-  <img alt="The consumer job joins CI and waits for the change detector and the main verification gate." src="docs/diagrams/animated/change-dark.png">
-</picture>
-
-[Still image](docs/diagrams/animated/still-dark.png) · [Source and replay](docs/diagrams/animated/README.md).
-
-</details>
+[Example CI change in PR #1368](https://github.com/zachshallbetter/fundamental-engine/pull/1368) · [Custom renderer and replay](docs/diagrams/ci-check-impact/README.md).
 
 Fundamental is a pnpm monorepo. Development needs Node 22 or newer, because the test runner executes
 TypeScript directly.

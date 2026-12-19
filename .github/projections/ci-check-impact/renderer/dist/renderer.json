@@ -1,0 +1,10 @@
+{
+  "format": "projections.renderer",
+  "version": 0,
+  "name": "ci-check-impact",
+  "title": "CI check impact",
+  "handles": [],
+  "comparisonModes": [
+    "diff"
+  ]
+}
