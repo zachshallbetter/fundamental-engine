@@ -82,7 +82,12 @@ public final class FrameScheduler {
     private var nextToken = 0
 
     private let strict: Bool
+    /// How many violations are kept across frames. A host that reads out of phase every frame and
+    /// never calls `clearViolations()` would otherwise grow the log for the life of the view. Past
+    /// this, the oldest are dropped; each frame's own report is unaffected. Matches schedule.ts.
+    private static let maxRecordedViolations = 256
     private var recorded: [PhaseViolation] = []
+    private var frameViolations: [PhaseViolation] = []
     private(set) var current: Phase? = nil
     private(set) var frame: Int = 0
 
@@ -112,7 +117,9 @@ public final class FrameScheduler {
             let v = PhaseViolation(phase: phase, op: op, allowed: Array(readPhases), frame: frame)
             // strict mode traps (unrecoverable) — see the type doc for the Swift-vs-Kotlin divergence.
             if strict { fatalError("[Fundamental/Platform] \(v.message)") }
+            frameViolations.append(v)
             recorded.append(v)
+            if recorded.count > Self.maxRecordedViolations { recorded.removeFirst() }
             return
         }
     }
@@ -131,7 +138,7 @@ public final class FrameScheduler {
     /// Run one full six-phase frame. Returns the per-frame report.
     @discardableResult
     public func runFrame(now: TimeInterval = 0, volume: FieldVolume = FieldVolume(width: 0, height: 0)) -> FrameReport {
-        let startViolations = recorded.count
+        frameViolations.removeAll()
         var ran: [Phase] = []
 
         for phase in Phase.allCases {
@@ -148,7 +155,7 @@ public final class FrameScheduler {
             frame: frame,
             now: now,
             ran: ran,
-            violations: Array(recorded[startViolations...])
+            violations: frameViolations
         )
         frame += 1
         return report

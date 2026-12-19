@@ -62,10 +62,18 @@ export interface SchedulerOptions {
   strict?: boolean;
 }
 
+/**
+ * How many violations the scheduler keeps across frames. A host that reads out of phase every frame
+ * and never calls `clearViolations()` would otherwise grow the log for as long as the page lives.
+ * Past this, the oldest are dropped; each frame's own report is unaffected.
+ */
+const MAX_RECORDED_VIOLATIONS = 256;
+
 export class FrameScheduler {
   private readonly handlers: Map<Phase, PhaseHandler[]> = new Map();
   private readonly strict: boolean;
   private readonly recorded: PhaseViolation[] = [];
+  private frameViolations: PhaseViolation[] = [];
   private current: Phase | null = null;
   private count = 0;
 
@@ -111,7 +119,9 @@ export class FrameScheduler {
       message: `"${op}" ran in the ${phase} phase; allowed only in: ${allowed.join(', ')}`,
     };
     if (this.strict) throw new Error(`[Fundamental/platform] ${v.message}`);
+    this.frameViolations.push(v);
     this.recorded.push(v);
+    if (this.recorded.length > MAX_RECORDED_VIOLATIONS) this.recorded.shift();
   }
 
   /** A read-phase guard suitable for handing to MeasurementRegistry.setPhaseGuard. */
@@ -119,7 +129,7 @@ export class FrameScheduler {
     return (op: string) => this.assertPhase(READ_PHASES, op);
   }
 
-  /** Violations recorded so far (across frames, until cleared). */
+  /** Violations recorded so far (across frames, until cleared): the most recent 256 at most. */
   violations(): readonly PhaseViolation[] {
     return this.recorded;
   }
@@ -130,7 +140,8 @@ export class FrameScheduler {
 
   /** Run one frame: every phase, in order, with its handlers. Returns a per-frame report. */
   runFrame(now = 0, viewport?: Viewport): FrameReport {
-    const startViolations = this.recorded.length;
+    const violations: PhaseViolation[] = [];
+    this.frameViolations = violations;
     const ran: Phase[] = [];
     for (const phase of PHASES) {
       const list = this.handlers.get(phase)!;
@@ -145,7 +156,7 @@ export class FrameScheduler {
       frame: this.count,
       now,
       ran,
-      violations: this.recorded.slice(startViolations),
+      violations,
     };
     this.count++;
     return report;

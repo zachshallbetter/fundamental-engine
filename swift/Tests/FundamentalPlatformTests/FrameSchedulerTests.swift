@@ -60,6 +60,26 @@ struct FrameSchedulerTests {
         #expect(report.violations[0].op == "measure")
     }
 
+    @Test("the cross-frame violation log is bounded; each frame still reports its own")
+    func violationLogBounded() {
+        let scheduler = FrameScheduler(strict: false)
+        scheduler.on(.write) { _ in
+            scheduler.assertReadPhase(op: "measure")
+        }
+        for i in 0..<300 {
+            let report = scheduler.runFrame()
+            #expect(report.violations.count == 1)
+            #expect(report.violations[0].frame == i)
+        }
+        let kept = scheduler.violations()
+        #expect(kept.count == 256)
+        #expect(kept.first?.frame == 44)
+        #expect(kept.last?.frame == 299)
+        scheduler.clearViolations()
+        #expect(scheduler.violations().isEmpty)
+        #expect(scheduler.runFrame().violations.count == 1)
+    }
+
     @Test("geometry read during read phase is allowed")
     func readPhaseAllowed() {
         let scheduler = FrameScheduler(strict: false)
