@@ -41,6 +41,13 @@ data class FrameReport(
 )
 
 /**
+ * How many violations are kept across frames. A host that reads out of phase every frame and never
+ * calls `clearViolations()` would otherwise grow the log for the life of the view. Past this, the
+ * oldest are dropped; each frame's own report is unaffected. Matches schedule.ts.
+ */
+private const val MAX_RECORDED_VIOLATIONS = 256
+
+/**
  * One shared loop with explicit, ordered phases so the registries never fight each other.
  * A geometry read requested during the write phase is a violation: in strict mode it throws,
  * otherwise it is recorded and the frame continues.
@@ -52,7 +59,8 @@ class FrameScheduler(private val strict: Boolean = false) {
         Phase.entries.associateWith { mutableListOf<Subscription>() }.toMutableMap()
     private var nextToken = 0
 
-    private val recorded = ArrayList<PhaseViolation>()
+    private val recorded = ArrayDeque<PhaseViolation>()
+    private var frameViolations = ArrayList<PhaseViolation>()
     var current: Phase? = null
         private set
     var frame: Int = 0
@@ -71,7 +79,9 @@ class FrameScheduler(private val strict: Boolean = false) {
         if (phase !in readPhases) {
             val v = PhaseViolation(phase, op, readPhases.toList(), frame)
             if (strict) error("[Fundamental/Platform] ${v.message}")
-            recorded.add(v)
+            frameViolations.add(v)
+            recorded.addLast(v)
+            if (recorded.size > MAX_RECORDED_VIOLATIONS) recorded.removeFirst()
         }
     }
 
@@ -82,7 +92,8 @@ class FrameScheduler(private val strict: Boolean = false) {
 
     /** Run one full six-phase frame. Returns the per-frame report. */
     fun runFrame(now: Double = 0.0, volume: FieldVolume = FieldVolume(0f, 0f)): FrameReport {
-        val startViolations = recorded.size
+        val violations = ArrayList<PhaseViolation>()
+        frameViolations = violations
         val ran = ArrayList<Phase>()
         for (phase in Phase.entries) {
             val list = handlers[phase] ?: continue
@@ -94,7 +105,7 @@ class FrameScheduler(private val strict: Boolean = false) {
             for (sub in list.toList()) sub.handler(ctx)
         }
         current = null
-        val report = FrameReport(frame, now, ran, recorded.subList(startViolations, recorded.size).toList())
+        val report = FrameReport(frame, now, ran, violations)
         frame += 1
         return report
     }

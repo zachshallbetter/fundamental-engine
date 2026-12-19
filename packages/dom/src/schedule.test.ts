@@ -71,6 +71,27 @@ test('off-phase measurement is recorded as a violation (non-strict)', () => {
   assert.deepEqual(report.violations[0]!.allowed, READ_PHASES);
 });
 
+test('the cross-frame violation log is bounded; each frame still reports its own', () => {
+  const s = new FrameScheduler();
+  const m = new MeasurementRegistry();
+  m.setPhaseGuard(s.readGuard());
+  // a host that reads out of phase every frame and never clears
+  s.on('write', () => m.measure(0, { width: 10, height: 10 }));
+  for (let i = 0; i < 300; i++) {
+    const report = s.runFrame();
+    assert.equal(report.violations.length, 1);
+    assert.equal(report.violations[0]!.frame, i);
+  }
+  const kept = s.violations();
+  assert.equal(kept.length, 256);
+  // the most recent are kept, oldest first
+  assert.equal(kept[0]!.frame, 44);
+  assert.equal(kept[kept.length - 1]!.frame, 299);
+  s.clearViolations();
+  assert.equal(s.violations().length, 0);
+  assert.equal(s.runFrame().violations.length, 1);
+});
+
 test('reading in the read phase is clean', () => {
   const s = new FrameScheduler();
   const m = new MeasurementRegistry();

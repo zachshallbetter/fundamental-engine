@@ -59,6 +59,24 @@ class FrameSchedulerTests {
     }
 
     @Test
+    fun crossFrameViolationLogIsBoundedAndEachFrameReportsItsOwn() {
+        val scheduler = FrameScheduler(strict = false)
+        scheduler.on(Phase.WRITE) { scheduler.assertReadPhase("measure") }
+        for (i in 0 until 300) {
+            val report = scheduler.runFrame()
+            assertEquals(1, report.violations.size)
+            assertEquals(i, report.violations[0].frame)
+        }
+        val kept = scheduler.violations()
+        assertEquals(256, kept.size)
+        assertEquals(44, kept.first().frame)
+        assertEquals(299, kept.last().frame)
+        scheduler.clearViolations()
+        assertTrue(scheduler.violations().isEmpty())
+        assertEquals(1, scheduler.runFrame().violations.size)
+    }
+
+    @Test
     fun geometryReadDuringReadPhaseIsAllowed() {
         val scheduler = FrameScheduler(strict = false)
         scheduler.on(Phase.READ) { scheduler.assertReadPhase("measure") }
