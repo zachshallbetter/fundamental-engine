@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures";
 import { DOCS_NAV } from "../src/lib/docs-nav";
 import { INVISIBLE_FIELDS } from "../src/lib/invisible-fields";
+import { withTrailingSlash } from "../src/lib/trailing-slash.mjs";
 
 // The docs content systems: the index-as-map (rendered FROM the same nav tree as the
 // sidebar, so this spec imports that tree rather than hardcoding it), the API provenance
@@ -19,7 +20,7 @@ test.describe("docs content systems", () => {
     const hrefs = await page.$$eval("[data-map] .map-list a", (as) =>
       as.map((a) => a.getAttribute("href")),
     );
-    expect(hrefs).toEqual(groups.flatMap((g) => g.items.map((i) => i.href)));
+    expect(hrefs).toEqual(groups.flatMap((g) => g.items.map((i) => withTrailingSlash(i.href))));
 
     // the map cards are bodies — the index demonstrates the system it indexes
     expect(await page.locator('[data-map] .map-card[data-body][data-feedback][data-hot]').count()).toBe(
@@ -35,7 +36,7 @@ test.describe("docs content systems", () => {
     const hrefs = await page.$$eval("[data-examples] a.ex-item", (as) =>
       as.map((a) => a.getAttribute("href")),
     );
-    expect(hrefs).toEqual(INVISIBLE_FIELDS.map((f) => f.href));
+    expect(hrefs).toEqual(INVISIBLE_FIELDS.map((f) => withTrailingSlash(f.href)));
   });
 
   test("/docs carries the for-agents row with both endpoints", async ({ page }) => {
@@ -88,7 +89,7 @@ test.describe("docs content systems", () => {
     // own SeeItLive (the market example) alongside the original. Target the box by DESTINATION
     // rather than assuming the page carries exactly one — the invariant being guarded is that
     // /docs/concepts sends a reader into the example family, not how many doors it offers.
-    const evidence = page.locator('.see-it-live a[href="/evidence"]');
+    const evidence = page.locator('.see-it-live a[href="/evidence/"]');
     await expect(evidence).toHaveCount(1);
     await expect(evidence).toContainText("Evidence");
   });
