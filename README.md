@@ -219,6 +219,11 @@ The JS core remains the source of truth; engine/physics fixes land on every plan
 
 ## Headless runtime
 
+### Governed workflow research baseline
+
+The [D2 evaluation protocol](docs/analysis/headless-workflow-protocol.md) and [runnable policy baseline](scripts/fixtures/headless-workflow/scenario.mjs) define a conventional, engine-independent release workflow for comparison with experimental FE semantics (#1313). Run `node scripts/fixtures/headless-workflow/scenario.mjs` for synthetic transition receipts or `node --test scripts/fixtures/headless-workflow/policy.test.mjs` for its regression checks. This is a reference baseline, not a shipped FE policy engine or evidence of FE benefit.
+
+
 Fundamental can run **without the DOM, without Canvas, and without `requestAnimationFrame`**. A headless
 host lets the same field model run in a service, test harness, native sidecar, AI agent, OS-level tool,
 data engine, or research process. Bodies may be supplied programmatically and read through callbacks,
