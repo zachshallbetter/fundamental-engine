@@ -227,9 +227,10 @@ card.addEventListener('pointerleave', () =&gt; overlay.clear());</code></pre>
       CSS turns them into ink weight, glows, and markers. Nothing is drawn.
     </p>
     <p>
-      Progressive enhancement is the contract: under <code>prefers-reduced-motion</code>, or when
-      the pattern can't be resolved / there are no links, <code>bindFieldNav</code> returns
-      <code>null</code> and writes nothing — the links stay plain and reachable.
+      Progressive enhancement is the contract: under <code>prefers-reduced-motion</code> it writes
+      nothing and the links stay plain and reachable. The setting is followed live, so turning it on
+      or off with the page open unbinds or binds the links. When the pattern can't be resolved or
+      there are no links, <code>bindFieldNav</code> returns <code>null</code>.
     </p>
 
     <dl class="api-table">
@@ -237,13 +238,20 @@ card.addEventListener('pointerleave', () =&gt; overlay.clear());</code></pre>
         <dt class="k"><code>bindFieldNav(root, pattern, opts?)</code></dt>
         <dd class="d">
           <code>pattern</code> is a <code>FieldPattern</code> object or a catalog ID string.
-          Returns a <code>&#123; destroy() &#125;</code> handle, or <code>null</code> on reduced-motion or
-          empty root.
+          Returns a <code>&#123; bound, destroy() &#125;</code> handle, or <code>null</code> on an
+          empty root or an unknown pattern. <code>bound</code> is false while reduced motion is on.
         </dd>
       </div>
       <div class="api-row">
         <dt class="k"><code>opts.pin</code></dt>
         <dd class="d">The link element to mark as the current page — its <code>data-field-attention</code> is held at 1.</dd>
+      </div>
+      <div class="api-row">
+        <dt class="k"><code>opts.reducedMotion</code></dt>
+        <dd class="d">
+          Pins the answer instead of following the OS setting: <code>true</code> binds nothing and
+          returns <code>null</code>; <code>false</code> binds and stays bound.
+        </dd>
       </div>
       <div class="api-row">
         <dt class="k"><code>opts.visited</code></dt>

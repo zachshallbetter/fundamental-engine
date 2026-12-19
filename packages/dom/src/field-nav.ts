@@ -7,10 +7,13 @@
  * from a caller-supplied predicate. The platform writes the recipe's `--field-*` lanes back onto each
  * link; CSS turns them into ink, weight, glows, and marks. Nothing is drawn.
  *
- * Progressive enhancement is the contract: under `prefers-reduced-motion` (or when the recipe can't be
- * resolved / there are no links) it returns `null` and writes nothing — the links stay plain and
- * reachable. The caller owns the visit log and the recipe lookup; this helper owns the binding and its
- * teardown. Unfrozen (experimental) — option names may refine before 1.0.
+ * Progressive enhancement is the contract: under `prefers-reduced-motion` it writes nothing and the
+ * links stay plain and reachable. The setting is followed LIVE: the handle is returned either way,
+ * `handle.bound` says whether the links are bound right now, and turning reduced motion on or off
+ * while the page is open unbinds or binds them. It returns `null` only when there is nothing to bind
+ * at all (the recipe can't be resolved, there are no links) or when `opts.reducedMotion: true` pins
+ * the reduced path. The caller owns the visit log and the recipe lookup; this helper owns the binding
+ * and its teardown. Unfrozen (experimental) — option names may refine before 1.0.
  */
 import { patternById, type FieldRecipe } from '@fundamental-engine/core';
 import { applyRecipe } from './apply-recipe.ts';
@@ -23,11 +26,16 @@ export interface FieldNavOptions {
   visited?: (href: string) => boolean;
   /** extra metric lanes to bind beyond the recipe's (default `['attention','memory']`). */
   extraMetrics?: string[];
-  /** force the reduced-motion path (defaults to the OS `prefers-reduced-motion` setting). */
+  /**
+   * Pin the reduced-motion answer instead of following the OS setting: `true` binds nothing and
+   * returns `null`; `false` binds and stays bound. Omit it to follow `prefers-reduced-motion` live.
+   */
   reducedMotion?: boolean;
 }
 
 export interface FieldNavHandle {
+  /** whether the links are bound right now (false while reduced motion is on). */
+  readonly bound: boolean;
   destroy(): void;
 }
 
@@ -42,32 +50,23 @@ const NAV_METRIC_VARS = [
 
 /**
  * Bind a recipe signals-only over the `<a href>` links inside `root`. `recipe` may be a `FieldRecipe`
- * or a catalog id. Returns a teardown, or `null` when there's nothing to bind (reduced motion, no
- * links, or an unknown recipe id).
+ * or a catalog id. Returns a handle, or `null` when there's nothing to bind (no links, an unknown
+ * recipe id, or `opts.reducedMotion: true`).
  */
 export function bindFieldNav(
   root: Element,
   recipe: FieldRecipe | string,
   opts: FieldNavOptions = {},
 ): FieldNavHandle | null {
-  if (opts.reducedMotion ?? prefersReducedMotion()) return null;
+  if (opts.reducedMotion === true) return null;
   const resolved = typeof recipe === 'string' ? patternById(recipe) : recipe;
   if (!resolved) return null;
   const links = [...root.querySelectorAll<HTMLAnchorElement>('a[href]')];
   if (!links.length) return null;
 
   const pinned = (opts.pin as HTMLElement | null) ?? null;
-  pinned?.setAttribute('data-field-attention', '1');
-  const marked: HTMLElement[] = [];
-  if (opts.visited) {
-    for (const a of links) {
-      if (opts.visited(a.getAttribute('href') ?? '')) {
-        a.setAttribute('data-field-memory', '1');
-        a.classList.add('nav-visited');
-        marked.push(a);
-      }
-    }
-  }
+  let applied: { destroy(): void } | null = null;
+  let marked: HTMLElement[] = [];
 
   const undoAnnotations = (): void => {
     pinned?.removeAttribute('data-field-attention');
@@ -75,26 +74,60 @@ export function bindFieldNav(
       a.removeAttribute('data-field-memory');
       a.classList.remove('nav-visited');
     }
+    marked = [];
   };
 
-  let applied: { destroy(): void };
-  try {
-    applied = applyRecipe(root, resolved, {
-      bodies: links,
-      annotateBodies: false,
-      renderless: true,
-      extraMetrics: opts.extraMetrics ?? ['attention', 'memory'],
-    });
-  } catch {
+  const bind = (): void => {
+    if (applied) return;
+    pinned?.setAttribute('data-field-attention', '1');
+    if (opts.visited) {
+      for (const a of links) {
+        if (opts.visited(a.getAttribute('href') ?? '')) {
+          a.setAttribute('data-field-memory', '1');
+          a.classList.add('nav-visited');
+          marked.push(a);
+        }
+      }
+    }
+    try {
+      applied = applyRecipe(root, resolved, {
+        bodies: links,
+        annotateBodies: false,
+        renderless: true,
+        reducedMotion: false, // this helper has already decided; a signals-only run drives no field
+        extraMetrics: opts.extraMetrics ?? ['attention', 'memory'],
+      });
+    } catch {
+      undoAnnotations(); // the plain links stand on their own
+    }
+  };
+
+  const unbind = (): void => {
+    if (!applied) return;
+    applied.destroy();
+    applied = null;
     undoAnnotations();
-    return null; // the plain links stand on their own
-  }
+    for (const a of links) for (const v of NAV_METRIC_VARS) a.style.removeProperty(v);
+  };
+
+  // Follow the OS setting live unless the caller pinned an answer. The query list is this binding's
+  // own, so its listener is removed with the binding.
+  const query =
+    opts.reducedMotion === undefined && typeof matchMedia !== 'undefined'
+      ? matchMedia('(prefers-reduced-motion: reduce)')
+      : null;
+  const sync = (): void => (prefersReducedMotion() ? unbind() : bind());
+  if (opts.reducedMotion === false) bind();
+  else sync();
+  query?.addEventListener?.('change', sync);
 
   return {
+    get bound() {
+      return applied !== null;
+    },
     destroy() {
-      applied.destroy();
-      undoAnnotations();
-      for (const a of links) for (const v of NAV_METRIC_VARS) a.style.removeProperty(v);
+      query?.removeEventListener?.('change', sync);
+      unbind();
     },
   };
 }

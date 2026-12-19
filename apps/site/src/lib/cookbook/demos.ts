@@ -247,7 +247,7 @@ function mountNav(root: HTMLElement): Teardown {
 
   say(
     root,
-    handle
+    handle?.bound
       ? `nav bound · ${nav.querySelectorAll('a').length} links are bodies, nothing drawn`
       : 'nav not bound — reduced motion is respected, links stay plain',
   );
