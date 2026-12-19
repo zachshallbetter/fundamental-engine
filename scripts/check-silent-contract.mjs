@@ -12,10 +12,9 @@
  * Usage:
  *   node scripts/check-silent-contract.mjs                 # report counts (always exits 0)
  *   node scripts/check-silent-contract.mjs --out head.json # also write the report JSON
- *   node scripts/check-silent-contract.mjs --baseline base.json [--fail-on-new]
+ *   node scripts/check-silent-contract.mjs --baseline base.json --base-revision <sha> [--fail-on-new]
  *                                                          # diff against a prior report; with
- *                                                          # --fail-on-new, exit 1 if any page's
- *                                                          # total grew (a NEW gap was introduced)
+ *                                                          # --fail-on-new rejects regressions and incomplete evidence
  *
  * Prereqs: the site must be BUILT first (`pnpm --filter @fundamental-engine/site build`) and the dom
  * package's dist present (`pnpm --filter @fundamental-engine/dom build`) — this script reads the
@@ -27,7 +26,8 @@
  * (.github/workflows/pr-checks.yml) runs it base-vs-head and surfaces a diff; flip `--fail-on-new` on
  * once the head counts are at or below baseline to make it a hard gate.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { compareContractReports, REPORT_VERSION } from "./contract-gap-report.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -160,7 +160,8 @@ async function main() {
   const killServer = () => { try { server.kill("SIGTERM"); } catch { /* already gone */ } };
   process.on("exit", killServer);
 
-  const report = { pages: {}, total: 0, byCode: {} };
+  const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+  const report = { version: REPORT_VERSION, revision, routes: [...PAGES], pages: {}, total: 0, byCode: {} };
   let browser;
   try {
     await waitForServer(base + "/");
@@ -170,7 +171,13 @@ async function main() {
 
     for (const path of PAGES) {
       try {
-        await page.goto(base + path, { waitUntil: "networkidle", timeout: 45_000 });
+        const response = await page.goto(base + path, { waitUntil: "networkidle", timeout: 45_000 });
+        if (!response?.ok()) throw new Error(`HTTP ${response?.status() ?? "no response"}`);
+        const expected = new URL(base + path);
+        const actual = new URL(page.url());
+        if (expected.origin !== actual.origin || expected.pathname.replace(/\/$/, "") !== actual.pathname.replace(/\/$/, "")) {
+          throw new Error(`unexpected navigation destination ${actual.pathname}`);
+        }
       } catch (e) {
         console.warn(`  ! ${path}: navigation failed (${e.message}) — recording as unreachable`);
         report.pages[path] = { unreachable: true };
@@ -223,31 +230,31 @@ async function main() {
   }
 
   const baselinePath = arg("--baseline");
-  if (baselinePath) {
-    if (!existsSync(resolve(process.cwd(), baselinePath))) {
-      console.log(`\nNo baseline at ${baselinePath} — skipping diff (first run / new branch).`);
-      return;
+  const strict = hasFlag("--fail-on-new");
+  if (baselinePath || strict) {
+    let baseline = null;
+    if (baselinePath && existsSync(resolve(process.cwd(), baselinePath))) {
+      baseline = JSON.parse(await readFile(resolve(process.cwd(), baselinePath), "utf8"));
     }
-    const baseline = JSON.parse(await readFile(resolve(process.cwd(), baselinePath), "utf8"));
-    const regressions = [];
-    for (const path of PAGES) {
-      const headTotal = report.pages[path]?.total ?? 0;
-      const baseTotal = baseline.pages?.[path]?.total ?? 0;
-      if (headTotal > baseTotal) regressions.push({ path, baseTotal, headTotal });
+    const expectedBase = arg("--base-revision");
+    const comparison = compareContractReports(baseline, report, PAGES, { base: expectedBase, head: revision });
+    if (strict && !expectedBase) {
+      comparison.incomplete.push("strict comparison requires --base-revision");
+      if (comparison.verdict !== "failed") comparison.verdict = "unverified";
     }
-    if (regressions.length === 0) {
-      console.log("\n✓ No new silent-contract-gap warnings vs baseline.");
-    } else {
-      console.log("\n⚠ NEW silent-contract-gap warnings introduced:");
-      for (const r of regressions) {
-        console.log(`  ${r.path}: ${r.baseTotal} → ${r.headTotal} (+${r.headTotal - r.baseTotal})`);
-      }
-      if (hasFlag("--fail-on-new")) {
-        console.error("\n✗ Failing: a PR introduced new silent-contract-gap warnings (--fail-on-new).");
-        process.exit(1);
-      }
-      console.log("\n(report-only — pass --fail-on-new to make this a hard gate)");
+    console.log(`\nContract-gap comparison: ${comparison.verdict}`);
+    for (const reason of comparison.incomplete) console.warn(`  ! ${reason}`);
+    for (const regression of comparison.regressions) {
+      console.warn(`  ${regression.path}: ${regression.baseTotal} → ${regression.headTotal}`);
     }
+    if (comparison.verdict === "passed") console.log("No new silent-contract-gap warnings across all expected routes.");
+    if (out) {
+      await writeFile(resolve(process.cwd(), out), JSON.stringify({ ...report, comparison }, null, 2) + "\n");
+    }
+    if (strict && comparison.verdict !== "passed") process.exitCode = 1;
+  } else {
+    const missing = PAGES.filter(path => !Number.isSafeInteger(report.pages[path]?.total));
+    if (missing.length) console.warn(`Incomplete observations: ${missing.join(", ")}`);
   }
 }
 

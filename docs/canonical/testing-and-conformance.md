@@ -26,6 +26,10 @@ If it affects behavior, it needs conformance.
 If it explains behavior, it needs truth-table classification.
 ```
 
+## Assessment coverage and provenance
+
+The browser contract-gap report records a report format version, checkout revision, expected routes and measured page counts. Failed navigation, HTTP errors and unexpected destinations are unobserved, not zero warnings. Comparisons distinguish passed, failed and unverified; a missing, incomplete or incompatible baseline cannot pass strict mode. Use `node scripts/check-silent-contract.mjs --baseline base-contract.json --base-revision <sha> --fail-on-new` after building the site and capturing a compatible baseline. CI remains advisory under #1183. A legacy baseline is unverified until remeasured in the new format. The revision identifies the checkout, not a cryptographically verified build artifact; clean-build provenance and actual browser execution remain separate evidence obligations. The packed-consumer check proves install/typecheck/build, not live behavior. Consumer workflow qualification (#1273) must exercise input, output, negative paths and disposal.
+
 ## 1. Test Categories
 
 ```txt
