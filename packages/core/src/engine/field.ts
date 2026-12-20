@@ -3427,7 +3427,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   function onScroll(): void {
     // The formation sections are looked up once and kept until the next scan(), like bodies: this
     // runs on every scroll event, and a page with none (most pages) should pay nothing for it.
-    formationEls ??= Array.from(host.root.querySelectorAll<HTMLElement>('[data-formation]'));
+    // (written without a type argument: gen-parity-matrix reads this selector to list the attribute)
+    formationEls ??= Array.from(host.root.querySelectorAll('[data-formation]')) as HTMLElement[];
     if (formationEls.length === 0) return;
     const mid = host.viewport().height * 0.5;
     let next = '';
@@ -3500,8 +3501,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     bodyObserver = host.observeBodies(() => void (geometryDirty = true));
     syncBodyObservation(); // bodies scanned before this point are observed from here
   }
-  // shadow-DOM body events: forces:* + field:* aliases share the same idempotent handlers, so a body
-  // registers under either namespace; the controller dispatches both, the engine listens to both.
+  // shadow-DOM body events: a body inside a shadow root announces itself with the field:* body
+  // events (shadow.ts), the only event namespace; the handlers are idempotent.
   if (host.onBodyEvent) {
     teardowns.push(host.onBodyEvent(REGISTER_BODY, onRegister as (e: Event) => void));
     teardowns.push(host.onBodyEvent(UNREGISTER_BODY, onUnregister as (e: Event) => void));
