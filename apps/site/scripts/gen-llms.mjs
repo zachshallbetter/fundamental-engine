@@ -129,7 +129,7 @@ const DOC_DESC = {
   '/docs/studies/evidence-field': 'claims, sources, and contradiction edges as a deterministic field',
   '/docs/studies/visual-binding': 'an expressive SVG bound to its semantic source via data-field-visual-for',
   '/docs/showcase': 'live examples driven by the real field, paired with copy-paste source',
-  '/docs/recipes': 'the FieldRecipe model — tokens, concepts, metrics, diagnostics, and conditions in separate lanes',
+  '/docs/recipes': 'the FieldPattern model — tokens, concepts, metrics, diagnostics, and conditions in separate lanes',
   '/docs/authoring': 'three authoring surfaces, one [data-body] contract',
   '/docs/cookbook': 'the task-oriented depth layer — every pattern with a runnable example',
   '/docs/cookbook/signals-first': "the full simulation with nothing drawn: render:'none', headlessHost, and custom feedback sinks",
@@ -317,9 +317,9 @@ const recipeTierBlocks = recipesData.tiers.map((t) => {
 });
 const recipesText =
   `# Field recipes\n\n` +
-  `The ${recipesData.count} shipped FieldRecipes (the \`FIELD_RECIPES\` catalog; a FieldRecipe is the API\n` +
+  `The ${recipesData.count} shipped FieldRecipes (the \`FIELD_PATTERNS\` catalog; a FieldPattern is the API\n` +
   `representation of a field configuration). Each composes runtime tokens, metrics, and diagnostics into\n` +
-  `an interface pattern. The locked set is frozen; new recipes go in EXPERIMENTAL_RECIPES.\n\n` +
+  `an interface pattern. The locked set is frozen; new recipes go in EXPERIMENTAL_PATTERNS.\n\n` +
   recipeTierBlocks.join('\n\n');
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 /**
- * applyRecipe — the DOM counterpart to core's `compileRecipe`. Turns a `FieldRecipe` from a record
+ * applyPattern — the DOM counterpart to core's `compilePattern`. Turns a `FieldPattern` from a record
  * into a running field program: it registers the recipe's bodies (TOKEN lane only — concepts are never
  * executed), binds its metrics to feedback variables, discovers its relationships, computes metric
  * state each frame, installs a reduced-motion output when motion is reduced, and returns a handle that
@@ -14,9 +14,9 @@ import { prefersReducedMotion } from './env.ts';
 import { computeMetrics, groundedRecency, METRIC_KINDS, type MetricKind } from './metrics.ts';
 import {
   validatePattern,
-  compileRecipe,
-  type FieldRecipe,
-  type CompiledRecipe,
+  compilePattern,
+  type FieldPattern,
+  type CompiledPattern,
 } from '@fundamental-engine/core';
 
 export interface ApplyPatternOptions {
@@ -31,12 +31,12 @@ export interface ApplyPatternOptions {
   /** run the rAF loop (default true). Set false to drive `tick()` yourself. */
   drive?: boolean;
   /** text for created demo bodies (default: the body's tokens). */
-  label?: (recipe: FieldRecipe, index: number) => string;
+  label?: (recipe: FieldPattern, index: number) => string;
   /**
    * Apply the recipe with its render stack stripped (`render: []`) — the scoped invisible-field
    * idiom the example family runs: the field exists purely as metrics/feedback signals on real
    * content, with no drawn layers. The caller's recipe object is NEVER mutated (it may be the
-   * shared catalog object); `applyRecipe` derives an effective copy, which is what the returned
+   * shared catalog object); `applyPattern` derives an effective copy, which is what the returned
    * handle's `recipe`/`compiled` reflect.
    */
   renderless?: boolean;
@@ -78,8 +78,8 @@ export interface AppliedPatternInspection {
 
 export interface AppliedPattern {
   id: string;
-  recipe: FieldRecipe;
-  compiled: CompiledRecipe;
+  recipe: FieldPattern;
+  compiled: CompiledPattern;
   platform: FieldPlatform;
   root: Element;
   elements: Element[];
@@ -125,7 +125,7 @@ export function driveRenderPlan(field: PatternFieldTarget, plan: { underlay: str
 /** @deprecated Renamed to {@link applyPattern} (recipe → Pattern); removed at 1.0. */
 export const applyRecipe = applyPattern;
 
-export function applyPattern(root: Element, recipe: FieldRecipe, options: ApplyPatternOptions = {}): AppliedPattern {
+export function applyPattern(root: Element, recipe: FieldPattern, options: ApplyPatternOptions = {}): AppliedPattern {
   // Derive the effective recipe from the scoped-field options — a copy, so a shared catalog
   // recipe object is never mutated by an applied run (`renderless` strips the render stack;
   // `extraMetrics` appends + dedupes metric lanes). No options → the input recipe, untouched.
@@ -139,9 +139,9 @@ export function applyPattern(root: Element, recipe: FieldRecipe, options: ApplyP
   }
 
   const problems = validatePattern(recipe);
-  if (problems.length) throw new Error(`applyRecipe: invalid recipe "${recipe.id}": ${problems.map((p) => `${p.path} (${p.issue})`).join('; ')}`);
+  if (problems.length) throw new Error(`applyPattern: invalid pattern "${recipe.id}": ${problems.map((p) => `${p.path} (${p.issue})`).join('; ')}`);
 
-  const compiled = compileRecipe(recipe);
+  const compiled = compilePattern(recipe);
   const wantMetrics = options.metrics !== false;
   // the execution half of recipe.render (#370): drive the supplied field with the compiled plan.
   // Reduced motion skips the drive entirely — the recipe's static plan is the equivalent, and a
@@ -319,7 +319,7 @@ export function applyPattern(root: Element, recipe: FieldRecipe, options: ApplyP
     raf = requestAnimationFrame(loop);
   }
 
-  const inspect = (): AppliedRecipeInspection => {
+  const inspect = (): AppliedPatternInspection => {
     const metrics: Record<string, Record<string, number>> = {};
     elements.forEach((el, i) => {
       const row: Record<string, number> = {};

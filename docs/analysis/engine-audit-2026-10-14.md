@@ -324,7 +324,8 @@ The runtime defects H1, H2, M4 and M6, which need the code to find. Its "verify 
 | M11 pattern tier names wrong | fixed | #1240 | — |
 | M12 off-thread bridge defects | fixed | #1380 | `dom/src/offthread-render.test.ts` |
 | M13 `<field-cell>` tree-shaken | fixed, 0.11.1 | #1244 | `elements/src/side-effects.test.ts`, `check:consumer` |
-| L1, L2, L4–L8 | **open** | — | — |
+| L1, L2, L4, L6–L8 | **open** | — | — |
+| L5 deprecated aliases used internally | fixed | #1382 | `core/src/recipes/deprecated-aliases.test.ts`, `dom/src/deprecated-aliases.test.ts` |
 | L9 stuck hover on a removed element | fixed | #1381 | `core/src/engine/hover-removed.test.ts` |
 | L3 four-field classification overclaimed | fixed (README) | #1240 | — |
 | X1 / #1207 `reaction` non-determinism | **open** (fix PR #1208 needs rebuilding after the history rewrite) | — | — |

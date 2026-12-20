@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CompiledPattern } from '../recipes/compile.ts';
-import type { FieldRecipe } from '../recipes/schema.ts';
+import type { FieldPattern } from '../recipes/schema.ts';
 import { DEFAULT_FIELD_CONSTRUCTION } from './adapters/field-runtime.ts';
 import type { FieldConstruction } from './adapters/field-runtime.ts';
 import {
@@ -22,7 +22,7 @@ import {
 function compiledFixture(): CompiledPattern {
   return {
     id: 'equiv-pattern',
-    recipe: { id: 'equiv-pattern', expected: { particleCount: 0 } } as unknown as FieldRecipe,
+    recipe: { id: 'equiv-pattern', expected: { particleCount: 0 } } as unknown as FieldPattern,
     bodies: [
       { attributes: { 'data-body': 'attract', 'data-strength': '1', 'data-range': '200' }, tokens: ['attract'] },
       { attributes: { 'data-body': 'gravity', 'data-strength': '0.5' }, tokens: ['gravity'] },

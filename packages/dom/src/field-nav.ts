@@ -15,8 +15,8 @@
  * the reduced path. The caller owns the visit log and the recipe lookup; this helper owns the binding
  * and its teardown. Unfrozen (experimental) — option names may refine before 1.0.
  */
-import { patternById, type FieldRecipe } from '@fundamental-engine/core';
-import { applyRecipe } from './apply-recipe.ts';
+import { patternById, type FieldPattern } from '@fundamental-engine/core';
+import { applyPattern } from './apply-recipe.ts';
 import { prefersReducedMotion } from './env.ts';
 
 export interface FieldNavOptions {
@@ -49,13 +49,13 @@ const NAV_METRIC_VARS = [
 ];
 
 /**
- * Bind a recipe signals-only over the `<a href>` links inside `root`. `recipe` may be a `FieldRecipe`
+ * Bind a recipe signals-only over the `<a href>` links inside `root`. `recipe` may be a `FieldPattern`
  * or a catalog id. Returns a handle, or `null` when there's nothing to bind (no links, an unknown
  * recipe id, or `opts.reducedMotion: true`).
  */
 export function bindFieldNav(
   root: Element,
-  recipe: FieldRecipe | string,
+  recipe: FieldPattern | string,
   opts: FieldNavOptions = {},
 ): FieldNavHandle | null {
   if (opts.reducedMotion === true) return null;
@@ -90,7 +90,7 @@ export function bindFieldNav(
       }
     }
     try {
-      applied = applyRecipe(root, resolved, {
+      applied = applyPattern(root, resolved, {
         bodies: links,
         annotateBodies: false,
         renderless: true,

@@ -1,7 +1,7 @@
 /**
- * Recipe compiler (authoring-and-recipes §5). Turns a portable `FieldRecipe` from validated catalog
+ * Recipe compiler (authoring-and-recipes §5). Turns a portable `FieldPattern` from validated catalog
  * data into a runtime plan — the bridge from "recipe as record" to "recipe as program". Pure +
- * node-testable; the DOM-applying counterpart is `applyRecipe` in `@fundamental-engine/dom`.
+ * node-testable; the DOM-applying counterpart is `applyPattern` in `@fundamental-engine/dom`.
  *
  * The lane split is preserved on purpose:
  *   concepts describe · tokens execute · metrics measure · diagnostics explain · conditions activate.
@@ -11,7 +11,7 @@
  * accessibility becomes a reduced-motion output plan.
  */
 import { OVERLAY_READING_LIST, RENDER_MODE_LIST } from '../engine/types.ts';
-import type { BodyPattern, FieldRecipe } from './schema.ts';
+import type { BodyPattern, FieldPattern } from './schema.ts';
 
 /** The CSS feedback variable a metric writes to (`attention` → `--field-attention`). */
 export function metricVar(metric: string): string {
@@ -115,14 +115,14 @@ export interface PatternReducedMotionPlan {
 /** A compiled pattern — the runtime plan, lanes preserved. */
 export interface CompiledPattern {
   id: string;
-  recipe: FieldRecipe;
+  recipe: FieldPattern;
   bodies: PatternBodyRegistration[];
   relationships: PatternRelationshipRegistration[];
   feedback: PatternFeedbackBinding[];
   diagnostics: string[];
   metrics: string[];
   conditions: string[];
-  /** the executable render plan (#370) — what applyRecipe drives when given a field target. */
+  /** the executable render plan (#370) — what applyPattern drives when given a field target. */
   render: PatternRenderPlan;
   reducedMotion: PatternReducedMotionPlan;
 }
@@ -135,7 +135,7 @@ export const compileRecipe = compilePattern;
 const tokensOf = (body: string): string[] => (body ?? '').split(/\s+/).filter(Boolean);
 
 /** Derive the static surfaces a reduced-motion render should produce from the recipe's lanes. */
-function staticOutputs(r: FieldRecipe): string[] {
+function staticOutputs(r: FieldPattern): string[] {
   const out: string[] = [];
   if (r.metrics.length) out.push('metric-badges');
   if ((r.relationships?.length ?? 0) > 0) out.push('relationship-list');
@@ -150,7 +150,7 @@ function staticOutputs(r: FieldRecipe): string[] {
  * concept word never becomes a token. Metrics become feedback bindings; the accessibility block
  * becomes a reduced-motion output plan.
  */
-export function compilePattern(r: FieldRecipe): CompiledPattern {
+export function compilePattern(r: FieldPattern): CompiledPattern {
   return {
     id: r.id,
     recipe: r,
@@ -178,7 +178,7 @@ const attrsToString = (a: Record<string, string>): string =>
  * Emit the `[data-body]` markup a recipe authors — a `<field-root>` plus one element per body. This is
  * the copy-paste authoring for a recipe; drop it on a page and the field runs the recipe.
  */
-export function patternToMarkup(r: FieldRecipe): string {
+export function patternToMarkup(r: FieldPattern): string {
   const bodies = r.bodies.map((b) => `  <div ${attrsToString(patternBodyAttributes(b))}></div>`).join('\n');
   return `<field-root></field-root>\n${bodies}`;
 }
@@ -194,7 +194,7 @@ export interface PatternAuthoring {
 }
 
 /** Emit a recipe's authoring for native HTML, the web component, and React (pure). */
-export function patternAuthoring(r: FieldRecipe): PatternAuthoring {
+export function patternAuthoring(r: FieldPattern): PatternAuthoring {
   const bodyLines = r.bodies.map((b) => `  <div ${attrsToString(patternBodyAttributes(b))}></div>`).join('\n');
   const reactBodies = r.bodies.map((b) => `      <div ${attrsToString(patternBodyAttributes(b))} />`).join('\n');
   return {

@@ -1,5 +1,5 @@
 /**
- * applyRecipe scoped-field option tests — the `renderless` / `extraMetrics` extraction of the
+ * applyPattern scoped-field option tests — the `renderless` / `extraMetrics` extraction of the
  * example family's hand-spread idiom (`{ ...base, render: [], metrics: dedupe-append }`).
  * Exercised with the repo's EventTarget-free fake-element pattern (recorded attrs/styles +
  * programmable getBoundingClientRect) against the REAL catalog recipe, so the no-mutation
@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { patternById } from '@fundamental-engine/core';
-import { applyRecipe } from './apply-recipe.ts';
+import { applyPattern } from './apply-recipe.ts';
 
 interface FakeEl extends Element {
   attrs: Record<string, string>;
@@ -48,7 +48,7 @@ const VP = { width: 1000, height: 1000 };
 test('no scoped-field options → the input recipe is used as-is (existing call shape unchanged)', () => {
   const base = patternById('evidence-field')!;
   const el = fakeEl({ x: 450, y: 450, w: 100, h: 100 });
-  const applied = applyRecipe(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false });
+  const applied = applyPattern(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false });
   assert.equal(applied.recipe, base, 'no derived copy when no option asks for one');
   applied.destroy();
 });
@@ -59,7 +59,7 @@ test('renderless strips render for the applied run; the catalog recipe object is
   const renderSnapshot = [...base.render];
   const el = fakeEl({ x: 450, y: 450, w: 100, h: 100 });
 
-  const applied = applyRecipe(fakeRoot(), base, {
+  const applied = applyPattern(fakeRoot(), base, {
     bodies: [el],
     annotateBodies: false,
     drive: false,
@@ -84,7 +84,7 @@ test('extraMetrics appends + dedupes, never mutates the input, and the metric ac
   // centered in the 1000×1000 viewport → proximity 1, fully visible → attention computes to 1
   const el = fakeEl({ x: 450, y: 450, w: 100, h: 100 });
 
-  const applied = applyRecipe(fakeRoot(), base, {
+  const applied = applyPattern(fakeRoot(), base, {
     bodies: [el],
     annotateBodies: false,
     drive: false,
@@ -119,7 +119,7 @@ test('a supplied field target is DRIVEN by the compiled render plan, and destroy
   };
   const base = patternById('contour-charge')!; // render: ['particles', 'heatmap'] → dots + heatmap
   const el = fakeEl({ x: 450, y: 450, w: 100, h: 100 });
-  const applied = applyRecipe(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false, field });
+  const applied = applyPattern(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false, field });
   assert.deepEqual(calls, ['render:dots', 'overlay:off', 'heatmap:true'], 'the plan executed on apply');
   calls.length = 0;
   applied.destroy();
@@ -131,7 +131,7 @@ test('renderless keeps a supplied field untouched — the guard also covers redu
   const field = { setRender: () => void calls.push('x'), setOverlay: () => void calls.push('x'), setHeatmap: () => void calls.push('x') };
   const base = patternById('contour-charge')!;
   const el = fakeEl({ x: 450, y: 450, w: 100, h: 100 });
-  applyRecipe(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false, field, renderless: true }).destroy();
+  applyPattern(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false, field, renderless: true }).destroy();
   assert.deepEqual(calls, [], 'renderless never drives the field (reduced motion shares the same single guard)');
 });
 
@@ -146,7 +146,7 @@ test('density metric does not clobber --field-density written by the particle en
   // Simulate the particle engine having written --field-density before the recipe frame runs.
   el.props['--field-density'] = '0.720';
 
-  const applied = applyRecipe(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false });
+  const applied = applyPattern(fakeRoot(), base, { bodies: [el], annotateBodies: false, drive: false, reducedMotion: false });
   applied.platform.tick(1, VP);
 
   assert.equal(el.props['--field-density'], '0.720', '--field-density must not be overwritten by the recipe metric pipeline');
@@ -165,7 +165,7 @@ test('destroy() from inside a platform phase handler stops the drive loop (audit
   g.cancelAnimationFrame = (i: number) => void pending.delete(i);
   try {
     const el = fakeEl({ x: 450, y: 450, w: 100, h: 100 });
-    const applied = applyRecipe(fakeRoot(), patternById('evidence-field')!, { bodies: [el], annotateBodies: false, reducedMotion: false });
+    const applied = applyPattern(fakeRoot(), patternById('evidence-field')!, { bodies: [el], annotateBodies: false, reducedMotion: false });
     let destroyedInFrame = false;
     applied.platform.on('write', () => {
       if (!destroyedInFrame) {

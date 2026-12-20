@@ -9,11 +9,11 @@
  * token (signed ±, the Coulomb pair), and no word lives in two lanes. "Charge" here is the
  * colloquial charge-up/discharge cycle, carried safely inside the compound.
  *
- * Experimental: lives beside the wayfinding pair in EXPERIMENTAL_RECIPES, outside the locked 64.
+ * Experimental: lives beside the wayfinding pair in EXPERIMENTAL_PATTERNS, outside the locked 64.
  */
-import type { FieldRecipe } from './schema.ts';
+import type { FieldPattern } from './schema.ts';
 
-export const CONTOUR_CHARGE: FieldRecipe = {
+export const CONTOUR_CHARGE: FieldPattern = {
   id: 'contour-charge',
   name: 'Contour Charge',
   intent: 'charge a body with gathered matter while it holds attention; discharge the moment attention leaves',
@@ -40,4 +40,4 @@ export const CONTOUR_CHARGE: FieldRecipe = {
 };
 
 /** The charge variations — currently the one vessel recipe. */
-export const CHARGE_RECIPES: readonly FieldRecipe[] = [CONTOUR_CHARGE];
+export const CHARGE_RECIPES: readonly FieldPattern[] = [CONTOUR_CHARGE];

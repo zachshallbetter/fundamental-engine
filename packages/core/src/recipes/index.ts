@@ -1,5 +1,5 @@
 /**
- * Authoring & recipes (Phase 7 — authoring-and-recipes). The serializable FieldRecipe schema, the
+ * Authoring & recipes (Phase 7 — authoring-and-recipes). The serializable FieldPattern schema, the
  * intent compiler, the field-recipe gallery (the 16 named recipes mapped to the four-field model),
  * and the Explain-This-Field / Field-Diff helpers — the engine-side substance a Composer/Inspector UI
  * builds on. Pure + node-testable.
@@ -28,9 +28,9 @@ export const PATTERN_CONTRACTS: readonly ContractMeta[] = [
   },
   {
     name: 'Recipe Runtime Contract',
-    mustExist: 'compileRecipe(recipe) → a runtime plan (bodies/relationships/feedback/diagnostics/metrics/conditions/reducedMotion); applyRecipe(root, recipe) registers it and returns an inspectable, destroyable handle (@fundamental-engine/dom)',
-    mayMutate: 'applyRecipe mutates the DOM it is given (registers bodies, writes --field-* vars); compileRecipe is pure',
-    sideEffectFree: 'compileRecipe / patternToMarkup are pure; applyRecipe owns its lifecycle and cleans up on destroy()',
+    mustExist: 'compilePattern(recipe) → a runtime plan (bodies/relationships/feedback/diagnostics/metrics/conditions/reducedMotion); applyPattern(root, recipe) registers it and returns an inspectable, destroyable handle (@fundamental-engine/dom)',
+    mayMutate: 'applyPattern mutates the DOM it is given (registers bodies, writes --field-* vars); compilePattern is pure',
+    sideEffectFree: 'compilePattern / patternToMarkup are pure; applyPattern owns its lifecycle and cleans up on destroy()',
     testable: 'compiled bodies carry only real tokens (concepts never become tokens); metrics map to --field-* feedback; every shipped recipe compiles a reduced-motion output path',
     inspectable: 'applied.inspect() returns live measurements, relationships, metric values, and lint',
   },

@@ -1,6 +1,6 @@
 /**
  * The engine's INTERNAL default feedback sink (#228, Phase 5) — the fallback write path when no
- * platform `feedbackSink` is configured (raw `createField`, @fundamental-engine/vanilla, applyRecipe-scoped
+ * platform `feedbackSink` is configured (raw `createField`, @fundamental-engine/vanilla, applyPattern-scoped
  * engines). Its output is byte-identical to the direct `style.setProperty` writes the engine
  * performed historically: same variable names, same `.toFixed(3)` formatting, same write order,
  * same `field:lit`/`field:dim` hysteresis on `data-fx-lit`. Only the shape moved — every feedback

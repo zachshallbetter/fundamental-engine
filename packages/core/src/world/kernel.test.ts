@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CompiledPattern } from '../recipes/compile.ts';
-import type { FieldRecipe } from '../recipes/schema.ts';
+import type { FieldPattern } from '../recipes/schema.ts';
 import { worldFromCompiledPattern, fieldRuntimeDynamics } from './adapters/field-runtime.ts';
 import { hostWorld } from './kernel.ts';
 import { validateDynamicsContract } from './dynamics.ts';
@@ -19,7 +19,7 @@ import { createWorldEnvelope } from './envelope.ts';
 function fixture(): CompiledPattern {
   return {
     id: 'test-pattern',
-    recipe: { id: 'test-pattern', expected: { particleCount: 0 } } as unknown as FieldRecipe,
+    recipe: { id: 'test-pattern', expected: { particleCount: 0 } } as unknown as FieldPattern,
     bodies: [
       { attributes: { 'data-body': 'attract', 'data-strength': '1', 'data-range': '200' }, tokens: ['attract'] },
       { attributes: { 'data-body': 'gravity', 'data-strength': '0.5' }, tokens: ['gravity'] },

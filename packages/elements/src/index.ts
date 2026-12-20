@@ -379,7 +379,7 @@ export class FieldField extends HTMLElementBase {
   // ── the FieldHandle surface, proxied onto the element (§13) ────────────────
   /** the live `FieldHandle` this element drives, or `undefined` before mount / after teardown (#542).
    *  Every method below is forwarded for convenience, but `.handle` is the escape hatch for the full
-   *  surface and for passing the field to `bindData` / `applyRecipe` (both from `@fundamental-engine/dom`):
+   *  surface and for passing the field to `bindData` / `applyPattern` (both from `@fundamental-engine/dom`):
    *  `import { bindData } from '@fundamental-engine/dom'; bindData(el.handle, rows, spec);` */
   get handle(): FieldHandle | undefined {
     return this.field;

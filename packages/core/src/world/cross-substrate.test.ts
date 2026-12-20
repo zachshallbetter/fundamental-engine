@@ -18,7 +18,7 @@ import { worldFromCompiledPattern, fieldRuntimeDynamics } from './adapters/field
 import { createWorldEnvelope } from './envelope.ts';
 import { ESCALATE_RULES, RECOVER_STREAK } from './substrates/governor.ts';
 import type { World } from './world.ts';
-import type { FieldRecipe } from '../recipes/schema.ts';
+import type { FieldPattern } from '../recipes/schema.ts';
 import type { CompiledPattern } from '../recipes/compile.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,7 +33,7 @@ function world(): World {
 
 function fieldContract() {
   const compiled: CompiledPattern = {
-    id: 'p', recipe: { id: 'p' } as unknown as FieldRecipe,
+    id: 'p', recipe: { id: 'p' } as unknown as FieldPattern,
     bodies: [{ attributes: { 'data-body': 'attract' }, tokens: ['attract'] }],
     relationships: [], feedback: [], diagnostics: [], metrics: [], conditions: [],
     render: { underlay: null, overlay: [], heatmap: false, unapplied: [] },

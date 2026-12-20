@@ -17,9 +17,9 @@
  *
  * Experimental: lives beside the wayfinding pair in EXPERIMENTAL_PATTERNS, outside the locked 64.
  */
-import type { FieldRecipe } from './schema.ts';
+import type { FieldPattern } from './schema.ts';
 
-export const COMPLETION_FLARE: FieldRecipe = {
+export const COMPLETION_FLARE: FieldPattern = {
   id: 'completion-flare',
   name: 'Completion Flare',
   intent: 'mark an achievement on the body it happened to — a bright transient that decays, over a body that holds its own presence',
@@ -49,4 +49,4 @@ export const COMPLETION_FLARE: FieldRecipe = {
 };
 
 /** The flare patterns — currently the one completion pattern. */
-export const FLARE_PATTERNS: readonly FieldRecipe[] = [COMPLETION_FLARE];
+export const FLARE_PATTERNS: readonly FieldPattern[] = [COMPLETION_FLARE];

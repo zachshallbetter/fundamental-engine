@@ -1,5 +1,5 @@
 /**
- * The executable render plan (#370): recipe.render stops being descriptive — compileRecipe maps
+ * The executable render plan (#370): recipe.render stops being descriptive — compilePattern maps
  * declared layers onto the Field Surfaces (one underlay matter mode, the additive overlay reading
  * stack, the heatmap toggle), and anything with no executable surface is NAMED in `unapplied`,
  * never silently dropped. Plus the new per-body `when` gate validation: an unknown condition id
@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { patternRenderPlan } from './compile.ts';
 import { validatePattern } from './schema.ts';
-import type { FieldRecipe } from './schema.ts';
+import type { FieldPattern } from './schema.ts';
 
 test('matter + overlay + heatmap split onto their surfaces', () => {
   assert.deepEqual(patternRenderPlan(['particles', 'streamlines', 'heatmap']), {
@@ -36,7 +36,7 @@ test('streamlines alone serves as the underlay render mode; with matter it reads
 });
 
 test('an unknown body.when gate is a validation error — never a silent never-passes gate', () => {
-  const r: FieldRecipe = {
+  const r: FieldPattern = {
     id: 'x', name: 'X', intent: 'i',
     primitives: ['attract'],
     bodies: [{ body: 'attract', when: 'engaged' }], // not a registered condition id

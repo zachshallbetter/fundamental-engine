@@ -33,7 +33,7 @@ import { fieldRuntimeDynamics, worldFromCompiledPattern } from '../adapters/fiel
 import { structuralCoverage } from '../equivalence.ts';
 import type { FsmDefinition } from '../substrates/fsm.ts';
 import type { PlannerProblem } from '../substrates/planner.ts';
-import type { FieldRecipe } from '../../recipes/schema.ts';
+import type { FieldPattern } from '../../recipes/schema.ts';
 import type { CompiledPattern } from '../../recipes/compile.ts';
 import {
   BUNDLE_SCHEMA,
@@ -81,7 +81,7 @@ const GRAPH: PlannerProblem = {
 
 function compiledPattern(): CompiledPattern {
   return {
-    id: 'observatory', recipe: { id: 'observatory' } as unknown as FieldRecipe,
+    id: 'observatory', recipe: { id: 'observatory' } as unknown as FieldPattern,
     bodies: [{ attributes: { 'data-body': 'attract' }, tokens: ['attract'] }],
     relationships: [], feedback: [], diagnostics: [], metrics: [], conditions: [],
     render: { underlay: null, overlay: [], heatmap: false, unapplied: [] },

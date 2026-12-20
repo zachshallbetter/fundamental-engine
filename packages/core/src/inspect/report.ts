@@ -9,7 +9,7 @@ import { CONTRACTS } from '../contracts/index.ts';
 import { PASSPORTS } from '../contracts/passport.ts';
 import { AGENT_CONTRACTS } from '../agents/index.ts';
 import { VISUAL_CONTRACTS } from '../visual/index.ts';
-import { PATTERN_CONTRACTS, FIELD_RECIPES } from '../recipes/index.ts';
+import { PATTERN_CONTRACTS, FIELD_PATTERNS } from '../recipes/index.ts';
 import { EXPERIMENTS } from '../conformance/experiments.ts';
 import { allForces } from '../conformance/run.ts';
 
@@ -37,7 +37,7 @@ export function systemReport(): SystemReport {
     conformanceExperiments: EXPERIMENTS.length,
     contracts: CONTRACTS.length + AGENT_CONTRACTS.length + VISUAL_CONTRACTS.length + PATTERN_CONTRACTS.length,
     agentTypes: AGENT_CONTRACTS.length,
-    recipes: FIELD_RECIPES.length,
+    recipes: FIELD_PATTERNS.length,
     forcesMissingPassport: tokens.filter((t) => !PASSPORTS[t]),
     forcesMissingConformance: tokens.filter((t) => !experimented.has(t)),
   };

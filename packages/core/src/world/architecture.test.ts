@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { worldFromCompiledPattern, fieldRuntimeDynamics } from './adapters/field-runtime.ts';
 import { validateDynamicsContract } from './dynamics.ts';
-import type { FieldRecipe } from '../recipes/schema.ts';
+import type { FieldPattern } from '../recipes/schema.ts';
 import type { CompiledPattern } from '../recipes/compile.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -58,7 +58,7 @@ test('F1.3 the adapter is the one-way bridge (it MAY import the field)', () => {
 
 test('F1.3 capability consistency: the field contract does not over-claim', () => {
   const compiled: CompiledPattern = {
-    id: 'p', recipe: { id: 'p' } as unknown as FieldRecipe,
+    id: 'p', recipe: { id: 'p' } as unknown as FieldPattern,
     bodies: [{ attributes: { 'data-body': 'attract' }, tokens: ['attract'] }],
     relationships: [], feedback: [], diagnostics: [], metrics: [], conditions: [],
     render: { underlay: null, overlay: [], heatmap: false, unapplied: [] },

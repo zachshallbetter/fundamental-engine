@@ -5,13 +5,13 @@
  * tangential `swirl` so infalling matter threads the lines in orbit instead of dropping straight
  * in. The result reads like iron filings around a magnet: the natural-field look, on by intent.
  *
- * Experimental: lives beside the wayfinding pair in EXPERIMENTAL_RECIPES, outside the locked 64.
+ * Experimental: lives beside the wayfinding pair in EXPERIMENTAL_PATTERNS, outside the locked 64.
  * `gravity` and `swirl` stay their own force tokens; the compound only bundles them — no word
  * lives in two lanes.
  */
-import type { FieldRecipe } from './schema.ts';
+import type { FieldPattern } from './schema.ts';
 
-export const GRAVITY_FIELD: FieldRecipe = {
+export const GRAVITY_FIELD: FieldPattern = {
   id: 'gravity-field',
   name: 'Gravity Field',
   intent: 'show a gravity body as a visible, followable natural field — matter threads its lines in orbit',
@@ -40,4 +40,4 @@ export const GRAVITY_FIELD: FieldRecipe = {
 };
 
 /** The gravity presets — currently the one natural-field recipe. */
-export const GRAVITY_RECIPES: readonly FieldRecipe[] = [GRAVITY_FIELD];
+export const GRAVITY_RECIPES: readonly FieldPattern[] = [GRAVITY_FIELD];

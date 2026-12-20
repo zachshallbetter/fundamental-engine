@@ -800,7 +800,7 @@
               "type": {
                 "text": "FieldHandle | undefined"
               },
-              "description": "the live `FieldHandle` this element drives, or `undefined` before mount / after teardown (#542).\nEvery method below is forwarded for convenience, but `.handle` is the escape hatch for the full\nsurface and for passing the field to `bindData` / `applyRecipe` (both from `@fundamental-engine/dom`):\n`import { bindData } from '@fundamental-engine/dom'; bindData(el.handle, rows, spec);`",
+              "description": "the live `FieldHandle` this element drives, or `undefined` before mount / after teardown (#542).\nEvery method below is forwarded for convenience, but `.handle` is the escape hatch for the full\nsurface and for passing the field to `bindData` / `applyPattern` (both from `@fundamental-engine/dom`):\n`import { bindData } from '@fundamental-engine/dom'; bindData(el.handle, rows, spec);`",
               "readonly": true
             },
             {
@@ -2586,7 +2586,7 @@
               "type": {
                 "text": "FieldHandle | undefined"
               },
-              "description": "the live `FieldHandle` this element drives, or `undefined` before mount / after teardown (#542).\nEvery method below is forwarded for convenience, but `.handle` is the escape hatch for the full\nsurface and for passing the field to `bindData` / `applyRecipe` (both from `@fundamental-engine/dom`):\n`import { bindData } from '@fundamental-engine/dom'; bindData(el.handle, rows, spec);`",
+              "description": "the live `FieldHandle` this element drives, or `undefined` before mount / after teardown (#542).\nEvery method below is forwarded for convenience, but `.handle` is the escape hatch for the full\nsurface and for passing the field to `bindData` / `applyPattern` (both from `@fundamental-engine/dom`):\n`import { bindData } from '@fundamental-engine/dom'; bindData(el.handle, rows, spec);`",
               "readonly": true,
               "inheritedFrom": {
                 "name": "FieldField",

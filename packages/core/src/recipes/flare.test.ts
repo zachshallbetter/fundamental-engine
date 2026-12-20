@@ -7,11 +7,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validatePattern, serializePattern, parseRecipe, primitivesOf, FIELD_MODES } from './schema.ts';
+import { validatePattern, serializePattern, parsePattern, primitivesOf, FIELD_MODES } from './schema.ts';
 import { COMPLETION_FLARE, FLARE_PATTERNS } from './flare.ts';
 import { EXPERIMENTAL_PATTERNS } from './wayfinding.ts';
-import { FIELD_RECIPES, patternById } from './catalog.ts';
-import { compileRecipe } from './compile.ts';
+import { FIELD_PATTERNS, patternById } from './catalog.ts';
+import { compilePattern } from './compile.ts';
 import { passportFor } from '../contracts/passport.ts';
 
 test('completion-flare validates: real tokens, known layers, primitives match body tokens', () => {
@@ -27,14 +27,14 @@ test('completion-flare validates: real tokens, known layers, primitives match bo
 test('registered experimentally: in EXPERIMENTAL_PATTERNS, resolvable by id, outside the 64', () => {
   assert.ok(EXPERIMENTAL_PATTERNS.some((r) => r.id === 'completion-flare'));
   assert.equal(patternById('completion-flare'), COMPLETION_FLARE);
-  assert.ok(!FIELD_RECIPES.includes(COMPLETION_FLARE), 'the canonical 64 is undisturbed');
+  assert.ok(!FIELD_PATTERNS.includes(COMPLETION_FLARE), 'the canonical 64 is undisturbed');
   assert.equal(FLARE_PATTERNS.length, 1);
 });
 
 test('compiles to one gated body and round-trips', () => {
-  const plan = compileRecipe(COMPLETION_FLARE);
+  const plan = compilePattern(COMPLETION_FLARE);
   assert.equal(plan.bodies.length, 1, 'one body — the flare is not a second emitter');
-  assert.deepEqual(parseRecipe(serializePattern(COMPLETION_FLARE)), COMPLETION_FLARE);
+  assert.deepEqual(parsePattern(serializePattern(COMPLETION_FLARE)), COMPLETION_FLARE);
 });
 
 test('the flare is a channel, not a blast: the pattern declares no matter-moving one-shot', () => {
