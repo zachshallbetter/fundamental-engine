@@ -881,6 +881,11 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   let JOURNEY: RGB[] = resolvePalette(opts.palette).map(hexToRgb); // the accent journey (§9)
   let curAccent: RGB = hexToRgb(cfg.accent);
   let hoverAccent: string | null = null;
+  // The [data-hot] element whose engagement set the hover state (accent, thread links, tab cue), and
+  // the handler that clears it. A removed element fires no pointerleave or focusout, so the state is
+  // released by checking this element instead (see releaseStaleHover).
+  let hoverEl: HTMLElement | null = null;
+  let hoverLeave: (() => void) | null = null;
   let threadLinks: { a: Element; b: Element; c: RGB; seed: number }[] = [];
   let movers: {
     el: HTMLElement;
@@ -1704,7 +1709,15 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     if (next >= 0) tabNext = els[next] ?? null;
   }
 
+  /** A hovered or focused [data-hot] element that has left the DOM never fires its leave event. Run
+   *  the leave for it, so the accent, the thread links and the tab cue do not stay on a detached
+   *  node. `=== false` so a host element with no `isConnected` at all is treated as present. */
+  function releaseStaleHover(): void {
+    if (hoverEl && hoverEl.isConnected === false) hoverLeave?.();
+  }
+
   function bindEngagement(): void {
+    releaseStaleHover(); // before the prune below drops the listeners that would have cleared it
     // Reconcile across rescans (mirrors the emitter prune above): a persistent field outlives the
     // [data-hot] elements swapped under it (Astro nav, dynamic content), so drop engagements whose
     // element has left the DOM — release their listeners + the strong ref the `engaged` array holds,
@@ -1728,6 +1741,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
       const enter = (): void => {
         el.dataset.active = '1';
         hoverAccent = el.dataset.color ?? null;
+        hoverEl = el;
+        hoverLeave = leave;
         setTabFocus(el); // #943 — where Tab would take them from here
         const group = el.closest('[data-index][data-threads]');
         if (group) {
@@ -1738,6 +1753,10 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
       const leave = (): void => {
         el.dataset.active = '0';
         hoverAccent = null;
+        if (hoverEl === el) {
+          hoverEl = null;
+          hoverLeave = null;
+        }
         setThreads(null);
         if (tabFocused === el) setTabFocus(null); // focus left this body; the cue goes with it
       };
@@ -1766,6 +1785,9 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     const time = animT;
     ctx!.globalCompositeOperation = 'lighter';
     for (const th of threadLinks) {
+      // an endpoint that has left the DOM measures as an empty box at the origin, which would draw
+      // the thread to the corner; skip it (it draws again if the element returns)
+      if (th.a.isConnected === false || th.b.isConnected === false) continue;
       const ra = th.a.getBoundingClientRect();
       const rb = th.b.getBoundingClientRect();
       const ax = ra.left - originX + ra.width / 2; // container-local (#540)
@@ -3283,6 +3305,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     // accent journey (§9): scroll travels the palette; a hovered element overrides.
     // maxScroll is cached (scrollHeight forces a reflow); resample it twice a second.
     if (frameN % 30 === 0) maxScroll = (host.scrollHeight?.() ?? H) - H || 1;
+    releaseStaleHover();
     const targetAcc = hoverAccent ? hexToRgb(hoverAccent) : sampleStops(JOURNEY, scrollY / maxScroll);
     curAccent = [
       curAccent[0] + (targetAcc[0] - curAccent[0]) * 0.08,
