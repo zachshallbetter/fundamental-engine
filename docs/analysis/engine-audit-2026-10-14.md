@@ -181,7 +181,7 @@
   - X-ray rebuilds its DOM on every rAF while open.
   - `scan()` after `destroy()` re-binds `[data-hot]` listeners that are never released.
   - `makeContainedCanvas` doesn't restore `position` on destroy.
-- **L9. Stuck hover when a hovered `[data-hot]` element is removed.** SUSPECTED
+- **L9. Stuck hover when a hovered `[data-hot]` element is removed.** CONFIRMED by test, fixed in #1381
   - `hoverAccent` and `threadLinks` keep pointing at a detached node, so threads draw to the corner.
 - **L10. TODO/FIXME debt is negligible.** CONFIRMED
   - 2 markers total, both `TODO(parity)`.
@@ -324,7 +324,8 @@ The runtime defects H1, H2, M4 and M6, which need the code to find. Its "verify 
 | M11 pattern tier names wrong | fixed | #1240 | — |
 | M12 off-thread bridge defects | fixed | #1380 | `dom/src/offthread-render.test.ts` |
 | M13 `<field-cell>` tree-shaken | fixed, 0.11.1 | #1244 | `elements/src/side-effects.test.ts`, `check:consumer` |
-| L1, L2, L4–L9 | **open** | — | — |
+| L1, L2, L4–L8 | **open** | — | — |
+| L9 stuck hover on a removed element | fixed | #1381 | `core/src/engine/hover-removed.test.ts` |
 | L3 four-field classification overclaimed | fixed (README) | #1240 | — |
 | X1 / #1207 `reaction` non-determinism | **open** (fix PR #1208 needs rebuilding after the history rewrite) | — | — |
 | X2 / #1176 parity counts registration | **open** (#1175 needs rebuilding) | — | — |
