@@ -279,3 +279,83 @@ test('the panel mounts on the CURRENT body — an SPA router may replace <body> 
     teardown();
   });
 });
+
+// ── the open panel updates in place (audit L8) ───────────────────────────────────────────────────
+// tick() rebuilt the whole panel body on every animation frame: ~20 nodes created and dropped per
+// frame for as long as the panel stayed open. It now builds once and rewrites only changed values.
+
+test('an open panel creates no nodes per frame and rewrites only the values that changed', () => {
+  const doc = makeDoc();
+  const container = makeContainer(doc);
+  let created = 0;
+  const createElement = doc.createElement;
+  const createTextNode = doc.createTextNode;
+  doc.createElement = (tag: string) => (created++, createElement(tag));
+  doc.createTextNode = (data: string) => (created++, createTextNode(data));
+  let count = 42;
+  const field = {
+    particleCount: () => count,
+    energy: () => ({ kinetic: 1.5, thermal: 0.25, total: 1.75, count }),
+    sample: (x: number, y: number) => ({ x: x * 0.1, y: y * 0.2 }),
+  } as unknown as FieldHandle;
+
+  const g = globalThis as { requestAnimationFrame?: unknown; cancelAnimationFrame?: unknown };
+  const prevReq = g.requestAnimationFrame;
+  const prevCancel = g.cancelAnimationFrame;
+  let pending: (() => void) | null = null;
+  g.requestAnimationFrame = ((cb: () => void) => ((pending = cb), 1)) as unknown;
+  g.cancelAnimationFrame = (() => void (pending = null)) as unknown;
+  const frame = (): void => {
+    const cb = pending;
+    pending = null;
+    cb?.();
+  };
+  try {
+    const teardown = mountXRay(field, container as unknown as ParentNode & EventTarget, { hotkey: '?' });
+    container.dispatch('keydown', { key: '?' });
+    const panel = doc.body.children[0]!;
+    const body = panel.children[0]!;
+    assert.match(textOf(panel), /particles 42/);
+    assert.match(textOf(panel), /kinetic 1\.500 {2}thermal 0\.250/);
+
+    // every value node, with a write counter on each
+    const writes = new Map<StubNode, number>();
+    const watch = (node: StubNode): void => {
+      if (node.tag === 'b') {
+        let text = node.textContent;
+        writes.set(node, 0);
+        Object.defineProperty(node, 'textContent', {
+          get: () => text,
+          set: (v: string) => void ((text = v), writes.set(node, writes.get(node)! + 1)),
+        });
+      }
+      node.children.forEach(watch);
+    };
+    watch(panel);
+    assert.equal(writes.size, 5, 'particles, kinetic, thermal, fx, fy');
+
+    const builtAt = created;
+    for (let i = 0; i < 10; i++) frame();
+    assert.equal(created, builtAt, 'no nodes are created while the panel stays open');
+    assert.equal(panel.children[0], body, 'the panel body is the same node');
+    assert.deepEqual([...writes.values()], [0, 0, 0, 0, 0], 'an unchanged field writes nothing');
+
+    count = 43;
+    container.dispatch('mousemove', { clientX: 10, clientY: 10 });
+    frame();
+    assert.match(textOf(panel), /particles 43/);
+    assert.match(textOf(panel), /fx 1\.000 {2}fy 2\.000/);
+    assert.deepEqual([...writes.values()], [1, 0, 0, 1, 1], 'only the changed values are rewritten');
+    assert.equal(created, builtAt);
+
+    // closing and reopening builds a fresh body
+    container.dispatch('keydown', { key: '?' });
+    assert.equal(doc.body.children.length, 0);
+    container.dispatch('keydown', { key: '?' });
+    assert.match(textOf(doc.body.children[0]!), /particles 43/);
+    teardown();
+  } finally {
+    g.requestAnimationFrame = prevReq;
+    g.cancelAnimationFrame = prevCancel;
+  }
+});
