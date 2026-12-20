@@ -28,6 +28,7 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 - **Nothing inside the packages uses the deprecated `*Recipe` names any more.** Source, tests, scripts and the generated `llms.txt` text now use the `*Pattern` names. The 38 aliases are still exported unchanged until 1.0, and a test per package holds each one identical to its canonical name. One visible change: an invalid pattern passed to `applyPattern` now throws `applyPattern: invalid pattern "<id>"` where it said `applyRecipe: invalid recipe "<id>"`.
 - **`scanRelationships` has tests.** No test named it, and the site's docs runtime depends on it. Fifteen tests now cover each native and ARIA source, id lists, unresolved targets, `data-field-relation` and its strength, edge order and ids. No behaviour change.
 - **Four more exports have tests that name them.** `driveRenderPlan` and `lintVisuals` (dom), `createThreeField` (three) and `netField` (core, and its re-export from three) had none. 35 tests now pin what each sends, maps or returns. No behaviour change.
+- **Fifteen core functions have tests that name them.** `mixHex`, `rgbToHex`, `sampleStops`, `monopoleField`, `classifyBodyToken`, `canvasToPng`, `cssFeedbackSink`, `flowBiasInto`, `navFlowAtInto`, `measureBodyGeometry`, `refreshBodyAttrs`, `morphTargetRef`, `writeElementAgent`, `clearElementAgent` and `watchRelationship` had none. 64 tests across seven new files. No behaviour change.
 
 ## [0.12.0] — 2026-11-03
 
