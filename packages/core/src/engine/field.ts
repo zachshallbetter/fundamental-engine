@@ -3480,8 +3480,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     bodyObserver = host.observeBodies(() => void (geometryDirty = true));
     syncBodyObservation(); // bodies scanned before this point are observed from here
   }
-  // shadow-DOM body events: a body inside a shadow root announces itself with the field:* body
-  // events (shadow.ts), the only event namespace; the handlers are idempotent.
+  // shadow-DOM body events: forces:* + field:* aliases share the same idempotent handlers, so a body
+  // registers under either namespace; the controller dispatches both, the engine listens to both.
   if (host.onBodyEvent) {
     teardowns.push(host.onBodyEvent(REGISTER_BODY, onRegister as (e: Event) => void));
     teardowns.push(host.onBodyEvent(UNREGISTER_BODY, onUnregister as (e: Event) => void));
