@@ -273,21 +273,25 @@ function wireSearch(shell: HTMLElement, sig: AbortSignal): void {
   // dev shows the honest message instead of a broken import. The specifier is a runtime
   // string (not a literal) so neither TS nor the bundler tries to resolve it at build.
   const PAGEFIND_URL = "/pagefind/pagefind.js";
-  let pf: PagefindModule | null = null;
   let missing = false;
-  const ensure = async (): Promise<PagefindModule | null> => {
-    if (pf || missing) return pf;
-    try {
-      const head = await fetch(PAGEFIND_URL, { method: "HEAD" });
-      if (!head.ok) throw new Error(String(head.status));
-      pf = (await import(/* @vite-ignore */ PAGEFIND_URL)) as PagefindModule;
-      pf.init?.();
-    } catch {
-      missing = true;
-      status.textContent = DEV_MESSAGE;
-    }
-    return pf;
-  };
+  // One load, shared. Opening the dialog starts it and the first keystrokes ask for it again; while
+  // it was still in flight a second caller used to start its own, so Pagefind was initialised twice
+  // and fetched its entry, metadata and wasm twice over.
+  let loading: Promise<PagefindModule | null> | null = null;
+  const ensure = (): Promise<PagefindModule | null> =>
+    (loading ??= (async () => {
+      try {
+        const head = await fetch(PAGEFIND_URL, { method: "HEAD" });
+        if (!head.ok) throw new Error(String(head.status));
+        const mod = (await import(/* @vite-ignore */ PAGEFIND_URL)) as PagefindModule;
+        mod.init?.();
+        return mod;
+      } catch {
+        missing = true;
+        status.textContent = DEV_MESSAGE;
+        return null;
+      }
+    })());
 
   // keyboard-walkable results (aria-activedescendant pattern)
   let sel = -1;

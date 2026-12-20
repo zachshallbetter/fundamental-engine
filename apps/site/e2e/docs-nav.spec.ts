@@ -65,7 +65,8 @@ test.describe("docs search · Search Relevance Field", () => {
     await expect(input).toBeFocused();
     await input.fill("overview");
     const hits = page.locator("[data-docs-search-results] a.ds-hit");
-    await expect(hits.first()).toBeVisible({ timeout: 10_000 });
+    // the first search cold-loads the Pagefind wasm and index: see docs-shell.spec.ts
+    await expect(hits.first()).toBeVisible({ timeout: 40_000 });
 
     // every hit is typed (page ¶ or section #) and colored by its section
     const n = await hits.count();

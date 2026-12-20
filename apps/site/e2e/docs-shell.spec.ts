@@ -67,7 +67,10 @@ test.describe("docs shell", () => {
     await expect(dialog).toHaveAttribute("open", "");
     await page.locator("[data-docs-search-input]").fill("attention");
     const hits = page.locator(".ds-hit");
-    await expect(hits.first()).toBeVisible({ timeout: 10_000 });
+    // The first search loads the Pagefind module, its wasm and the index. Alone that takes well under
+    // a second; with every worker cold-loading it at once on a busy machine it has been measured
+    // past 30 s, so this wait gets most of the test's budget and not a fixed 10 s.
+    await expect(hits.first()).toBeVisible({ timeout: 40_000 });
     // the first hit is pre-selected; Enter goes there
     await expect(hits.first()).toHaveAttribute("aria-selected", "true");
     const target = await hits.first().getAttribute("href");
