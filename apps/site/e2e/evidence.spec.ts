@@ -83,5 +83,5 @@ test('every example page carries the explainer band — the correlation made vis
   await expect(band.locator('.ev-vars code').first()).toContainText('--w');
   await expect(band).toContainText('No canvas is drawn here');
   // the sidebar gained the overview door
-  await expect(page.locator('.ev-side-overview')).toHaveAttribute('href', '/evidence/overview');
+  await expect(page.locator('.ev-side-overview')).toHaveAttribute('href', '/evidence/overview/');
 });

@@ -162,6 +162,6 @@ test.describe("cookbook · live demos really boot", () => {
     });
     // progressive enhancement: whatever the field did, the links still navigate
     const first = demo.locator("nav a").first();
-    await expect(first).toHaveAttribute("href", "/docs/cookbook");
+    await expect(first).toHaveAttribute("href", "/docs/cookbook/");
   });
 });
