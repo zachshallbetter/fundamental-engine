@@ -232,7 +232,7 @@
 | Events | `on('captured','met','enter','exit')` | No | Yes | `captured` on the contact sink → audio pluck |
 | Governor / perf / policy | `QualityGovernor`, `createFieldPerf`, `setPolicy`, `setQualityTier` | `dprCap` only | Yes | Tie to the zs-field switch, mobile and reduced motion (mind M6) |
 | Agents | `addAgent`, `forAgent`, projections | No | Partly | `forAgent` behind llms.txt; agent demo on the FE page |
-| Offthread render | `attachOffthreadRender` | No | Not yet | Blocked by M12 |
+| Offthread render | `attachOffthreadRender` | No | Not yet | M12 is fixed; the worker draws dots only, not the site's render modes |
 | Export | `downloadCanvasPng`, `segmentsToSvg` | No | Yes | "Save this field" in the colophon |
 | Lint | `lintPlatform`, `lintFeedbackReadsUnwritten` | No | Dev only | Smoke check |
 | React / elements / three / Lab | — | No | No | Astro + vanilla; Habitat already shows three; the Lab lives on fundamental-engine.com |
@@ -322,7 +322,7 @@ The runtime defects H1, H2, M4 and M6, which need the code to find. Its "verify 
 | M9 query/snapshot/replay overclaimed | fixed (docs) | #1240 | — |
 | M10 query omits pattern/DOM relationships | **open** (now documented) | #1240 | — |
 | M11 pattern tier names wrong | fixed | #1240 | — |
-| M12 off-thread bridge defects | **open** | — | — |
+| M12 off-thread bridge defects | fixed | #1380 | `dom/src/offthread-render.test.ts` |
 | M13 `<field-cell>` tree-shaken | fixed, 0.11.1 | #1244 | `elements/src/side-effects.test.ts`, `check:consumer` |
 | L1, L2, L4–L9 | **open** | — | — |
 | L3 four-field classification overclaimed | fixed (README) | #1240 | — |
