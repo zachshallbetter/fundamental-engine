@@ -39,6 +39,31 @@ export interface FieldFieldProps extends FieldOptions {
 // the fixed, click-through surface — shared with the vanilla mount via core/surface.ts.
 const FIXED = FIELD_CANVAS_STYLE as CSSProperties;
 
+type WaveCenter = FieldOptions['waveCenter'];
+
+/**
+ * A dependency key for an option that may be an array or object literal. React compares effect
+ * dependencies by identity, so `palette={['#f80', '#05f']}` written inline is a new value on every
+ * render and would tear the field down and rebuild it each time. The key is equal for equal contents.
+ */
+const contentKey = (v: unknown): unknown => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v);
+
+/**
+ * `waveCenter` for the engine, plus its dependency key. A function is the one option that cannot be
+ * compared by content, so the engine is handed one stable function that calls the latest one passed:
+ * an inline `() => ({ x, y })` is followed live and never rebuilds the field.
+ */
+function useWaveCenter(waveCenter: WaveCenter): { key: unknown; resolve: () => WaveCenter } {
+  const latest = useRef(waveCenter);
+  latest.current = waveCenter;
+  const follow = useRef(() => {
+    const c = latest.current;
+    return typeof c === 'function' ? c() : (c ?? { x: 0, y: 0 });
+  });
+  const isFn = typeof waveCenter === 'function';
+  return { key: isFn ? 'function' : contentKey(waveCenter), resolve: () => (isFn ? follow.current : waveCenter) };
+}
+
 export function FieldField({
   className,
   style,
@@ -71,6 +96,7 @@ export function FieldField({
   onReadyRef.current = onReady;
   /** Field Surfaces: the front overlay surface this component owns, lazily created. */
   const overlaySurfaceRef = useRef<OverlaySurface | null>(null);
+  const center = useWaveCenter(waveCenter);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -85,7 +111,7 @@ export function FieldField({
     }
 
     const field = createBrowserField(canvas, {
-      accent, density, depth, integrator, waves, waveStyle, waveCenter, background, render,
+      accent, density, depth, integrator, waves, waveStyle, waveCenter: center.resolve(), background, render,
       overlay, overlayCanvas: overlaySurfaceRef.current?.canvas, overlayBackend,
       mass, palette, attention, causality, heatmap, dprCap, separation, restingMotion,
       rng, now, feedbackSink,
@@ -99,8 +125,9 @@ export function FieldField({
     };
     // re-create only when a declarative engine option actually changes. The determinism/feedback
     // seams (rng/now/feedbackSink/overlayBackend) are config-set-once — forwarded above, but kept
-    // out of the dep list so an inline value passed each render doesn't thrash the field.
-  }, [accent, density, depth, integrator, waves, waveStyle, waveCenter, background, render, overlay, mass, palette, attention, causality, heatmap, dprCap, separation, restingMotion]);
+    // out of the dep list so an inline value passed each render doesn't thrash the field. The options
+    // that can be array or object literals are compared by content for the same reason.
+  }, [accent, density, depth, integrator, waves, waveStyle, center.key, background, render, contentKey(overlay), mass, contentKey(palette), attention, causality, heatmap, dprCap, separation, contentKey(restingMotion)]);
 
   return (
     <canvas ref={canvasRef} aria-hidden="true" className={className} style={{ ...FIXED, ...style }} />
@@ -121,8 +148,9 @@ export function useFieldField(opts: FieldOptions = {}): {
   const overlaySurfaceRef = useRef<OverlaySurface | null>(null);
   const {
     accent, density, depth, integrator, waves, waveStyle, waveCenter, background, render, overlay, overlayBackend,
-    mass, palette, attention, causality, heatmap, dprCap, separation, rng, now, feedbackSink,
+    mass, palette, attention, causality, heatmap, dprCap, separation, restingMotion, rng, now, feedbackSink,
   } = opts;
+  const center = useWaveCenter(waveCenter);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -135,9 +163,9 @@ export function useFieldField(opts: FieldOptions = {}): {
     }
 
     const field = createBrowserField(canvas, {
-      accent, density, depth, integrator, waves, waveStyle, waveCenter, background, render,
+      accent, density, depth, integrator, waves, waveStyle, waveCenter: center.resolve(), background, render,
       overlay, overlayCanvas: overlaySurfaceRef.current?.canvas, overlayBackend,
-      mass, palette, attention, causality, heatmap, dprCap, separation,
+      mass, palette, attention, causality, heatmap, dprCap, separation, restingMotion,
       rng, now, feedbackSink,
     });
     fieldRef.current = field;
@@ -149,7 +177,7 @@ export function useFieldField(opts: FieldOptions = {}): {
       overlaySurfaceRef.current = null;
     };
     // declarative options drive recreation; the seams (rng/now/feedbackSink/overlayBackend) forward but stay out of deps.
-  }, [accent, density, depth, integrator, waves, waveStyle, waveCenter, background, render, overlay, mass, palette, attention, causality, heatmap, dprCap, separation]);
+  }, [accent, density, depth, integrator, waves, waveStyle, center.key, background, render, contentKey(overlay), mass, contentKey(palette), attention, causality, heatmap, dprCap, separation, contentKey(restingMotion)]);
   return { canvasRef, fieldRef };
 }
 
