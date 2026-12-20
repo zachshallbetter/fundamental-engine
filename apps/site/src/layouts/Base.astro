@@ -290,7 +290,9 @@ const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/eli5' || A
       // first. Safari has no requestIdleCallback; a short fixed delay clears the
       // critical path there the same way.
       // the one field switch: only boot the engine when the field is on (off → a static site)
-      const boot = () => void import('@fundamental-engine/elements');
+      // A load that fails or is cancelled (offline, a blocked chunk, a reload while the import is in
+      // flight) leaves the static site, the same as field off, not an unhandled rejection.
+      const boot = () => void import('@fundamental-engine/elements').catch(() => {});
       if (document.documentElement.dataset.field !== 'off') {
         if ('requestIdleCallback' in window) {
           requestIdleCallback(boot, { timeout: 1500 });
