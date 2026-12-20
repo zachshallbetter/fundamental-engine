@@ -17,5 +17,5 @@
       "@fundamental-engine/vanilla": ["../packages/vanilla/dist/index.d.ts"]
     }
   },
-  "include": ["api-surface.ts"]
+  "include": ["api-surface.ts", "api-deprecated-aliases.ts"]
 }
