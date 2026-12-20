@@ -38,8 +38,8 @@ export function recordVisit(route: string): void {
 /**
  * Apply a recipe signals-only over the `<a>` links inside `root` (via the platform's `bindFieldNav`).
  * Optionally pin one link as the current/"well" and mark previously-visited links from the site visit
- * log. Returns a teardown, or null when there's nothing to bind (reduced motion, no links, unknown
- * recipe).
+ * log. Returns a teardown, or null when there's nothing to bind (no links, unknown recipe). Under
+ * reduced motion the teardown is returned but the links stay unbound until the setting changes.
  */
 export function applyNavField(
   root: HTMLElement,

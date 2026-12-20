@@ -16,6 +16,11 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 - **Resting particles draw more opaque, in JS and Swift.** The per-particle alpha moved from `0.5 − 0.3·rs + 0.5·h` to `0.82 − 0.22·rs + 0.45·h` (`rs` the squared distance from the field's centre, normalised to 0–1; `h` the particle's heat), so a cool particle near the edge keeps its colour instead of fading toward the background. Halo radius is unchanged, so the bloom fixed in #434 does not return. The JS `dots` and depth render paths and Swift's `particleSprite` share the new formula; the Kotlin renderers draw particles with their own maths and are unchanged. Every consumer sees brighter resting particles, and hot particles still clamp at full alpha.
 
+### Fixed
+
+- **Reduced motion turned on after load now stills the draw path, not only the timestep.** The integrator already followed the host's setting each frame, but three things did not. `burst()` and the other spark sources checked a value captured when the field was created, so they kept popping sparks. Thread pulses, wave travel and bound-matter twinkle animated from the running clock, so they kept moving. Both now read the live motion budget: no sparks are spawned at a budget of 0, sparks already in flight are cleared, and the animated draws hold their last frame until motion is allowed again. `prefersReducedMotion()` in `@fundamental-engine/dom` also reuses one `MediaQueryList`; it built a new one on every call, and hosts call it every frame.
+- **`bindFieldNav` follows reduced motion while the page is open.** It read the setting once, when it bound, and returned `null` if reduced motion was on. It now returns a handle either way, with a `bound` flag that says whether the links are bound right now, and it unbinds or binds them when the setting changes. Under reduced motion it still writes nothing. **Behaviour change:** a caller that tested the return value for `null` to detect reduced motion should read `handle.bound`; `null` now means only that there was nothing to bind (no links, an unknown pattern) or that `reducedMotion: true` was passed. `reducedMotion: false` now binds without the static reduced-motion aside even when the OS setting is on.
+
 ## [0.12.0] — 2026-11-03
 
 A navigation milestone: agents get a real wayfinding subsystem, the cursor
