@@ -27,6 +27,7 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 - **A hovered `[data-hot]` element that is removed no longer leaves its hover behind.** Removing an element fires no `pointerleave` or `focusout`, so the field's accent stayed on the removed element's colour, its threads kept drawing from a detached node to the top-left corner, and the element stayed marked `data-active="1"`. The engine now releases the hover on the next frame or rescan, and a thread whose endpoint has left the DOM is skipped until the element returns.
 - **Nothing inside the packages uses the deprecated `*Recipe` names any more.** Source, tests, scripts and the generated `llms.txt` text now use the `*Pattern` names. The 38 aliases are still exported unchanged until 1.0, and a test per package holds each one identical to its canonical name. One visible change: an invalid pattern passed to `applyPattern` now throws `applyPattern: invalid pattern "<id>"` where it said `applyRecipe: invalid recipe "<id>"`.
 - **`scanRelationships` has tests.** No test named it, and the site's docs runtime depends on it. Fifteen tests now cover each native and ARIA source, id lists, unresolved targets, `data-field-relation` and its strength, edge order and ids. No behaviour change.
+- **Four more exports have tests that name them.** `driveRenderPlan` and `lintVisuals` (dom), `createThreeField` (three) and `netField` (core, and its re-export from three) had none. 35 tests now pin what each sends, maps or returns. No behaviour change.
 
 ## [0.12.0] — 2026-11-03
 
