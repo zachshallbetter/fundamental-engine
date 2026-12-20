@@ -258,6 +258,7 @@ for (const route of ["/", "/engine-tour", "/eli5"] as const) {
 
     test("the accretion vessel fills — the engine writes --load back (data-feedback)", async ({
       page,
+      browserName,
     }) => {
       // accretion is simulation-time-bound: under full-suite CPU contention the engine's rAF
       // slows and capture takes longer in WALL time. Pacing, not weakening — the assertion is
@@ -267,11 +268,29 @@ for (const route of ["/", "/engine-tour", "/eli5"] as const) {
       const core = page.locator("#bim-core");
       await expect(core).toHaveAttribute("data-feedback", "");
       await core.scrollIntoViewIfNeeded();
-      await expect
-        .poll(async () => core.evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue("--load")) || 0), {
-          timeout: 30000,
-        })
-        .toBeGreaterThan(0);
+      // Read the engine's frame counter and pool beside --load, and print them pass or fail: a vessel
+      // that stays empty with frames advancing is a capture problem, one with frames standing still
+      // is an engine that is not running. On WebKit in CI this has taken over 30 s, or never filled.
+      const read = () =>
+        core.evaluate((el) => {
+          const root = document.querySelector("field-root") as any;
+          return {
+            load: parseFloat((el as HTMLElement).style.getPropertyValue("--load")) || 0,
+            frame: (root?.snapshot?.().frame as number | undefined) ?? -1,
+            particles: (root?.particleCount?.() as number | undefined) ?? 0,
+          };
+        });
+      const t0 = Date.now();
+      const first = await read();
+      let last = first;
+      try {
+        await expect.poll(async () => (last = await read()).load, { timeout: 30000 }).toBeGreaterThan(0);
+      } finally {
+        console.log(
+          `VESSEL ${browserName} ${route}: --load ${last.load} after ${Date.now() - t0} ms, ` +
+            `engine frames ${first.frame} to ${last.frame}, ${last.particles} particles`,
+        );
+      }
       // and the vessel's own meter mirrors it
       await expect
         .poll(async () =>
