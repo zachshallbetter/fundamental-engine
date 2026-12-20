@@ -43,7 +43,7 @@ use:
 The `forces-ui → field-ui → Fundamental` rename left a handful of **living aliases** — passive mirrors
 (an extra event, an extra CSS-var write, a re-export) kept so consumers on the new naming who still
 listen for an old event, read an old var, or import the old package name did not break. They shipped
-through the whole `0.x` line; **1.0 removes them.** Each removal is a mechanical find-and-replace on the
+through `0.9.2`; **they were removed early, in `0.9.3`**, so on `0.9.3` or later they are already gone. Each removal is a mechanical find-and-replace on the
 consumer side. The full policy is [`../canonical/deprecation-plan.md`](../canonical/deprecation-plan.md); the
 per-alias table:
 
@@ -61,19 +61,17 @@ per-alias table:
 - `--load` — the canonical sink-load channel (it is `--mass` that is the alias *of* `--load`, above,
   not the reverse).
 
-### Early-warning path (already shipping in `0.x`)
+### Finding uses
 
-You do not have to wait for `1.0` to find these — the runtime-observable aliases already warn in
-development. In a non-production build (`NODE_ENV !== 'production'`):
+There is no runtime warning to lean on: the development warnings written for these aliases never
+shipped in a release, because the aliases themselves were removed first, in `0.9.3`. Search your code
+instead:
 
-- **`forces:*` events** log a one-time (per event name, deduped) `console.warn` at the dispatch site,
-  so a body firing every frame warns at most once.
-- **`@fundamental-engine/platform`** logs a one-time `console.warn` when the package is first imported.
+```bash
+grep -rnE "forces:(captured|released|relocated)|var\(--mass\)|@fundamental-engine/platform" src
+```
 
-The CSS-var alias (`--mass`) and the `<field-field>` tag are **doc-only** — a `var(--mass)` read happens
-in the style engine and is invisible to JS, so there is no runtime warning; watch this note and the
-release notes instead. Run your app once in dev before upgrading and clear any `[Fundamental:DEPRECATED_ALIAS]`
-warnings and you are done.
+The `<field-field>` tag is still registered and needs no change.
 
 Already gone (removed at `0.7.0`, listed so you do not go looking): the `<forces-field>`/`<forces-cell>`
 tags, the `ForcesField`/`ForcesController`/`useForcesField` exports, the `--forces-*` CSS vars, and the
