@@ -1,5 +1,5 @@
 /**
- * FieldRecipe schema + validation + serialization (authoring-and-recipes §5, system-contracts §13).
+ * FieldPattern schema + validation + serialization (authoring-and-recipes §5, system-contracts §13).
  * A recipe is a portable, serializable, inspectable field program: the natural field it translates,
  * the engine primitives + bodies/forces, the render stack, metrics, diagnostics, accessibility
  * behavior, budget, and expected conformance. Validation checks the shape and that every reference is
@@ -201,7 +201,7 @@ export interface PatternProblem {
  * must be a real, passported force; each render layer + diagnostic must be a known mode; the declared
  * primitives must match the body tokens; the natural field must be one of the four.
  */
-export function validatePattern(r: FieldRecipe): PatternProblem[] {
+export function validatePattern(r: FieldPattern): PatternProblem[] {
   const problems: PatternProblem[] = [];
   if (!r.id) problems.push({ path: 'id', issue: 'required' });
   if (!r.name) problems.push({ path: 'name', issue: 'required' });
@@ -249,7 +249,7 @@ export function validatePattern(r: FieldRecipe): PatternProblem[] {
 }
 
 /** Serialize a recipe to canonical JSON. */
-export function serializePattern(r: FieldRecipe): string {
+export function serializePattern(r: FieldPattern): string {
   return JSON.stringify(r, null, 2);
 }
 

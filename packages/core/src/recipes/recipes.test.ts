@@ -10,37 +10,35 @@ import assert from 'node:assert/strict';
 import {
   validatePattern,
   serializePattern,
-  parseRecipe,
+  parsePattern,
   primitivesOf,
   FIELD_MODES,
-  type FieldRecipe,
+  type FieldPattern,
 } from './schema.ts';
 import { compileIntent, knownIntents, INTENT_PRESETS } from './intent.ts';
 import {
-  FIELD_RECIPES,
-  ESSENTIAL_RECIPES,
-  FIRST_RELEASE_RECIPE_IDS,
-  FIRST_RELEASE_RECIPES,
+  FIELD_PATTERNS,
+  FIRST_RELEASE_PATTERN_IDS,
+  FIRST_RELEASE_PATTERNS,
   PATTERN_TIERS,
   patternById,
 } from './gallery.ts';
 import { explainScene, fieldDiff } from './explain.ts';
-import { compileRecipe, patternToMarkup, patternBodyAttributes, metricVar, patternAuthoring } from './compile.ts';
+import { compilePattern, patternToMarkup, patternBodyAttributes, metricVar, patternAuthoring } from './compile.ts';
 import { passportFor } from '../contracts/passport.ts';
 import { RENDER_MODES } from '../visual/visualization.ts';
 import { FUNDAMENTAL_FIELDS } from '../config/manual.ts';
 
 test('every field recipe is valid (real tokens, known render layers + diagnostics, matching primitives)', () => {
-  for (const r of FIELD_RECIPES) {
+  for (const r of FIELD_PATTERNS) {
     const problems = validatePattern(r);
     assert.deepEqual(problems, [], `${r.name}: ${problems.map((p) => `${p.path} ${p.issue}`).join(', ')}`);
   }
 });
 
 test('the catalog is the canonical 64 with unique kebab ids', () => {
-  assert.equal(FIELD_RECIPES.length, 64);
-  assert.equal(ESSENTIAL_RECIPES, FIELD_RECIPES, 'ESSENTIAL_RECIPES is the deprecated alias of FIELD_RECIPES');
-  const ids = FIELD_RECIPES.map((r) => r.id);
+  assert.equal(FIELD_PATTERNS.length, 64);
+  const ids = FIELD_PATTERNS.map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of ids) assert.match(id, /^[a-z][a-z0-9-]*$/, `${id} is kebab-case`);
 });
@@ -53,18 +51,18 @@ test('the four tiers (core/applied/systems/operational) each hold 16 and concate
     for (const r of t.recipes) assert.equal(r.tier, t.key, `${r.id} carries tier ${t.key}`);
   }
   const flattened = PATTERN_TIERS.flatMap((t) => t.recipes);
-  assert.deepEqual(flattened.map((r) => r.id), FIELD_RECIPES.map((r) => r.id), 'tiers == FIELD_RECIPES order');
+  assert.deepEqual(flattened.map((r) => r.id), FIELD_PATTERNS.map((r) => r.id), 'tiers == FIELD_PATTERNS order');
 });
 
 test('every recipe carries an injected tier + status', () => {
-  for (const r of FIELD_RECIPES) {
+  for (const r of FIELD_PATTERNS) {
     assert.ok(r.tier, `${r.id} has a tier`);
     assert.equal(r.status, 'shipped', `${r.id} status`);
   }
 });
 
 test('no recipe primitive is ever a diagnostic, metric, concept, or condition (lanes never collapse)', () => {
-  for (const r of FIELD_RECIPES)
+  for (const r of FIELD_PATTERNS)
     for (const p of r.primitives) {
       assert.ok(passportFor(p), `${r.id}: primitive "${p}" is a real runtime token`);
       assert.ok(!FIELD_MODES.has(p), `${r.id}: primitive "${p}" is not a diagnostic/render mode`);
@@ -72,12 +70,12 @@ test('no recipe primitive is ever a diagnostic, metric, concept, or condition (l
 });
 
 test('validatePattern gives a lane-aware error when a non-token slips into primitives', () => {
-  const mk = (token: string): FieldRecipe =>
+  const mk = (token: string): FieldPattern =>
     ({
       id: 'x', name: 'X', intent: 'i', primitives: [token], bodies: [{ body: token }],
       render: ['particles'], metrics: [], diagnostics: [],
       accessibility: { reducedMotion: 'r', meaningWithoutMotion: 'm' },
-    }) as unknown as FieldRecipe;
+    }) as unknown as FieldPattern;
   assert.ok(validatePattern(mk('potential')).some((p) => p.path.startsWith('primitives') && /diagnostic/.test(p.issue)));
   assert.ok(validatePattern(mk('mass')).some((p) => p.path.startsWith('primitives') && /metric/.test(p.issue)));
   assert.ok(validatePattern(mk('orbit')).some((p) => p.path.startsWith('primitives') && /concept/.test(p.issue)));
@@ -85,18 +83,18 @@ test('validatePattern gives a lane-aware error when a non-token slips into primi
 });
 
 test('declared primitives match the distinct body tokens for every recipe', () => {
-  for (const r of FIELD_RECIPES)
+  for (const r of FIELD_PATTERNS)
     assert.deepEqual(r.primitives, primitivesOf(r.bodies), `${r.name}: primitives match body tokens`);
 });
 
 test('every recipe natural field (when set) is one of the four fundamental fields', () => {
-  for (const r of FIELD_RECIPES)
+  for (const r of FIELD_PATTERNS)
     if (r.naturalField !== undefined)
       assert.ok(FUNDAMENTAL_FIELDS.includes(r.naturalField), `${r.name}: ${r.naturalField} is fundamental`);
 });
 
 test('every recipe declares a reduced-motion + meaning-without-motion equivalent', () => {
-  for (const r of FIELD_RECIPES) {
+  for (const r of FIELD_PATTERNS) {
     assert.ok(r.accessibility.reducedMotion, `${r.name}: reducedMotion`);
     assert.ok(r.accessibility.meaningWithoutMotion, `${r.name}: meaningWithoutMotion`);
   }
@@ -110,10 +108,10 @@ test('FIELD_MODES covers every render mode in the visualization catalog', () => 
 });
 
 test('the first-release set is eight recipes that all resolve', () => {
-  assert.equal(FIRST_RELEASE_RECIPE_IDS.length, 8);
-  assert.equal(FIRST_RELEASE_RECIPES.length, 8);
-  for (const id of FIRST_RELEASE_RECIPE_IDS) assert.ok(patternById(id), `${id} exists`);
-  assert.deepEqual(FIRST_RELEASE_RECIPES.map((r) => r.id), [...FIRST_RELEASE_RECIPE_IDS]);
+  assert.equal(FIRST_RELEASE_PATTERN_IDS.length, 8);
+  assert.equal(FIRST_RELEASE_PATTERNS.length, 8);
+  for (const id of FIRST_RELEASE_PATTERN_IDS) assert.ok(patternById(id), `${id} exists`);
+  assert.deepEqual(FIRST_RELEASE_PATTERNS.map((r) => r.id), [...FIRST_RELEASE_PATTERN_IDS]);
 });
 
 test('validatePattern rejects unknown tokens, render layers, diagnostics, and fields', () => {
@@ -128,7 +126,7 @@ test('validatePattern rejects unknown tokens, render layers, diagnostics, and fi
     metrics: [],
     diagnostics: ['mythology'],
     accessibility: { reducedMotion: 'r', meaningWithoutMotion: 'm' },
-  } as unknown as FieldRecipe;
+  } as unknown as FieldPattern;
   const problems = validatePattern(bad);
   assert.ok(problems.some((p) => /unknown force token "wormhole"/.test(p.issue)));
   assert.ok(problems.some((p) => /unknown render layer "hologram"/.test(p.issue)));
@@ -147,7 +145,7 @@ test('validatePattern flags primitives that drift from the body tokens', () => {
     metrics: [],
     diagnostics: [],
     accessibility: { reducedMotion: 'r', meaningWithoutMotion: 'm' },
-  } as FieldRecipe;
+  } as FieldPattern;
   assert.ok(validatePattern(drift).some((p) => p.path === 'primitives'));
 });
 
@@ -161,13 +159,13 @@ test('validatePattern requires the accessibility equivalent', () => {
     render: ['particles'],
     metrics: [],
     diagnostics: [],
-  } as unknown as FieldRecipe;
+  } as unknown as FieldPattern;
   assert.ok(validatePattern(noA11y).some((p) => p.path === 'accessibility'));
 });
 
 test('a recipe round-trips through JSON', () => {
   const r = patternById('guided-flow')!;
-  const back = parseRecipe(serializePattern(r));
+  const back = parsePattern(serializePattern(r));
   assert.deepEqual(back, r);
 });
 
@@ -202,8 +200,8 @@ test('explainScene names the forces and the fieldflow transport caveat', () => {
 });
 
 test('every recipe compiles; bodies carry only real tokens; concepts never leak into the token lane', () => {
-  for (const r of FIELD_RECIPES) {
-    const c = compileRecipe(r);
+  for (const r of FIELD_PATTERNS) {
+    const c = compilePattern(r);
     assert.equal(c.bodies.length, r.bodies.length, `${r.id}: body count`);
     const tokens = c.bodies.flatMap((b) => b.tokens);
     for (const t of tokens) assert.ok(passportFor(t), `${r.id}: token "${t}" is real`);
@@ -219,8 +217,8 @@ test('every recipe compiles; bodies carry only real tokens; concepts never leak 
 });
 
 test('accessibility conformance: every shipped recipe compiles a reduced-motion output path', () => {
-  for (const r of FIELD_RECIPES) {
-    const plan = compileRecipe(r).reducedMotion;
+  for (const r of FIELD_PATTERNS) {
+    const plan = compilePattern(r).reducedMotion;
     assert.ok(plan.reducedMotion.length > 0, `${r.id}: reduced-motion behavior`);
     assert.ok(plan.meaningWithoutMotion.length > 0, `${r.id}: meaning without motion (motion is never the only source)`);
     // a real output path, not just prose: at least the reduced-motion note, plus a surface per lane present

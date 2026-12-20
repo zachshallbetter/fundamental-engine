@@ -5,11 +5,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validatePattern, serializePattern, parseRecipe, primitivesOf, FIELD_MODES } from './schema.ts';
+import { validatePattern, serializePattern, parsePattern, primitivesOf, FIELD_MODES } from './schema.ts';
 import { GRAVITY_FIELD, GRAVITY_RECIPES } from './gravity.ts';
-import { EXPERIMENTAL_RECIPES } from './wayfinding.ts';
-import { FIELD_RECIPES, patternById } from './catalog.ts';
-import { compileRecipe } from './compile.ts';
+import { EXPERIMENTAL_PATTERNS } from './wayfinding.ts';
+import { FIELD_PATTERNS, patternById } from './catalog.ts';
+import { compilePattern } from './compile.ts';
 import { passportFor } from '../contracts/passport.ts';
 
 test('gravity-field validates: real tokens, known layers, primitives match body tokens', () => {
@@ -25,7 +25,7 @@ test('gravity-field validates: real tokens, known layers, primitives match body 
 test('the lane rule holds: gravity and swirl stay force tokens, no recipe claims those words', () => {
   assert.equal(GRAVITY_FIELD.id, 'gravity-field');
   assert.ok(passportFor('gravity') && passportFor('swirl'), 'both stay real force tokens');
-  assert.ok(!FIELD_RECIPES.some((r) => r.id === 'gravity' || r.id === 'swirl'), 'no recipe claims a token word');
+  assert.ok(!FIELD_PATTERNS.some((r) => r.id === 'gravity' || r.id === 'swirl'), 'no recipe claims a token word');
 });
 
 test('it is built on the real natural field: gravity, with orbital threading from swirl', () => {
@@ -34,18 +34,18 @@ test('it is built on the real natural field: gravity, with orbital threading fro
   assert.equal(GRAVITY_FIELD.bodies.length, 1, 'one well carries both tokens');
 });
 
-test('registered experimentally: in EXPERIMENTAL_RECIPES, resolvable by id, outside the 64', () => {
-  assert.ok(EXPERIMENTAL_RECIPES.some((r) => r.id === 'gravity-field'));
+test('registered experimentally: in EXPERIMENTAL_PATTERNS, resolvable by id, outside the 64', () => {
+  assert.ok(EXPERIMENTAL_PATTERNS.some((r) => r.id === 'gravity-field'));
   assert.equal(patternById('gravity-field'), GRAVITY_FIELD);
-  assert.ok(!FIELD_RECIPES.includes(GRAVITY_FIELD), 'the canonical 64 is undisturbed');
-  assert.equal(FIELD_RECIPES.length, 64, 'the gallery stays a locked 64');
+  assert.ok(!FIELD_PATTERNS.includes(GRAVITY_FIELD), 'the canonical 64 is undisturbed');
+  assert.equal(FIELD_PATTERNS.length, 64, 'the gallery stays a locked 64');
   assert.equal(GRAVITY_RECIPES.length, 1);
 });
 
 test('compiles to a plan that traces the field lines over the particle underlay, and round-trips', () => {
-  const plan = compileRecipe(GRAVITY_FIELD);
+  const plan = compilePattern(GRAVITY_FIELD);
   assert.equal(plan.bodies.length, 1, 'one well body');
   assert.deepEqual(plan.bodies[0]!.tokens.sort(), ['gravity', 'swirl'], 'the well carries both tokens');
   assert.ok(plan.render.overlay.includes('field-lines'), 'the field-lines reading is in the overlay stack');
-  assert.deepEqual(parseRecipe(serializePattern(GRAVITY_FIELD)), GRAVITY_FIELD);
+  assert.deepEqual(parsePattern(serializePattern(GRAVITY_FIELD)), GRAVITY_FIELD);
 });

@@ -1,6 +1,6 @@
 /**
  * The field-recipe catalog (authoring-and-recipes §7) — the data file for the 64 portable
- * `FieldRecipe`s that map the four-field translation model onto practical interface patterns, grouped
+ * `FieldPattern`s that map the four-field translation model onto practical interface patterns, grouped
  * into four tiers (`PATTERN_TIERS`). Each doubles as a worked example and a conformance fixture: every
  * runtime token is a real passported force, every render layer + diagnostic is a known mode, the
  * declared primitives match the body tokens, and no primitive is a diagnostic/metric/concept/condition
@@ -11,12 +11,12 @@
  * and inspection modes. These are classification + authoring artifacts — they compose existing
  * primitives and add NO new engine behavior. Eight ids are the recommended first-release set.
  */
-import type { FieldPattern, FieldRecipe, PatternTier } from './schema.ts';
-import { EXPERIMENTAL_RECIPES } from './wayfinding.ts';
+import type { FieldPattern, PatternTier } from './schema.ts';
+import { EXPERIMENTAL_PATTERNS } from './wayfinding.ts';
 
 // ── Gravity: priority, convergence, hierarchy ───────────────────────────────────────
 
-export const PRIORITY_WELL: FieldRecipe = {
+export const PRIORITY_WELL: FieldPattern = {
   id: 'priority-well',
   name: 'Priority Well',
   intent: 'make important elements feel naturally weighted without shouting',
@@ -36,7 +36,7 @@ export const PRIORITY_WELL: FieldRecipe = {
   notes: 'Gravity + attract pull matter and attention into one well; --field-attention / --field-priority write back to drive weight and bloom. (The density lane is host-supplied — set data-field-density to ground --field-density; the engine\'s own live density channel is --d on data-feedback bodies.)',
 };
 
-export const FOCUS_ORBIT: FieldRecipe = {
+export const FOCUS_ORBIT: FieldPattern = {
   id: 'focus-orbit',
   name: 'Focus Orbit',
   intent: 'keep related options moving around the active item',
@@ -57,7 +57,7 @@ export const FOCUS_ORBIT: FieldRecipe = {
   notes: 'The active item is a gravity well; magnetism curves the surrounding motion around it (gravity + electromagnetic), and tether keeps related options nearby.',
 };
 
-export const SEARCH_RELEVANCE_FIELD: FieldRecipe = {
+export const SEARCH_RELEVANCE_FIELD: FieldPattern = {
   id: 'search-relevance-field',
   name: 'Search Relevance Field',
   intent: 'let search results settle by relevance, confidence, and recency',
@@ -80,7 +80,7 @@ export const SEARCH_RELEVANCE_FIELD: FieldRecipe = {
 
 // ── Electromagnetic: polarity, signal, flow, contrast ───────────────────────────────
 
-export const SIGNAL_PATH: FieldRecipe = {
+export const SIGNAL_PATH: FieldPattern = {
   id: 'signal-path',
   name: 'Signal Path',
   intent: 'show information flowing through citations, dependencies, or routes',
@@ -101,7 +101,7 @@ export const SIGNAL_PATH: FieldRecipe = {
   notes: 'A signal travels source → target along declared relationships: charge sets polarity, propagate carries the wave, fieldflow carries matter along the structure. Electric pushes, magnetic bends, fieldflow carries.',
 };
 
-export const EVIDENCE_FIELD: FieldRecipe = {
+export const EVIDENCE_FIELD: FieldPattern = {
   id: 'evidence-field',
   name: 'Evidence Field',
   intent: 'show how sources support, weaken, or contradict a claim',
@@ -124,7 +124,7 @@ export const EVIDENCE_FIELD: FieldRecipe = {
   notes: 'Claims are bodies; supporting sources bind them (link + cohesion), contradictory sources repel and raise entropy (electromagnetic + strong). Strong evidence increases coherence.',
 };
 
-export const CONFLICT_FIELD: FieldRecipe = {
+export const CONFLICT_FIELD: FieldPattern = {
   id: 'conflict-field',
   name: 'Conflict Field',
   intent: 'make contradiction, uncertainty, and unstable state visible',
@@ -148,7 +148,7 @@ export const CONFLICT_FIELD: FieldRecipe = {
 
 // ── Strong: binding, cohesion, structure, clusters ──────────────────────────────────
 
-export const RELATIONSHIP_BOND: FieldRecipe = {
+export const RELATIONSHIP_BOND: FieldPattern = {
   id: 'relationship-bond',
   name: 'Relationship Bond',
   intent: 'keep related elements visually and behaviorally connected',
@@ -170,7 +170,7 @@ export const RELATIONSHIP_BOND: FieldRecipe = {
   notes: 'Related elements hold together through a bond with strength, tension, and memory — the strong force: binding and local structure.',
 };
 
-export const CONCEPT_CLUSTER: FieldRecipe = {
+export const CONCEPT_CLUSTER: FieldPattern = {
   id: 'concept-cluster',
   name: 'Concept Cluster',
   intent: 'group related terms, cards, or sections without hard layout changes',
@@ -192,7 +192,7 @@ export const CONCEPT_CLUSTER: FieldRecipe = {
   notes: 'Related concepts cluster without a rigid layout (cohesion + crystallize); active concepts strengthen nearby terms; unrelated ones cool and drift.',
 };
 
-export const COHERENCE_FIELD: FieldRecipe = {
+export const COHERENCE_FIELD: FieldPattern = {
   id: 'coherence-field',
   name: 'Coherence Field',
   intent: 'show whether a form, workflow, or dataset is becoming stable',
@@ -216,7 +216,7 @@ export const COHERENCE_FIELD: FieldRecipe = {
 
 // ── Gravity + memory + relationships: reading ───────────────────────────────────────
 
-export const READING_FIELD: FieldRecipe = {
+export const READING_FIELD: FieldPattern = {
   id: 'reading-field',
   name: 'Reading Field',
   intent: 'make long content pages reveal attention, memory, and concept links',
@@ -240,7 +240,7 @@ export const READING_FIELD: FieldRecipe = {
 
 // ── Weak / metric: memory, decay, transformation ────────────────────────────────────
 
-export const MEMORY_TRACE: FieldRecipe = {
+export const MEMORY_TRACE: FieldPattern = {
   id: 'memory-trace',
   name: 'Memory Trace',
   intent: 'show where a user has been, paused, returned, or accumulated attention',
@@ -260,7 +260,7 @@ export const MEMORY_TRACE: FieldRecipe = {
   notes: 'Interaction leaves a decaying trace (weak-force decay via memory); repeated interaction strengthens it; inactive traces cool over time.',
 };
 
-export const DECAY_NOTICE: FieldRecipe = {
+export const DECAY_NOTICE: FieldPattern = {
   id: 'decay-notice',
   name: 'Decay Notice',
   intent: 'let stale, temporary, or completed state fade gracefully',
@@ -281,7 +281,7 @@ export const DECAY_NOTICE: FieldRecipe = {
   notes: 'A state begins strong then naturally releases (weak force: expiration); the element stays semantically clear while visual emphasis decays.',
 };
 
-export const PHASE_SHIFT: FieldRecipe = {
+export const PHASE_SHIFT: FieldPattern = {
   id: 'phase-shift',
   name: 'Phase Shift',
   intent: 'show a state transition: draft → published, pending → complete, hidden → active',
@@ -303,7 +303,7 @@ export const PHASE_SHIFT: FieldRecipe = {
 
 // ── Electromagnetic + transport: flow ───────────────────────────────────────────────
 
-export const GUIDED_FLOW: FieldRecipe = {
+export const GUIDED_FLOW: FieldPattern = {
   id: 'guided-flow',
   name: 'Guided Flow',
   intent: 'move particles or attention along field lines, relationships, or paths',
@@ -327,7 +327,7 @@ export const GUIDED_FLOW: FieldRecipe = {
 
 // ── Diagnostic + platform layers ────────────────────────────────────────────────────
 
-export const DIAGNOSTIC_LENS: FieldRecipe = {
+export const DIAGNOSTIC_LENS: FieldPattern = {
   id: 'diagnostic-lens',
   name: 'Diagnostic Lens',
   intent: 'reveal field lines, causality, prediction, topology, energy, and overlays',
@@ -343,7 +343,7 @@ export const DIAGNOSTIC_LENS: FieldRecipe = {
   notes: 'The lens reveals why something moved, where energy accumulated, which relationships are active, and which primitive caused the result. It reads diagnostics over any field rather than adding force.',
 };
 
-export const ACCESSIBILITY_EQUIVALENCE: FieldRecipe = {
+export const ACCESSIBILITY_EQUIVALENCE: FieldPattern = {
   id: 'accessibility-equivalence',
   name: 'Accessibility Equivalence',
   intent: 'convert motion-heavy behavior into static, semantic, reduced-motion equivalents',
@@ -360,7 +360,7 @@ export const ACCESSIBILITY_EQUIVALENCE: FieldRecipe = {
 };
 
 /** Tier 1 — core interface + accessibility fields (recipes 1-16). */
-const TIER_CORE: readonly FieldRecipe[] = [
+const TIER_CORE: readonly FieldPattern[] = [
   PRIORITY_WELL,
   FOCUS_ORBIT,
   SEARCH_RELEVANCE_FIELD,
@@ -383,7 +383,7 @@ const TIER_CORE: readonly FieldRecipe[] = [
  * Tier 2 (applied) — product, workflow, trust, collaboration (recipes 17-32). Applied product patterns built
  * from the same primitives as the core tier.
  */
-const TIER_PRODUCT: readonly FieldRecipe[] = [
+const TIER_PRODUCT: readonly FieldPattern[] = [
   {
     id: 'attention-weather',
     name: 'Attention Weather',
@@ -722,7 +722,7 @@ const TIER_PRODUCT: readonly FieldRecipe[] = [
  * Tier 3 (systems) — safety, provenance, governance (recipes 33-48). Advanced semantic,
  * safety, and inspection patterns.
  */
-const TIER_SYSTEMS: readonly FieldRecipe[] = [
+const TIER_SYSTEMS: readonly FieldPattern[] = [
   {
     id: 'semantic-gravity-map',
     name: 'Semantic Gravity Map',
@@ -1062,7 +1062,7 @@ const TIER_SYSTEMS: readonly FieldRecipe[] = [
  * Tier 4 (operational) — multi-actor, collaborative, adaptive (recipes 49-64). Multi-actor and
  * live-system patterns.
  */
-const TIER_ENTERPRISE: readonly FieldRecipe[] = [
+const TIER_ENTERPRISE: readonly FieldPattern[] = [
   {
     id: 'presence-field',
     name: 'Presence Field',
@@ -1500,7 +1500,7 @@ const CONDITIONS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Layer tier + status + the concept/condition lanes onto a tier's raw records. */
-const decorate = (recipes: readonly FieldRecipe[], tier: PatternTier): FieldRecipe[] =>
+const decorate = (recipes: readonly FieldPattern[], tier: PatternTier): FieldPattern[] =>
   recipes.map((r) => ({
     ...r,
     tier,
@@ -1512,10 +1512,10 @@ const decorate = (recipes: readonly FieldRecipe[], tier: PatternTier): FieldReci
 export interface PatternTierGroup {
   key: PatternTier;
   label: string;
-  recipes: readonly FieldRecipe[];
+  recipes: readonly FieldPattern[];
 }
 
-/** The four catalog tiers, in order — the navigable structure over {@link FIELD_RECIPES}. */
+/** The four catalog tiers, in order — the navigable structure over {@link FIELD_PATTERNS}. */
 export const PATTERN_TIERS: readonly PatternTierGroup[] = [
   { key: 'core', label: 'Core — interface & accessibility', recipes: decorate(TIER_CORE, 'core') },
   { key: 'applied', label: 'Applied — product, workflow & collaboration', recipes: decorate(TIER_PRODUCT, 'applied') },
@@ -1524,12 +1524,12 @@ export const PATTERN_TIERS: readonly PatternTierGroup[] = [
 ];
 
 /** The full field-pattern catalog (authoring §7) — 64 patterns across four tiers, in catalog order. */
-export const FIELD_PATTERNS: readonly FieldRecipe[] = PATTERN_TIERS.flatMap((t) => t.recipes);
+export const FIELD_PATTERNS: readonly FieldPattern[] = PATTERN_TIERS.flatMap((t) => t.recipes);
 
 /** @deprecated Renamed to {@link FIELD_PATTERNS} (recipe → Pattern); removed at 1.0. */
-export const FIELD_RECIPES: readonly FieldRecipe[] = FIELD_PATTERNS;
+export const FIELD_RECIPES: readonly FieldPattern[] = FIELD_PATTERNS;
 /** @deprecated Renamed to {@link FIELD_PATTERNS} (recipe → Pattern); removed at 1.0. */
-export const ESSENTIAL_RECIPES: readonly FieldRecipe[] = FIELD_PATTERNS;
+export const ESSENTIAL_RECIPES: readonly FieldPattern[] = FIELD_PATTERNS;
 
 /**
  * The recommended first-release set: eight recipes that explain the system quickly and span the four
@@ -1557,8 +1557,8 @@ export const FIRST_RELEASE_PATTERNS: readonly FieldPattern[] = FIRST_RELEASE_PAT
 export const FIRST_RELEASE_RECIPES = FIRST_RELEASE_PATTERNS;
 
 /** Look up a recipe by id — the canonical 64 first, then the experimental set (undefined if unknown). */
-export function patternById(id: string): FieldRecipe | undefined {
-  return FIELD_RECIPES.find((r) => r.id === id) ?? EXPERIMENTAL_RECIPES.find((r) => r.id === id);
+export function patternById(id: string): FieldPattern | undefined {
+  return FIELD_PATTERNS.find((r) => r.id === id) ?? EXPERIMENTAL_PATTERNS.find((r) => r.id === id);
 }
 
 // ── Deprecated aliases (recipe → Pattern rename, phase 4; removed at 1.0) ──────────────────────

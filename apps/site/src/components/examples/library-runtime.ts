@@ -22,8 +22,8 @@
 //     dimmed and labeled — no row removal mid-visit; new entrants are NOT added (the
 //     snapshot's 30 are the page's bodies). Any failure keeps the snapshot.
 // The scoped field runs with render: [] — bodies compute (metrics flow) but nothing is drawn.
-import { logNormalizeBetween, recipeById, weightToStrength } from "@fundamental-engine/core";
-import { applyRecipe } from "@fundamental-engine/dom";
+import { logNormalizeBetween, patternById, weightToStrength } from "@fundamental-engine/core";
+import { applyPattern } from "@fundamental-engine/dom";
 import { wireLiveChip, politeLoop } from "../../lib/live-data";
 import { pageRuntime } from "../../lib/page-runtime.ts";
 import { wireSegments, wireFieldToggle } from "../../lib/controls.ts";
@@ -95,13 +95,13 @@ function initLibrary(page: HTMLElement): () => void {
     activeField = null;
     if (!fieldOn || !scope) return;
     try {
-      const base = recipeById("evidence-field");
+      const base = patternById("evidence-field");
       if (base) {
         // renderless — invisible; the extra "attention" metric asks the platform pipeline to
         // write --field-attention (eased engagement + center proximity + visibility) per row.
         const bodies = rowsOf();
         bodies.push(queue);
-        activeField = applyRecipe(scope, base, {
+        activeField = applyPattern(scope, base, {
           bodies,
           annotateBodies: false,
           renderless: true,

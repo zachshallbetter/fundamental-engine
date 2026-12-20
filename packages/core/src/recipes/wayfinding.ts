@@ -1,5 +1,5 @@
 /**
- * The Wayfinding Field — two experimental `FieldRecipe`s that turn site navigation chrome into a
+ * The Wayfinding Field — two experimental `FieldPattern`s that turn site navigation chrome into a
  * member of the invisible-fields family: the nav's destinations become bodies, and the engine runs
  * signals-only (`render: []`) to write CSS custom properties back onto the links. Nothing is drawn;
  * the only visible thing is the consequence — destinations surfacing and receding. Progressive
@@ -13,11 +13,11 @@
  *
  * Both pass `validatePattern` (real passported tokens, known render layers + diagnostics, primitives =
  * body tokens, a fundamental field, a reduced-motion equivalent). They are kept OUT of the canonical
- * 64-recipe `FIELD_RECIPES` catalog (a locked 4×16 of shipped recipes, cited as such across the
+ * 64-recipe `FIELD_PATTERNS` catalog (a locked 4×16 of shipped recipes, cited as such across the
  * papers) and marked `experimental` — they surface on the /recipes hub as a labelled experimental
  * group, not folded into the canon.
  */
-import type { FieldRecipe } from './schema.ts';
+import type { FieldPattern } from './schema.ts';
 
 /**
  * Variation 1 — orientation by proximity. The current route is a gravity well; conserved attention
@@ -25,7 +25,7 @@ import type { FieldRecipe } from './schema.ts';
  * `--field-coherence` so adjacency surfaces. The signature visual is a field-line traced from the
  * wordmark (home) to the current destination.
  */
-export const WAYFINDING_FIELD: FieldRecipe = {
+export const WAYFINDING_FIELD: FieldPattern = {
   id: 'wayfinding-field',
   name: 'Wayfinding Field',
   intent: 'orient the visitor in a navigation bar by surfacing where they are and what is adjacent',
@@ -61,7 +61,7 @@ export const WAYFINDING_FIELD: FieldRecipe = {
  * (the Sink/Accretion model) that `memory` holds across client-side navigation, riding along on the
  * persisted field-root.
  */
-export const WAYFINDING_CURRENT: FieldRecipe = {
+export const WAYFINDING_CURRENT: FieldPattern = {
   id: 'wayfinding-current',
   name: 'Wayfinding Current',
   intent: 'trace the path a visitor has travelled and the current flowing from home to where they are',
@@ -93,8 +93,8 @@ export const WAYFINDING_CURRENT: FieldRecipe = {
     'Applied signals-only over the nav. A current propagates from the wordmark (home/source) toward the current route along the nav structure (fieldflow carries, it does not push); visited destinations sink matter into a faint wake that memory holds across client-side navigation, riding on the persisted field-root. The declared render layers (streamlines, heatmap, field-lines) are the visual vocabulary when drawn.',
 };
 
-/** The Wayfinding Field variations — experimental nav-chrome recipes, not part of `FIELD_RECIPES`. */
-export const WAYFINDING_RECIPES: readonly FieldRecipe[] = [WAYFINDING_FIELD, WAYFINDING_CURRENT];
+/** The Wayfinding Field variations — experimental nav-chrome recipes, not part of `FIELD_PATTERNS`. */
+export const WAYFINDING_RECIPES: readonly FieldPattern[] = [WAYFINDING_FIELD, WAYFINDING_CURRENT];
 
 import { CHARGE_RECIPES } from './charge.ts';
 import { GRAVITY_RECIPES } from './gravity.ts';
@@ -102,7 +102,7 @@ import { FOCUS_PATTERNS } from './focus.ts';
 import { FLARE_PATTERNS } from './flare.ts';
 
 /** Experimental patterns surfaced on the /recipes hub outside the canonical 64. */
-export const EXPERIMENTAL_PATTERNS: readonly FieldRecipe[] = [
+export const EXPERIMENTAL_PATTERNS: readonly FieldPattern[] = [
   ...WAYFINDING_RECIPES,
   ...CHARGE_RECIPES,
   ...GRAVITY_RECIPES,

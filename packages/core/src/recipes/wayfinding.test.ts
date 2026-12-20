@@ -6,10 +6,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validatePattern, serializePattern, parseRecipe, primitivesOf, FIELD_MODES } from './schema.ts';
-import { WAYFINDING_FIELD, WAYFINDING_CURRENT, WAYFINDING_RECIPES, EXPERIMENTAL_RECIPES } from './wayfinding.ts';
-import { FIELD_RECIPES } from './gallery.ts';
-import { compileRecipe, metricVar } from './compile.ts';
+import { validatePattern, serializePattern, parsePattern, primitivesOf, FIELD_MODES } from './schema.ts';
+import { WAYFINDING_FIELD, WAYFINDING_CURRENT, WAYFINDING_RECIPES, EXPERIMENTAL_PATTERNS } from './wayfinding.ts';
+import { FIELD_PATTERNS } from './gallery.ts';
+import { compilePattern, metricVar } from './compile.ts';
 import { passportFor } from '../contracts/passport.ts';
 
 test('both wayfinding variations validate (real tokens, known layers + diagnostics, matching primitives)', () => {
@@ -38,19 +38,19 @@ test('the two variations are genuinely distinct — different natural field, for
 });
 
 test('both are experimental and kept OUT of the canonical 64', () => {
-  // EXPERIMENTAL_RECIPES grew past the wayfinding pair (contour-charge joined, #365):
+  // EXPERIMENTAL_PATTERNS grew past the wayfinding pair (contour-charge joined, #365):
   // it must CONTAIN the pair, in order, no longer BE it.
   for (const r of WAYFINDING_RECIPES)
-    assert.ok(EXPERIMENTAL_RECIPES.includes(r), `${r.id} is surfaced experimentally`);
+    assert.ok(EXPERIMENTAL_PATTERNS.includes(r), `${r.id} is surfaced experimentally`);
   for (const r of WAYFINDING_RECIPES) assert.equal(r.status, 'experimental', `${r.id} is experimental`);
   for (const r of WAYFINDING_RECIPES)
-    assert.ok(!FIELD_RECIPES.some((g) => g.id === r.id), `${r.id} is not in FIELD_RECIPES`);
-  assert.equal(FIELD_RECIPES.length, 64, 'the gallery stays a locked 64');
+    assert.ok(!FIELD_PATTERNS.some((g) => g.id === r.id), `${r.id} is not in FIELD_PATTERNS`);
+  assert.equal(FIELD_PATTERNS.length, 64, 'the gallery stays a locked 64');
 });
 
 test('both compile to a runtime plan with metric feedback and a reduced-motion output', () => {
   for (const r of WAYFINDING_RECIPES) {
-    const c = compileRecipe(r);
+    const c = compilePattern(r);
     assert.equal(c.bodies.length, r.bodies.length, `${r.id}: body count`);
     for (const t of c.bodies.flatMap((b) => b.tokens)) assert.ok(passportFor(t), `${r.id}: token "${t}" is real`);
     assert.deepEqual(c.feedback.map((f) => f.metric), r.metrics, `${r.id}: feedback covers metrics`);
@@ -60,5 +60,5 @@ test('both compile to a runtime plan with metric feedback and a reduced-motion o
 });
 
 test('both round-trip through JSON', () => {
-  for (const r of WAYFINDING_RECIPES) assert.deepEqual(parseRecipe(serializePattern(r)), r);
+  for (const r of WAYFINDING_RECIPES) assert.deepEqual(parsePattern(serializePattern(r)), r);
 });

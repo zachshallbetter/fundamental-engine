@@ -10,13 +10,13 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIELD_RECIPES, RECIPE_TIERS } from '../packages/core/src/recipes/catalog.ts';
+import { FIELD_PATTERNS, PATTERN_TIERS } from '../packages/core/src/recipes/catalog.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const data = {
-  count: FIELD_RECIPES.length,
-  tiers: RECIPE_TIERS.map((t) => ({ key: t.key, label: t.label, recipeIds: t.recipes.map((r) => r.id) })),
-  recipes: FIELD_RECIPES,
+  count: FIELD_PATTERNS.length,
+  tiers: PATTERN_TIERS.map((t) => ({ key: t.key, label: t.label, recipeIds: t.recipes.map((r) => r.id) })),
+  recipes: FIELD_PATTERNS,
 };
 
 mkdirSync(resolve(root, 'data'), { recursive: true });
