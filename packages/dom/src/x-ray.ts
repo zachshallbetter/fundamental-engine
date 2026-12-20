@@ -65,27 +65,24 @@ export function mountXRay(field: FieldHandle, container: ParentNode & EventTarge
     return `position:fixed;${v}:16px;${h}:16px;z-index:99999;`;
   }
 
-  /** A styled key/value line. Values are set via textContent, never innerHTML — a hotkey (or any
-   *  numeric readout) can never be interpreted as markup. */
-  function row(label: string, value?: string, valueColor?: string): HTMLElement {
-    const div = doc.createElement('div');
-    div.append(doc.createTextNode(label));
-    if (value !== undefined) {
-      const b = doc.createElement('b');
-      if (valueColor) b.style.color = valueColor;
-      b.textContent = value;
-      div.append(doc.createTextNode(' '), b);
-    }
-    return div;
-  }
+  // The readout's value nodes, built once per open() and rewritten in place. The panel used to be
+  // rebuilt from scratch on every animation frame: about twenty nodes created and dropped per frame
+  // for as long as it stayed open.
+  let values: { n: HTMLElement; k?: HTMLElement; t?: HTMLElement; fx?: HTMLElement; fy?: HTMLElement } | null = null;
 
-  function tick() {
-    if (!panel) return;
-    const n = field.particleCount();
-    const e = energy?.();
-    const f = sample?.(cursorX, cursorY);
+  const value = (color: string): HTMLElement => {
+    const b = doc.createElement('b');
+    b.style.color = color;
+    return b;
+  };
+  /** write only when the text changed, so an idle field costs no DOM writes at all */
+  const setText = (node: HTMLElement | undefined, text: string): void => {
+    if (node && node.textContent !== text) node.textContent = text;
+  };
 
-    // Rebuild the body from scratch each frame via typed nodes — no innerHTML anywhere.
+  /** Build the panel body via typed nodes. Values are set via textContent, never innerHTML — a
+   *  hotkey (or any numeric readout) can never be interpreted as markup. */
+  function build(): HTMLElement {
     const inner = doc.createElement('div');
     inner.style.cssText = 'font:11px/1.4 monospace;color:#e2e8f0;padding:12px 14px;min-width:220px';
 
@@ -94,23 +91,22 @@ export function mountXRay(field: FieldHandle, container: ParentNode & EventTarge
     title.textContent = '⊕ FIELD X-RAY';
     inner.append(title);
 
-    inner.append(row('particles', String(n), '#ffd166'));
-    if (e) {
+    values = { n: value('#ffd166') };
+    const count = doc.createElement('div');
+    count.append(doc.createTextNode('particles'), doc.createTextNode(' '), values.n);
+    inner.append(count);
+    if (energy) {
+      values.k = value('#ffd166');
+      values.t = value('#ffd166');
       const line = doc.createElement('div');
-      line.append(doc.createTextNode('kinetic '));
-      const k = doc.createElement('b'); k.style.color = '#ffd166'; k.textContent = e.kinetic.toFixed(3);
-      line.append(k, doc.createTextNode('  thermal '));
-      const t = doc.createElement('b'); t.style.color = '#ffd166'; t.textContent = e.thermal.toFixed(3);
-      line.append(t);
+      line.append(doc.createTextNode('kinetic '), values.k, doc.createTextNode('  thermal '), values.t);
       inner.append(line);
     }
-    if (f) {
+    if (sample) {
+      values.fx = value('#06d6a0');
+      values.fy = value('#06d6a0');
       const line = doc.createElement('div');
-      line.append(doc.createTextNode('force @ cursor  fx '));
-      const fx = doc.createElement('b'); fx.style.color = '#06d6a0'; fx.textContent = f.x.toFixed(3);
-      line.append(fx, doc.createTextNode('  fy '));
-      const fy = doc.createElement('b'); fy.style.color = '#06d6a0'; fy.textContent = f.y.toFixed(3);
-      line.append(fy);
+      line.append(doc.createTextNode('force @ cursor  fx '), values.fx, doc.createTextNode('  fy '), values.fy);
       inner.append(line);
     }
 
@@ -119,8 +115,22 @@ export function mountXRay(field: FieldHandle, container: ParentNode & EventTarge
     // hotkey is interpolated as TEXT — an `<img onerror=…>` hotkey renders as literal characters.
     hint.textContent = `press ${hotkey} to close · move cursor for force probe`;
     inner.append(hint);
+    return inner;
+  }
 
-    panel.replaceChildren(inner);
+  function tick() {
+    if (!panel || !values) return;
+    setText(values.n, String(field.particleCount()));
+    const e = energy?.();
+    if (e) {
+      setText(values.k, e.kinetic.toFixed(3));
+      setText(values.t, e.thermal.toFixed(3));
+    }
+    const f = sample?.(cursorX, cursorY);
+    if (f) {
+      setText(values.fx, f.x.toFixed(3));
+      setText(values.fy, f.y.toFixed(3));
+    }
     rafId = requestAnimationFrame(tick);
   }
 
@@ -129,6 +139,7 @@ export function mountXRay(field: FieldHandle, container: ParentNode & EventTarge
     panel = doc.createElement('div');
     panel.setAttribute('data-field-xray', '');
     panel.style.cssText = positionStyle() + 'background:rgba(10,15,28,.88);border:1px solid rgba(160,196,255,.18);border-radius:10px;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.5);';
+    panel.append(build());
     mountParent().appendChild(panel);
     tick();
   }
@@ -137,6 +148,7 @@ export function mountXRay(field: FieldHandle, container: ParentNode & EventTarge
     if (rafId != null) { cancelAnimationFrame(rafId); rafId = null; }
     panel?.remove();
     panel = null;
+    values = null;
   }
 
   function onKey(e: Event) {

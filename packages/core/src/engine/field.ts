@@ -961,6 +961,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
    *  otherwise hold a flare lit forever (#567). Capped so a tab-switch stall resolves flares to
    *  rest in one step instead of leaving the decay to a huge exponent. */
   let frameSeconds = 1 / 60;
+  /** `[data-formation]` sections, cached between scans (null = look them up on the next scroll). */
+  let formationEls: HTMLElement[] | null = null;
   // The clock the animated DRAW paths read (thread pulses, wave travel, bound-matter twinkle). It is
   // `env.t` while the field may move and holds its last value while the motion budget is 0, so a
   // reduced-motion field draws a still scene. `env.t` itself keeps running: focus decay and query
@@ -1148,6 +1150,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   function scan(): void {
     // after destroy() a scan would re-bind [data-hot] listeners that nothing ever releases.
     if (destroyed) return;
+    formationEls = null; // the page may have changed; the next scroll looks the sections up again
     // capture the outgoing generation FIRST — the rebuild below replaces every DOM-scanned Body
     // object wholesale, and the reconciliation pass after the rebuild carries runtime state across.
     const prevGen = bodies;
@@ -3422,12 +3425,17 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   let activeForm = '';
   let lastInput = t0;
   function onScroll(): void {
+    // The formation sections are looked up once and kept until the next scan(), like bodies: this
+    // runs on every scroll event, and a page with none (most pages) should pay nothing for it.
+    // (written without a type argument: gen-parity-matrix reads this selector to list the attribute)
+    formationEls ??= Array.from(host.root.querySelectorAll('[data-formation]')) as HTMLElement[];
+    if (formationEls.length === 0) return;
     const mid = host.viewport().height * 0.5;
     let next = '';
-    host.root.querySelectorAll('[data-formation]').forEach((node) => {
-      const r = (node as HTMLElement).getBoundingClientRect();
-      if (r.top <= mid && r.bottom >= mid) next = (node as HTMLElement).dataset.formation ?? '';
-    });
+    for (const node of formationEls) {
+      const r = node.getBoundingClientRect();
+      if (r.top <= mid && r.bottom >= mid) next = node.dataset.formation ?? '';
+    }
     if (next && next !== activeForm) {
       activeForm = next;
       setFormation(next);
@@ -3438,17 +3446,28 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     markInput();
     onScroll();
   };
-  const idleTimer = setInterval(() => {
-    if (wallNow() - lastInput > 6000 && activeForm !== 'ambient') {
-      activeForm = 'ambient';
-      setFormation('ambient');
-    }
-  }, 1200);
-  // Never let this ambient idle-detection timer pin the host alive on its own: Node keeps the
-  // process running while an un-unref'd interval is pending (browsers ignore unref). destroy()
-  // still clears it for prompt teardown — this just guarantees a field that outlives its destroy()
-  // (e.g. a headless test that forgets to tear down) can't hang process exit.
-  (idleTimer as { unref?: () => void }).unref?.();
+  // The idle check runs only while the page is visible: a hidden tab has no reader to go idle on,
+  // and a timer there wakes the tab every 1.2 s for nothing. onVisibility stops and restarts it.
+  let idleTimer: ReturnType<typeof setInterval> | null = null;
+  const stopIdleTimer = (): void => {
+    if (idleTimer !== null) clearInterval(idleTimer);
+    idleTimer = null;
+  };
+  const startIdleTimer = (): void => {
+    if (idleTimer !== null || destroyed) return;
+    idleTimer = setInterval(() => {
+      if (wallNow() - lastInput > 6000 && activeForm !== 'ambient') {
+        activeForm = 'ambient';
+        setFormation('ambient');
+      }
+    }, 1200);
+    // Never let this ambient idle-detection timer pin the host alive on its own: Node keeps the
+    // process running while an un-unref'd interval is pending (browsers ignore unref). destroy()
+    // still clears it for prompt teardown — this just guarantees a field that outlives its destroy()
+    // (e.g. a headless test that forgets to tear down) can't hang process exit.
+    (idleTimer as { unref?: () => void }).unref?.();
+  };
+  if (!(host.hidden?.() ?? false)) startIdleTimer();
 
   const onResize = (): void => resize();
   resize();
@@ -3463,8 +3482,10 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     if (host.hidden?.() ?? false) {
       host.cancelRaf(raf);
       raf = 0;
-    } else if (!raf && !destroyed) {
-      raf = host.raf(frame);
+      stopIdleTimer();
+    } else {
+      startIdleTimer();
+      if (!raf && !destroyed) raf = host.raf(frame);
     }
   };
   // Optional subscription capabilities — a MinimalFieldHost supplies none of these; the field then
@@ -3480,8 +3501,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
     bodyObserver = host.observeBodies(() => void (geometryDirty = true));
     syncBodyObservation(); // bodies scanned before this point are observed from here
   }
-  // shadow-DOM body events: forces:* + field:* aliases share the same idempotent handlers, so a body
-  // registers under either namespace; the controller dispatches both, the engine listens to both.
+  // shadow-DOM body events: a body inside a shadow root announces itself with the field:* body
+  // events (shadow.ts), the only event namespace; the handlers are idempotent.
   if (host.onBodyEvent) {
     teardowns.push(host.onBodyEvent(REGISTER_BODY, onRegister as (e: Event) => void));
     teardowns.push(host.onBodyEvent(UNREGISTER_BODY, onUnregister as (e: Event) => void));
@@ -4326,7 +4347,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
       destroyed = true;
       host.cancelRaf(raf);
       raf = 0;
-      clearInterval(idleTimer);
+      stopIdleTimer();
       for (const off of teardowns) off(); // release every host event subscription
       bodyObserver?.disconnect(); // and the geometry observers (#689)
       bodyObserver = null;
