@@ -38,7 +38,7 @@ export * from './text-bodies.ts';
 export * from './contours.ts';
 export * from './thread-overlay.ts';
 export * from './perf.ts';
-export { attachOffthreadRender, type OffthreadBridgeResult } from './worker/offthread-bridge.ts';
+export { attachOffthreadRender, type OffthreadBridgeOptions, type OffthreadBridgeResult } from './worker/offthread-bridge.ts';
 export * from './x-ray.ts';
 export * from './overlay-surface.ts';
 

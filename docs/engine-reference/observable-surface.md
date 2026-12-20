@@ -264,14 +264,24 @@ where the field runs or renders.
 ```ts
 import { attachOffthreadRender } from '@fundamental-engine/dom';
 
-const bridge = attachOffthreadRender(field, canvas);
-// → OffthreadBridgeResult
+const bridge = attachOffthreadRender(field, canvas, {
+  onError: (error) => { /* the worker failed; replace the canvas to fall back */ },
+});
+// → OffthreadBridgeResult { supported, teardown }
 ```
 
 The C3 off-main-thread render bridge (`packages/dom/src/worker/offthread-bridge.ts`) transfers
 the canvas to a Worker via `OffscreenCanvas` so drawing runs off the main thread. It degrades
-gracefully: when `OffscreenCanvas` is unavailable it returns `{ supported: false }` and the
-caller keeps its on-thread render.
+gracefully: when `OffscreenCanvas` is unavailable, or the worker cannot be created, it returns
+`{ supported: false }` with the canvas untouched and the caller keeps its on-thread render.
+
+A transferred canvas can no longer be sized from the main thread, so the bridge does it: it follows
+the canvas's layout box (a `ResizeObserver`, or window `resize` where that is missing) and the live
+`devicePixelRatio`, and the worker resizes its backing store to match. Pass `dpr` to pin the ratio.
+
+If the worker fails after the transfer, the bridge stops, terminates the worker and calls `onError`
+once. The canvas cannot be drawn to from the main thread again; to fall back, replace it with a new
+canvas and render there.
 
 ### Non-DOM observation (`@fundamental-engine/core`)
 
