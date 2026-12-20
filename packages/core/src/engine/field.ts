@@ -966,6 +966,8 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   // reduced-motion field draws a still scene. `env.t` itself keeps running: focus decay and query
   // timestamps read it, and those are not motion. On resume the draw clock rejoins `env.t`, the same
   // clock the integrator reads for wave attraction, so drawn waves and the matter riding them agree.
+  // Matter torn off a wave by burst()/supernova is placed with this clock too: those run while the
+  // field is held, and the freed matter has to start where the wave is drawn.
   let animT = 0;
 
   const env: Env = {
@@ -1011,7 +1013,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
         }
       }
       // the blast also tears nearby bound matter off the Currents (§6.9, §2.4).
-      tearBoundNear(bound, waves, b.cx, b.cy, 320, W, H, env.t, (p) => void store.add(newParticle(p)));
+      tearBoundNear(bound, waves, b.cx, b.cy, 320, W, H, animT, (p) => void store.add(newParticle(p)));
       // release docks any DOM elements this sink had captured (§22.3, element capture).
       undockFrom(b);
       // saturation is the threshold transition for field:saturated (§22.5, FACM #686): the sink
@@ -3755,7 +3757,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
         if (hex) q.color = hex; // carried pigment (§20.8)
       }
       // detach nearby bound matter so the shock is actually felt (§2.4, like supernova)
-      tearBoundNear(bound, waves, x, y, R, W, H, env.t, (p) => void store.add(newParticle(p)));
+      tearBoundNear(bound, waves, x, y, R, W, H, animT, (p) => void store.add(newParticle(p)));
       spawnSpark(x, y, 2, hex); // a visible pop at the blast point (§23)
     },
     pulse: (target, energy = 1) => {

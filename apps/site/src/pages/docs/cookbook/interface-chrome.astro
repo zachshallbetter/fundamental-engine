@@ -20,8 +20,9 @@ const handle = bindFieldNav(nav, 'navigation-current', {
   visited: (href) => visitLog.has(href),
 });
 
-// Returns NULL under prefers-reduced-motion, with no links, or on an unknown pattern —
-// so the failure mode is "plain nav", never "broken nav".
+// Returns NULL with no links or on an unknown pattern, and binds nothing while
+// prefers-reduced-motion is on (handle.bound is false) — so the failure mode is
+// "plain nav", never "broken nav".
 handle?.destroy();`;
 
 const navCss = `/* The binding writes the lanes; CSS decides what they mean visually.

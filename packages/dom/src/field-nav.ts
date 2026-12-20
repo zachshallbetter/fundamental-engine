@@ -98,7 +98,9 @@ export function bindFieldNav(
         extraMetrics: opts.extraMetrics ?? ['attention', 'memory'],
       });
     } catch {
-      undoAnnotations(); // the plain links stand on their own
+      // The plain links stand on their own. The handle stays unbound; the next change of the
+      // setting tries again.
+      undoAnnotations();
     }
   };
 
