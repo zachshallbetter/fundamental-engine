@@ -7,48 +7,96 @@ import { test, expect } from "./fixtures";
  * pins the thing that contract exists for, in a real browser: a card-scoped field must actually stop
  * doing work when its box scrolls out of view, and start again when it comes back.
  *
- * Frames are counted through the feedback sink: it writes `--d` onto its bodies' `style` every frame,
- * so style mutations are frames. Measured on `main` before the gate: 13 writes per 1.2s while
- * off-screen. With it: 0.
+ * Frames are read from the engine's own frame counter, which the page prints into its JSON panel
+ * about once a second (`field.query().frame`). An earlier version counted `style` mutations under
+ * the box instead. Those are not frames: a mutation is recorded only when a feedback value changes
+ * at three decimals, so the count swings from about 150 to 1200 per 1.2 s on one machine, and it
+ * said nothing about how long a paused field takes to resume. That version waited a fixed 1.5 s
+ * after each scroll and failed on WebKit in CI about every other run with "0 frames" in view.
+ *
+ * So this waits for the state it expects, up to a bound, and prints how long each change took.
  */
-test("a contained field runs in view, stops when scrolled away, and resumes when it returns", async ({ page }) => {
+test("a contained field runs in view, stops when scrolled away, and resumes when it returns", async ({ page, browserName }) => {
   await page.goto("/ai-evidence");
-  await page.waitForTimeout(4000); // the contained field boots and seeds
 
   const boundary = "[data-field-boundary]";
-  expect(await page.locator(boundary).count(), "the page really does build a contained field").toBeGreaterThan(0);
+  await expect(page.locator(boundary).first(), "the page really does build a contained field").toBeAttached();
 
-  await page.evaluate((sel) => {
-    const box = document.querySelector(sel)!;
-    (window as any).__frames = 0;
-    new MutationObserver((ms) => { (window as any).__frames += ms.length; })
-      .observe(box, { attributes: true, attributeFilter: ["style"], subtree: true });
-  }, boundary);
+  /** The engine's frame counter as last printed, or -1 before the first print. */
+  const frame = (): Promise<number> =>
+    page.evaluate(() => {
+      try {
+        const f = JSON.parse(document.querySelector("[data-ai-json]")?.textContent ?? "").frame;
+        return typeof f === "number" ? f : -1;
+      } catch {
+        return -1;
+      }
+    });
+  const STEP = 1100; // just over the panel's 900 ms refresh, so two reads never share a print
+  const BOUND = 20_000;
 
-  const framesOver = async (ms: number): Promise<number> => {
-    await page.evaluate(() => ((window as any).__frames = 0));
-    await page.waitForTimeout(ms);
-    return page.evaluate(() => (window as any).__frames as number);
+  /** Wait until the counter is seen to advance; returns how long that took. */
+  const untilRunning = async (what: string): Promise<number> => {
+    const t0 = Date.now();
+    let last = await frame();
+    await expect
+      .poll(async () => {
+        await page.waitForTimeout(STEP);
+        const now = await frame();
+        const moved = last >= 0 && now > last;
+        last = now;
+        return moved;
+      }, { message: what, intervals: [0], timeout: BOUND })
+      .toBe(true);
+    return Date.now() - t0;
   };
-  const settle = 1500; // IO delivery + the engine cancelling / re-arming its rAF
-  const scrollTo = async (where: "box" | "top") => {
-    await page.evaluate(
+  /** Wait until the counter holds still across two reads; returns how long that took. */
+  const untilStopped = async (what: string): Promise<number> => {
+    const t0 = Date.now();
+    let last = await frame();
+    await expect
+      .poll(async () => {
+        await page.waitForTimeout(STEP);
+        const now = await frame();
+        const held = now >= 0 && now === last;
+        last = now;
+        return held;
+      }, { message: what, intervals: [0], timeout: BOUND })
+      .toBe(true);
+    return Date.now() - t0;
+  };
+  const scrollTo = (where: "box" | "top") =>
+    page.evaluate(
       ([sel, w]) => (w === "box"
         ? (document.querySelector(sel as string) as HTMLElement).scrollIntoView()
         : window.scrollTo(0, 0)),
       [boundary, where] as const,
     );
-    await page.waitForTimeout(settle);
-  };
+  /** Where the box sits against the viewport, for the log line. */
+  const place = () =>
+    page.evaluate((sel) => {
+      const r = (document.querySelector(sel) as HTMLElement).getBoundingClientRect();
+      return `${Math.round(r.top)}..${Math.round(r.bottom)} of ${innerHeight}`;
+    }, boundary);
 
   await scrollTo("box");
-  const inView = await framesOver(1200);
+  const placeIn = await place();
+  const started = await untilRunning("runs while its box is in view");
+
   await scrollTo("top");
-  const away = await framesOver(1200);
-  await scrollTo("box");
-  const back = await framesOver(1200);
+  const placeAway = await place();
+  const stopped = await untilStopped("stops once the box is off-screen");
+  // stopped ENTIRELY, not merely slow: the counter must not move at all over a longer look.
+  const before = await frame();
+  await page.waitForTimeout(2500);
+  const drift = (await frame()) - before;
 
-  expect(inView, `runs while its box is in view (${inView} frames/1.2s)`).toBeGreaterThan(0);
-  expect(away, `stops ENTIRELY once the box is off-screen (got ${away} frames/1.2s)`).toBe(0);
-  expect(back, `and comes back when the box returns (${back} frames/1.2s)`).toBeGreaterThan(0);
+  await scrollTo("box");
+  const resumed = await untilRunning("and comes back when the box returns");
+
+  console.log(
+    `GATING ${browserName}: in view at ${placeIn}, running after ${started} ms; away at ${placeAway}, ` +
+      `stopped after ${stopped} ms, ${drift} frames over the next 2.5 s; resumed after ${resumed} ms`,
+  );
+  expect(drift, `stops ENTIRELY once the box is off-screen (${drift} frames in 2.5 s)`).toBe(0);
 });
