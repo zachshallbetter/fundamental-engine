@@ -24,7 +24,15 @@ export default defineConfig({
     // the full suite on both desktop engines — the sparkline regression this suite exists
     // to prevent was WebKit-specific; chromium-only coverage would never catch its class.
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "mobile.spec.ts" },
-    { name: "webkit", use: { ...devices["Desktop Safari"] }, testIgnore: "mobile.spec.ts" },
+    // Density 1, not Desktop Safari's 2. The CI runner has no GPU, so WebKit paints in software, and
+    // at 2x it paints four times the pixels: measured there, /lab ran at 4 frames/s and /ai-evidence
+    // at 13, against 15 and 55 at density 1 (an empty page holds 62). Every field test that waits on
+    // engine frames was slow or timing out for that reason. Chromium already runs at 1.
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"], deviceScaleFactor: 1 },
+      testIgnore: "mobile.spec.ts",
+    },
     // the emulated-touch QA pass over the twelve example pages (issue #299's
     // emulation-coverable portion) — a Pixel-class viewport with touch enabled.
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: "mobile.spec.ts" },
