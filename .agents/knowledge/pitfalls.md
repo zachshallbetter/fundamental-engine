@@ -38,7 +38,7 @@ with a `destroyed` flag checked before every re-arm. → Every self-re-arming lo
 **Elements removed without a rescan become ghosts.** `measureBodies` measured a detached element as an
 all-zero rect: a visible body at (0,0), still exerting force and pinning the old DOM in memory. Under
 SPA navigation (Astro view transitions) this happened on every page. Fixed in #1238 (skip + prune
-detached bodies). → Anything holding element references across navigation must check `isConnected`.
+detached bodies); the prune runs every frame, not on the measure cadence. → Anything holding element references across navigation must check `isConnected`.
 
 **Capturing `document.body` at mount.** SPA routers replace `<body>`. `mountXRay` appended its panel to
 the body it captured at mount, so after a navigation the hotkey seemed to do nothing. Fixed in #1250
