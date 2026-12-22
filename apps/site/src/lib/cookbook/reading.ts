@@ -29,7 +29,7 @@ export interface ReadingResult {
 
 export function runReading(): ReadingResult {
   const host = headlessHost({ width: 1000, height: 700 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density: 0.5,

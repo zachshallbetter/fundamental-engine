@@ -28,7 +28,7 @@ export interface TuningResult {
 
 function poolAt(density: number): number {
   const host = headlessHost({ width: 1200, height: 800 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density,
@@ -54,7 +54,7 @@ export function runTuning(): TuningResult {
 
   // a sustained-overrun response: the governor detects, you forward the tier, the engine adapts
   const host = headlessHost({ width: 1200, height: 800 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density: 1,

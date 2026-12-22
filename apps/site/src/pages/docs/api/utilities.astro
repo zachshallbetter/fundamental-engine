@@ -455,11 +455,8 @@ field.rescan();    // pick up the new spans immediately
     <pre><code class="language-ts">import &#123; headlessHost, createField &#125; from '@fundamental-engine/core';
 
 const host = headlessHost(&#123; width: 1920, height: 1080 &#125;);
-// `createField`'s first parameter is typed HTMLCanvasElement, but under render:'none' the
-// engine never touches it — no context is acquired, no backing store is sized. The cast is
-// the honest spelling until the type admits the headless case (core's own `record` module
-// does exactly this internally).
-const field = createField(undefined as unknown as HTMLCanvasElement, &#123; host, render: 'none' &#125;);
+// No canvas: under render:'none' the engine never draws, so pass null.
+const field = createField(null, &#123; host, render: 'none' &#125;);
 
 const densities: number[] = [];
 field.addBody(&#123;

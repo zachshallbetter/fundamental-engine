@@ -228,8 +228,8 @@ queries, snapshots, edges, metrics, and diagnostics.
 import { createField, headlessHost } from '@fundamental-engine/core';
 
 const host = headlessHost({ width: 1920, height: 1080 });
-// headless: no canvas — createField's first parameter is typed HTMLCanvasElement, so cast
-const field = createField(undefined as unknown as HTMLCanvasElement, { host, render: 'none' });
+// headless: no canvas, so pass null
+const field = createField(null, { host, render: 'none' });
 
 const body = field.addBody({
   tokens: ['attract'],

@@ -23,7 +23,7 @@ export interface SeedingResult {
 
 export function runSeeding(): SeedingResult {
   const host = headlessHost({ width: 1000, height: 700 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density: 0.3,

@@ -22,7 +22,7 @@ const distance = (ax: number, ay: number, bx: number, by: number): number =>
 
 export function runAgent(): AgentResult {
   const host = headlessHost({ width: 1000, height: 700 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density: 0.2,

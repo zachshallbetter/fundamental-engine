@@ -150,7 +150,12 @@ const FOCUS_MUL_MAX = 2;
  *  bar's show/hide delta is ~50–140px); see `resize()` in createField. */
 const SOFT_RESIZE_PX = 160;
 
-export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}): FieldHandle {
+/**
+ * `canvas` is the surface matter is drawn on. A field that never draws (`render: 'none'`, the
+ * default) does not touch it, so a headless caller passes `null`. Asking such a field to draw
+ * throws here, and `setRender` to a drawing mode later warns and stays signals-only.
+ */
+export function createField(canvas: HTMLCanvasElement | null | undefined, opts: FieldOptions = {}): FieldHandle {
   // Signals-only mode (`render: 'none'`, §13.7 / #297): the full simulation + feedback pipeline
   // runs, but the engine never acquires a 2d context for THIS canvas, never sizes its backing store
   // (it stays 0×0 — the allocation win), and never draws matter. The field exists purely as signals:
@@ -165,6 +170,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
   // overlay canvas is requested, no context is acquired, and nothing is drawn anywhere.
   let ctx: CanvasRenderingContext2D | null = null;
   if ((opts.render ?? 'none') !== 'none') {
+    if (!canvas) throw new Error(`Fundamental: render '${opts.render}' needs a canvas; pass one, or use render 'none'`);
     ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Fundamental: 2D canvas context unavailable');
   }
@@ -1839,7 +1845,7 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
 
   function sizeSurfaces(dprRaw: number): void {
     const dpr = effectiveDpr(dprRaw);
-    if (ctx) {
+    if (ctx && canvas) {
       canvas.width = Math.floor(W * dpr);
       canvas.height = Math.floor(H * dpr);
       canvas.style.width = W + 'px';
@@ -3582,6 +3588,10 @@ export function createField(canvas: HTMLCanvasElement, opts: FieldOptions = {}):
       // guarantee belongs to fields created with 'none'), and the last drawn frame stays on the
       // canvas — hide or clear it with CSS if it is on screen, exactly as with setVisible(false).
       if (mode !== 'none' && !ctx) {
+        if (!canvas) {
+          console.warn(`Fundamental: setRender('${mode}') needs a canvas and this field was created without one; staying in render 'none'`);
+          return;
+        }
         ctx = canvas.getContext('2d');
         if (!ctx) {
           // context acquisition can genuinely fail (lost GPU process, too many contexts) —

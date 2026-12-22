@@ -23,7 +23,7 @@ export function runSignalsFirst(): SignalsFirstResult {
   // The canvas argument predates the headless path: under `render: 'none'` the engine never
   // touches it (it acquires no 2D context and sizes no backing store), but the signature still
   // asks for one. The cast is the honest spelling until the type admits the headless case.
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density: 0.5,
