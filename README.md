@@ -407,7 +407,8 @@ A query can answer: *what is dense here? what is pulling attention? which bodies
 which programmatic relationships are active? which forces caused this state?* Body metrics are `density`,
 `count` and `engaged`, plus `attention`, `salience` and `load` where the field computes them; each body's
 dimensions are `entropy`, `coherence` and `temperature`. Relationships in a reading are the edges added
-with `addEdge` — relationships declared by Field Patterns or DOM attributes are not included. *What
+with `addEdge` — relationships declared by Field Patterns or DOM attributes are not included. To read both
+as one list, use `readRelationships(field, platform.relationships)` from `@fundamental-engine/dom`. *What
 changed since the last snapshot* is `diff()`, not `query()`. A `FieldLens` is **user-defined** — each clause (`metrics`, influence
 `channels`, body `tokens`) is an allow-list, and the standalone `applyLens(result, lens)` is exported and
 pure, so the same lens composes over any reading.

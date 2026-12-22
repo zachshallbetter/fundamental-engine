@@ -55,6 +55,7 @@ scheduler that runs them in order: **discover → read → compute → state →
 | `StateRegistry` | typed numeric / boolean / vector2 element state (not ARIA) |
 | `FeedbackRegistry` | write-phase CSS vars + thresholded, debounced events |
 | `RelationshipRegistry` | normalize native links (`href#id`, `aria-controls`, `for`, …) into one graph |
+| `readRelationships(field, registry)` | one list of a page's relationships: the field's `addEdge` edges plus the registry's, each tagged with its `source` |
 | `VisualBindingRegistry` | bind a Canvas / SVG / WebGL visual layer to its semantic source |
 | `OverlayRegistry` | relationship / field-line / debug render layers |
 
