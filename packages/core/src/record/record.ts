@@ -98,7 +98,7 @@ function openRun(config: RecordConfig): {
   let wall = 0;
   const FRAME_MS = 1000 / 60;
   const now = (): number => wall;
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     ...config.options,
     host,
     rng,

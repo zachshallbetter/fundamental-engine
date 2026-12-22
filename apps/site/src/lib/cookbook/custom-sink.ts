@@ -24,7 +24,7 @@ export function runCustomSink(): SinkResult {
   const seen = new Set<string>();
 
   // The sink replaces the CSS write path entirely — nothing is written to any element.
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density: 0.5,

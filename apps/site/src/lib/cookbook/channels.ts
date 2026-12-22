@@ -21,7 +21,7 @@ export interface ChannelResult {
 
 export function runChannels(): ChannelResult {
   const host = headlessHost({ width: 1200, height: 800 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     rng: seededRng(5),

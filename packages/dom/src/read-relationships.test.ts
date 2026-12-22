@@ -14,7 +14,7 @@ function el(tagName: string, id = ''): Element {
 
 function field() {
   const host = headlessHost({ width: 800, height: 600 });
-  const f = createField(undefined as unknown as HTMLCanvasElement, { host, render: 'none' });
+  const f = createField(null, { host, render: 'none' });
   const rect = () => ({ left: 10, top: 10, width: 40, height: 40 });
   const a = f.addBody({ tokens: ['attract'], rect });
   const b = f.addBody({ tokens: ['attract'], rect });

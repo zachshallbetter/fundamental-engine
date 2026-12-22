@@ -33,7 +33,7 @@ function meanVx(field: ReturnType<typeof createField>): number {
 
 export function runFormations(): FormationResult {
   const host = headlessHost({ width: 1200, height: 800 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     density: 1,

@@ -49,7 +49,7 @@ test('H1: destroy() from inside a frame callback stops the rAF loop', () => {
   const q = queueHost();
   let destroyed = false;
   let feedbackAfter = 0;
-  const field = createField(undefined as unknown as HTMLCanvasElement, { host: q.host, render: 'none' });
+  const field = createField(null, { host: q.host, render: 'none' });
   field.addBody({
     tokens: ['attract'],
     rect: () => ({ left: 300, top: 200, width: 100, height: 100 }),
@@ -69,7 +69,7 @@ test('H1: destroy() from inside a frame callback stops the rAF loop', () => {
 test('H1: a frame already queued when destroy() runs does nothing and does not re-arm', () => {
   // a host whose cancelRaf cannot reach the queued callback (e.g. it was dequeued for this tick)
   const q = queueHost();
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host: { ...q.host, cancelRaf: () => {} },
     render: 'none',
   });
@@ -81,7 +81,7 @@ test('H1: a frame already queued when destroy() runs does nothing and does not r
 test('H1: destroy() is idempotent', () => {
   const q = queueHost();
   let detaches = 0;
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host: { ...q.host, detach: () => void detaches++ },
     render: 'none',
   });

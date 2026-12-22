@@ -24,7 +24,7 @@ export interface GridResult {
 
 export function runScalarGrid(): GridResult {
   const host = headlessHost({ width: 1000, height: 700 });
-  const field = createField(undefined as unknown as HTMLCanvasElement, {
+  const field = createField(null, {
     host,
     render: 'none',
     rng: seededRng(3),
