@@ -147,3 +147,20 @@ test('H2: the field prunes a body whose element left the DOM without a rescan', 
   assert.equal(after.length, 1, 'the detached DOM body is pruned; the rect-provider body survives');
   field.destroy();
 });
+
+test('H2: a detached body is pruned on the next frame, wherever that frame falls in the measure cadence', () => {
+  // Six offsets cover every phase of the every-6th-frame measure, so at least five of these
+  // removals land on a frame that runs no measure at all.
+  for (let offset = 1; offset <= 6; offset++) {
+    const { harness, field } = frameHarnessField({ rng: seededRng() });
+    const el = harness.add({ attrs: { 'data-body': 'attract' }, rect: { left: 300, top: 200, width: 80, height: 80 } });
+    field.addBody({ tokens: ['attract'], rect: () => ({ left: 500, top: 300, width: 40, height: 40 }) });
+    field.scan();
+    harness.step(offset);
+    assert.equal(field.query().bodies.length, 2, `offset ${offset}: both bodies before the removal`);
+    harness.remove(el);
+    harness.step(1);
+    assert.equal(field.query().bodies.length, 1, `offset ${offset}: pruned one frame after the removal`);
+    field.destroy();
+  }
+});

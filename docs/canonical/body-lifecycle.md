@@ -29,7 +29,7 @@ Every body — DOM or programmatic — moves through seven phases:
 | **receive** | Reciprocity: the field's local density is written back to the body as feedback channels (`--load`, `--field-*`, `--d` on a DOM body; the `onFeedback` callback / `handle.channels` on a programmatic one). |
 | **project** | Body state is *revealed* through a registered [projection](substrate-api.md#projection-registry--fieldprojections-a-property) — CSS, a DOM attribute, agent-readable JSON. A projection reveals; it never writes back into the field. |
 | **snapshot** | The body is captured — `query()` reads it live; `snapshot()`/`diff()`/`replay()` capture and compare it across frames. All key on the body's stable `identity.id`. |
-| **remove** | The body leaves the field. DOM: the scanner drops it when the element leaves the tree on the next rescan. Programmatic: `handle.remove()` — after which it exerts no force. |
+| **remove** | The body leaves the field. DOM: the field drops it on the first frame after the element leaves the tree, with no rescan. Programmatic: `handle.remove()` — after which it exerts no force. |
 
 `participate` → `receive` repeat every frame for the body's whole life; `project` and `snapshot` are
 read-side taps that never mutate the body. `declare` and `remove` are the endpoints.

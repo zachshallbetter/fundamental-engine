@@ -3257,6 +3257,10 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
       const target = scrollY * (0.025 + w.depth * 0.08); // wave parallax (§24)
       w.offsetY += (target - w.offsetY) * 0.04;
     }
+    // A body whose element left the document is dropped on the frame that sees it, not on the next
+    // measure: between measures it would keep acting from its last rect (an SPA swap left the old
+    // page's bodies pulling for up to five frames). `isConnected` is a property read, no layout.
+    if (bodies.some(isDetachedBody)) pruneDetachedBodies();
     if (bodies.length && frameN % 6 === 0) {
       // the two halves of a measure run on different clocks now (#689). Attributes are cheap and
       // keep the fixed cadence — `data-strength` & co. are documented as live-within-a-frame, and

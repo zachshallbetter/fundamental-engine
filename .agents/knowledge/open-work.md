@@ -18,7 +18,6 @@ changes.
 | #1176 | parity `force-tokens` counts registration, not reachability | issue; Kotlin `warp` case | Kotlin fix #1175 conflicts; recover with public pairing-path tests under #1274, then address the broader reachability gate |
 | M5 | `<field-root>` runs up to three rAF loops (platform runtime, engine, pattern drive) interleaving writes and layout reads in one frame | `elements/src/platform-runtime.ts`, `field.ts` measure/movers/threads, `dom/src/apply-recipe.ts` | consolidate onto the six-phase scheduler or order reads before writes |
 | — | width-changing resizes (window drag) still rebuild per event | `field.ts` `resize()` | debounce the rebuild while keeping surface sizing synchronous |
-| — | detached bodies are skipped at once but pruned only on the every-6th-frame measure, so an SPA swap leaves the old page's bodies acting from their last rect for up to 5 frames (consumers rescan on swap to cover it) | `field.ts` measure cadence; zachshallbetter.com `d0b8eeb` | prune on detection in `measureBodies`'s caller, or on the next frame |
 | — | `cargo fmt --check` fails on `rust/crates/fundamental-core/examples/cms.rs` | pre-existing; not run in CI | `cargo fmt`, then consider adding fmt to `rust.yml` |
 
 ## Repository state
