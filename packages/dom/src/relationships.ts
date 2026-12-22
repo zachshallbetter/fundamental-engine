@@ -7,7 +7,7 @@
  *
  * Output maps to core's `RelationshipAgent` so the field engine treats relationships as agents.
  */
-import type { RelationshipAgent } from '@fundamental-engine/core';
+import type { FieldHandle, FieldRelationshipReading, RelationshipAgent } from '@fundamental-engine/core';
 import { warnIfFrameFrequent } from './dev-warn.ts';
 
 export type RelationshipSource = 'html' | 'aria' | 'data' | 'recipe' | 'runtime';
@@ -215,4 +215,59 @@ export class RelationshipRegistry {
       active: r.active,
     }));
   }
+}
+
+/** Where a unified reading came from: `'field'` for an `addEdge` edge, else the registry edge's source. */
+export type RelationshipReadingSource = 'field' | RelationshipSource;
+
+/** One relationship as {@link readRelationships} reports it: a core reading plus its origin. */
+export interface UnifiedRelationshipReading extends FieldRelationshipReading {
+  source: RelationshipReadingSource;
+  /** registry edges only: how the edge is directed between `from` and `to`. */
+  direction?: RelationshipDirection;
+}
+
+export interface ReadRelationshipsOptions {
+  /**
+   * Name a registry endpoint. Pass the field's own `identify` (reduced to its `id`) when the field
+   * was built with one, so endpoints that are bodies carry the same id the field reports. Return
+   * undefined to fall back to the element's DOM id, else the registry's per-element `el-N`.
+   */
+  idOf?: (el: Element) => string | undefined;
+}
+
+/**
+ * Read every relationship a page has as one list. `field.query()` and `field.snapshot()` report
+ * only the edges core owns (the ones added with `addEdge`); relationships declared in markup or
+ * discovered for a Field Pattern live in a {@link RelationshipRegistry} that core cannot see. This
+ * joins the two for an inspector or an agent: the field's edges first (`source: 'field'`), then the
+ * registry's, each tagged with where it came from.
+ *
+ * A registry endpoint is an element, and it need not be a body. Its id is the element's DOM id,
+ * which is also the field's default body id, so the two lists share ids for any body that has one.
+ * Read-only; takes no layout reads.
+ */
+export function readRelationships(
+  field: Pick<FieldHandle, 'query'>,
+  registry: RelationshipRegistry,
+  opts: ReadRelationshipsOptions = {},
+): UnifiedRelationshipReading[] {
+  const name = (el: Element): string => opts.idOf?.(el) ?? idOf(el);
+  const out: UnifiedRelationshipReading[] = field
+    .query({ include: ['relationships'] })
+    .relationships.map((r) => ({ ...r, source: 'field' as const }));
+  for (const r of registry.all()) {
+    out.push({
+      from: name(r.from),
+      to: name(r.to),
+      type: r.type,
+      strength: r.strength,
+      memory: r.memory,
+      active: r.active,
+      causal: r.active,
+      source: r.source,
+      direction: r.direction,
+    });
+  }
+  return out;
 }

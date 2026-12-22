@@ -100,7 +100,10 @@ the phases that ran and any violations.
 4. **RelationshipRegistry** — the DOM is a tree, but interfaces are graphs. Normalizes the
    relationships HTML/ARIA already express (`a[href#id]`, `label[for]`, `aria-controls` /
    `-describedby` / `-labelledby` / `-flowto`, `data-field-relation` / `-target`) into one typed
-   graph, mapped onto core `RelationshipAgent`s.
+   graph, mapped onto core `RelationshipAgent`s. The registry belongs to the platform, not to a
+   field, so `field.query()` and `field.snapshot()` report only the edges core owns (`addEdge`).
+   `readRelationships(field, registry)` returns both as one list, each reading tagged with its
+   `source`; a registry endpoint is named by its element id, which is the default body id.
 5. **VisualBindingRegistry** — binds an expressive visual layer (SVG, Canvas, WebGL) to its semantic
    DOM source without duplicating meaning. The visual is `aria-hidden` unless it carries independent
    meaning; `lint()` flags orphan and un-hidden visuals. Bindings can be authored declaratively:
