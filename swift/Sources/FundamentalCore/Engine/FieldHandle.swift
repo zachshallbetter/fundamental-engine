@@ -67,6 +67,12 @@ public struct FeedbackChannels {
     public var entropy: Float?
     public var coherence: Float?
     public var temperature: Float?
+    /// 1 on the body Tab reaches next, one 0 on the body that just stopped being it, nil otherwise.
+    /// Read from the platform's own key order; see ``FieldHost/tabFocus(among:)``.
+    public var next: Float?
+    /// The transient flare from ``FieldHandle/pulse(_:energy:)``: present only while one is live, then
+    /// one final 0. An occurrence the app injected, not a measurement like ``density``.
+    public var pulse: Float?
 
     public init() {}
 }
@@ -410,14 +416,24 @@ public struct FieldChannelHandle {
 
 /// Field lifecycle events — the typed event bus vocabulary. `captured` / `released` mirror the JS
 /// `field.on()` keys exactly (#1020): a `sink` body captured matter (the rising edge of accreting)
-/// / released what it held (the falling edge, or a supernova). `tick` / `bodyAdd` / `bodyRemove` are
-/// host-plane lifecycle events with no JS counterpart.
+/// / released what it held (the falling edge, or a supernova). `enter` / `exit` / `met` / `focus` mirror
+/// the JS keys too, and like JS they are delivered at the end of the frame, at most once per pair (or
+/// per target and source, for `focus`). `tick` / `bodyAdd` / `bodyRemove` are native additions: JS hosts
+/// have their own frame callback and DOM mutation events, a native host does not.
 public enum FieldEvent: Hashable {
     case tick
     case bodyAdd
     case bodyRemove
     case captured
     case released
+    /// Another body's centre crossed into this body's `range`. `body` is the ranged one, `other` crossed.
+    case enter
+    /// The other body crossed back out.
+    case exit
+    /// Two bodies' boxes came into contact: `body` and `other`.
+    case met
+    /// A ``FieldHandle/focus(_:_:)`` deposit landed; see ``FieldEventPayload/focus``.
+    case focus
 }
 
 /// The payload delivered to an `on` subscriber.
@@ -428,8 +444,14 @@ public struct FieldEventPayload {
     /// `captured`: the matter held at the rising edge; `released`: what was held at the rising edge
     /// (the falling edge) or the number of particles ejected (a supernova). Mirrors the JS `count`.
     public let count: Float
-    public init(event: FieldEvent, body: Body? = nil, particle: Particle? = nil, count: Float = 0) {
+    /// `enter` / `exit` / `met`: the second body.
+    public let other: Body?
+    /// `focus`: the deposit's receipt.
+    public let focus: FocusEvent?
+    public init(event: FieldEvent, body: Body? = nil, particle: Particle? = nil, count: Float = 0,
+                other: Body? = nil, focus: FocusEvent? = nil) {
         self.event = event; self.body = body; self.particle = particle; self.count = count
+        self.other = other; self.focus = focus
     }
 }
 
@@ -450,9 +472,13 @@ public protocol OverlayRenderer: AnyObject {
 
 // MARK: - Agent types
 
-/// Spec for an autonomous field-agent consumer. `position` reports the agent's world location
-/// each tick; `onInfluence` receives the net force vector the field exerts there.
-/// Mirrors JS `AgentSpec`.
+/// Spec for an agent. Two forms:
+///
+/// - **Sampled**: the app moves the agent. `position` reports where it is each tick and `onInfluence`
+///   receives the net force the field exerts there.
+/// - **Driven**, ``init(at:mass:maxSpeed:species:navigate:report:)``: the field moves the agent. It is a
+///   particle that feels every body, and `report` follows it. This is the JS `AgentSpec`, and the form
+///   that can navigate.
 public struct AgentSpec {
     public var position: () -> Vec3
     public var range: Float
@@ -462,11 +488,31 @@ public struct AgentSpec {
                 onInfluence: ((Vec3) -> Void)? = nil) {
         self.position = position; self.range = range; self.tokens = tokens; self.onInfluence = onInfluence
     }
+
+    /// The live particle of a driven agent; nil on a sampled one.
+    public private(set) var particle: Particle?
+
+    /// An agent the field moves, starting at `at`. `maxSpeed` is in points per frame. `navigate` is the
+    /// steering gain along the route from ``FieldHandle/navigate(to:obstacles:cell:)``
+    /// (``NAV_AGENT_GAIN`` is the usual value); nil follows forces alone, and with no route set it has
+    /// no effect. `report` runs after every step.
+    public init(at start: Vec3, mass: Float = 1, maxSpeed: Float? = nil, species: Int? = nil,
+                navigate: Float? = nil, report: @escaping (Particle) -> Void = { _ in }) {
+        let p = Particle(position: start, mass: mass)
+        p.maxSpeed = maxSpeed
+        p.species = species
+        p.navGain = navigate
+        p.report = report
+        self.init(position: { p.position })
+        particle = p
+    }
 }
 
 /// Handle returned by `FieldHandle.addAgent`. Call `remove()` to deregister. Mirrors JS `AgentHandle`.
 public final class AgentHandle {
     public let spec: AgentSpec
+    /// The live particle of a driven agent: set its position to teleport, its velocity to nudge.
+    public var particle: Particle? { spec.particle }
     private let _remove: () -> Void
     public init(spec: AgentSpec, remove: @escaping () -> Void) { self.spec = spec; _remove = remove }
     public func remove() { _remove() }
@@ -505,6 +551,31 @@ public protocol FieldHandle: AnyObject {
     /// Place / move a dynamic flow focus (§flowTo).
     func flowTo(_ position: Vec3, strength: Float?)
     func clearFlow()
+    /// Put the cursor or finger in the field as a body with the identity `pointer`, and report where it
+    /// is. Matter near a MOVING pointer inherits its motion. Call it on every move, and
+    /// ``clearPointer()`` when the pointer leaves or lifts. Mirrors JS `pointer`.
+    func pointer(_ position: Vec3, _ options: PointerOptions?)
+    func clearPointer()
+    /// Flare one body on its `pulse` channel. Additive up to 1, halving every ``PULSE_HALF_LIFE``
+    /// seconds, and it moves no matter. A body that is not in this field, or has feedback off, is a
+    /// no-op. Mirrors JS `pulse`.
+    func pulse(_ body: BodyHandle, energy: Float)
+    /// The same, for the body or bodies hosted by a native view.
+    func pulse(view: AnyObject, energy: Float)
+
+    // ── navigation  (JS #439) ─────────────────────────────────────────────
+    /// Route every navigating agent to a goal around impassable boxes. Sweeps the whole field once, so
+    /// call it when the goal or the geometry changes. Mirrors JS `navigate`.
+    func navigate(to goal: Vec3, obstacles: [NavObstacle], cell: Float?)
+    func clearNavigation()
+
+    // ── focus  (experimental, JS #1063) ───────────────────────────────────
+    /// Record that someone directed attention at a body, by identity. The deposit decays, deepens the
+    /// body's forces while it lasts, and shows as `salience` in ``query(_:)`` and ``snapshot(_:)``. It
+    /// may name a body that is not in the field yet. An empty id is a no-op. Mirrors JS `focus`.
+    func focus(_ target: FieldBodyIdentity, _ input: FocusInput)
+    /// The bodies being attended to now, ranked. Mirrors JS `focusState`.
+    func focusState(_ options: FocusReadOptions) -> FocusState
 
     // ── atoms  (§seed) ────────────────────────────────────────────────────
     func seed(_ atoms: [AtomPayload])
@@ -707,4 +778,14 @@ public protocol FieldHandle: AnyObject {
     func resume()
     func setVisible(_ on: Bool)
     func destroy()
+}
+
+public extension FieldHandle {
+    func pointer(_ position: Vec3) { pointer(position, nil) }
+    func pulse(_ body: BodyHandle) { pulse(body, energy: 1) }
+    func pulse(view: AnyObject) { pulse(view: view, energy: 1) }
+    func navigate(to goal: Vec3, obstacles: [NavObstacle] = []) { navigate(to: goal, obstacles: obstacles, cell: nil) }
+    func focus(_ id: String, _ input: FocusInput = FocusInput()) { focus(FieldBodyIdentity(id: id), input) }
+    func focus(_ target: FieldBodyIdentity) { focus(target, FocusInput()) }
+    func focusState() -> FocusState { focusState(FocusReadOptions()) }
 }

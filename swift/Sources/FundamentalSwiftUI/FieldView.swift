@@ -433,6 +433,38 @@ public extension View {
     func fieldBurst(color: String? = nil) -> some View {
         modifier(FieldBurstModifier(color: color))
     }
+
+    /// Put the pointer or a dragging finger into the field while it is over this view. The options are
+    /// those of ``FieldHandle/pointer(_:_:)``; leave `at` nil. One pointer per field.
+    func fieldPointer(_ options: PointerOptions = PointerOptions()) -> some View {
+        modifier(FieldPointerModifier(options: options))
+    }
+}
+
+struct FieldPointerModifier: ViewModifier {
+    let options: PointerOptions
+    @Environment(\.fieldHandle) private var handle
+
+    func body(content: Content) -> some View {
+        let space = NamedCoordinateSpace.named(FundamentalField.coordinateSpace)
+        content
+            .onContinuousHover(coordinateSpace: space) { phase in
+                switch phase {
+                case .active(let at): report(at)
+                case .ended: handle?.clearPointer()
+                }
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0, coordinateSpace: space)
+                    .onChanged { report($0.location) }
+                    .onEnded { _ in handle?.clearPointer() }
+            )
+            .onDisappear { handle?.clearPointer() }
+    }
+
+    private func report(_ at: CGPoint) {
+        handle?.pointer(Vec3(Float(at.x), Float(at.y), 0), options)
+    }
 }
 
 struct FieldBurstModifier: ViewModifier {

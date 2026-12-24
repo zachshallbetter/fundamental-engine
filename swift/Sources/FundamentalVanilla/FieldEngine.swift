@@ -213,6 +213,123 @@ final class FieldEngine: FieldHandle {
         listeners[payload.event]?.forEach { $0.fn(payload) }
     }
 
+    private func listening(_ event: FieldEvent) -> Bool { !(listeners[event]?.isEmpty ?? true) }
+
+    /// Events held for the end of the frame, at most one per key: the last deposit from one source on
+    /// one target is the one delivered (JS #684). Not buffered at all when nobody is listening.
+    private var held: [(key: String, payload: FieldEventPayload)] = []
+
+    private func hold(_ payload: FieldEventPayload, key: String) {
+        guard listening(payload.event) else { return }
+        if let i = held.firstIndex(where: { $0.key == key && $0.payload.event == payload.event }) {
+            held[i].payload = payload
+        } else {
+            held.append((key, payload))
+        }
+    }
+
+    private func flushHeld() {
+        let due = held
+        held.removeAll()
+        for e in due { fire(e.payload) }
+    }
+
+    // MARK: Proximity events (JS #441)
+
+    private struct BodyPair: Hashable { let a: ObjectIdentifier; let b: ObjectIdentifier }
+    private var inRange: Set<BodyPair> = []   // directed: b is inside a's range
+    private var touching: Set<BodyPair> = []  // a comes before b in `bodies`
+
+    /// `enter` / `exit` on a body's range, `met` on box contact. Costs nothing without a listener.
+    private func detectProximity() {
+        let wantRange = listening(.enter) || listening(.exit), wantMet = listening(.met)
+        guard wantRange || wantMet else {
+            inRange.removeAll()
+            touching.removeAll()
+            return
+        }
+        var nowInRange: Set<BodyPair> = [], nowTouching: Set<BodyPair> = []
+        for (i, a) in bodies.enumerated() {
+            for (j, b) in bodies.enumerated() where i != j {
+                let pair = BodyPair(a: ObjectIdentifier(a), b: ObjectIdentifier(b))
+                let dx = b.center.x - a.center.x, dy = b.center.y - a.center.y
+                if wantRange {
+                    let inside = dx * dx + dy * dy < a.range * a.range
+                    if inside { nowInRange.insert(pair) }
+                    if inside != inRange.contains(pair) {
+                        hold(FieldEventPayload(event: inside ? .enter : .exit, body: a, other: b), key: "\(pair)")
+                    }
+                }
+                if wantMet, i < j, abs(dx) < a.box.hw + b.box.hw, abs(dy) < a.box.hh + b.box.hh {
+                    nowTouching.insert(pair)
+                    if !touching.contains(pair) {
+                        hold(FieldEventPayload(event: .met, body: a, other: b), key: "\(pair)")
+                    }
+                }
+            }
+        }
+        // rebuilt each frame, so a pair with a removed body leaves without an event, as in JS
+        inRange = nowInRange
+        touching = nowTouching
+    }
+
+    // MARK: Focus, pointer, pulse and tab order
+
+    private var focusLedger = FocusLedger()
+    private var pointerState: PointerState?
+    private var pointerBody: BodyHandle?
+    private var pointerBox = Box(center: .zero, halfExtents: .zero)
+    private var lastPointerAt: TimeInterval = 0
+    private var tabCurrentBody: Body?
+    private var tabNextBody: Body?
+    /// The body that carried `next` last frame, so it gets one 0 when it stops being the next one.
+    private weak var lastTabNext: Body?
+
+    /// Fade the ledger and join it to the live bodies, before the step reads `focusMul`.
+    private func applyFocus() {
+        guard !focusLedger.isEmpty else { return }
+        focusLedger.prune(now: env.t)
+        for b in bodies {
+            let identity = resolveIdentity(b)
+            let s = focusLedger.salience(identity.id, at: env.t)
+            b.salience = s > FOCUS_FLOOR ? s : nil
+            b.focusMul = s > FOCUS_FLOOR ? min(FOCUS_MUL_MAX, 1 + FOCUS_GAIN * s) : nil
+            if s > FOCUS_FLOOR { focusLedger.adopt(identity) }
+        }
+    }
+
+    /// Velocity the pointer's wake and the tab-order current add to free matter. Both are motion, so a
+    /// held field gets neither, but the wake still ages.
+    private func applyInteraction(seconds: Float) {
+        let views = bodies.compactMap(\.view)
+        let tab = views.isEmpty ? nil : host.tabFocus(among: views)
+        tabCurrentBody = tab.flatMap { t in bodies.first { $0.view === t.current } }
+        tabNextBody = tab?.next.flatMap { next in bodies.first { $0.view === next } }
+        pointerState?.age(seconds: seconds)
+        guard env.dt != 0 else { return }
+        if let from = tabCurrentBody, let to = tabNextBody {
+            for p in store.particles where p.cap == nil {
+                p.velocity += tabCurrent(at: p.position, from: from.center, to: to.center)
+            }
+        }
+        if let pointerState, pointerState.vx != 0 || pointerState.vy != 0 {
+            for p in store.particles where p.cap == nil {
+                let w = pointerState.wake(x: p.position.x, y: p.position.y, gain: POINTER_WAKE_GAIN)
+                p.velocity.x += w.x
+                p.velocity.y += w.y
+            }
+        }
+    }
+
+    /// The per-body readings `query()` and `snapshot()` share.
+    private func bodyMetrics(_ b: Body) -> [String: Float] {
+        var metrics: [String: Float] = ["density": b.d, "count": b.count, "engaged": b.isEngaged ? 1 : 0]
+        if let attn = b.attn { metrics["attention"] = attn }
+        if let salience = b.salience { metrics["salience"] = salience }
+        if b.capacity > 0 { metrics["load"] = min(max(b.accreted / b.capacity, 0), 1) }
+        return metrics
+    }
+
     // MARK: - Overlay registry
 
     private var _overlayRegistry: [String: any OverlayRenderer] = [:]
@@ -352,11 +469,13 @@ final class FieldEngine: FieldHandle {
         rebuildDeadline = nil
         builtVolume = host.volume
         let density = max(options.density ?? 1, 0)
+        let agents = store.particles.filter { $0.report != nil } // the app's, not the swarm's: keep them
         store.clear()
         for _ in 0..<Int((130 * density).rounded()) {
             store.add(newParticle())
         }
         applySeed()
+        for a in agents { store.add(a) }
 
         if options.waves {
             waves = buildWaves(palette: [accent, COOL, WARM])
@@ -397,6 +516,11 @@ final class FieldEngine: FieldHandle {
         }
         sizeBuffers()
         for p in store.particles {
+            if p.report != nil { // an agent clamps, matching the step's bounce
+                p.position.x = min(p.position.x, vol.width)
+                p.position.y = min(p.position.y, vol.height)
+                continue
+            }
             if p.position.x > vol.width { p.position.x = p.position.x.truncatingRemainder(dividingBy: vol.width) }
             if p.position.y > vol.height { p.position.y = p.position.y.truncatingRemainder(dividingBy: vol.height) }
             if vol.depth > 0, p.position.z > vol.depth { p.position.z = p.position.z.truncatingRemainder(dividingBy: vol.depth) }
@@ -514,6 +638,7 @@ final class FieldEngine: FieldHandle {
         // `env.dt` gates read it as the "is the field animating" flag. Position alone is dt-scaled;
         // forces and friction stay per-frame by design (see applyForce / the integrator).
         let dtRaw = lastTimestamp.map { Float((timestamp - $0) * 60.0) } ?? 1
+        let frameSeconds = clamp(dtRaw / 60, 0, 1) // wall time, for what decays even while motion is held
         lastTimestamp = timestamp
         // Effective motion budget (0..1) folds reduced-motion + policy. At 0 the field is frozen exactly
         // as reduced-motion; a partial budget scales displacement-per-second proportionally (a
@@ -581,6 +706,10 @@ final class FieldEngine: FieldHandle {
             for b in bodies { b.attn = nil }
         }
 
+        detectProximity()
+        applyFocus()
+        applyInteraction(seconds: frameSeconds)
+
         // charge induction (§20.10): charge/magnetism bodies polarize neutral matter.
         induceCharges(bodies: bodies, particles: store.particles)
 
@@ -619,6 +748,8 @@ final class FieldEngine: FieldHandle {
 
         // capture / release edges for sink bodies (JS `updateCaptureEvents`, §22.5).
         updateCaptureEvents()
+
+        flushHeld()
 
         // fire tick event + evaluate agent consumers after the force step.
         fire(FieldEventPayload(event: .tick))
@@ -687,6 +818,13 @@ final class FieldEngine: FieldHandle {
         } else {
             for b in bodies where b.feedback { emitFeedback(b, lit: nil) }
         }
+        lastTabNext = tabNextBody
+        // a flare is published at full energy first, then decays; at the floor it gets one final 0.
+        for b in bodies where b.feedback {
+            guard let level = b.pulse else { continue }
+            let next = pulseDecay(level, seconds: frameSeconds)
+            b.pulse = level == 0 ? nil : next < PULSE_FLOOR ? 0 : next
+        }
 
         // edge dynamics — strength rises while source is salient, decays idle; memory accretes.
         if !edges.isEmpty {
@@ -753,6 +891,8 @@ final class FieldEngine: FieldHandle {
         if options.heatmap, let hm = heatmap {
             ch.heatmapDensity = hm.norm(at: b.center)
         }
+        ch.pulse = b.pulse
+        if b === tabNextBody { ch.next = 1 } else if b === lastTabNext { ch.next = 0 }
         if let sink = options.feedbackSink, let view = b.view { sink(view, ch) }
         b.feedbackCallback?(ch)
     }
@@ -814,6 +954,7 @@ final class FieldEngine: FieldHandle {
         let capN = out.count / 5 // stride 5: x, y, z, heat, size
         var w = 0
         for p in store.particles {
+            if p.report != nil { continue } // an agent draws as its own object, not a swarm dot
             if w >= capN { break }
             let o = w * 5
             out[o]     = p.position.x
@@ -1032,6 +1173,62 @@ final class FieldEngine: FieldHandle {
         flow = makeFlowFocus(at: position, strength: strength)
     }
 
+    func pointer(_ position: Vec3, _ options: PointerOptions?) {
+        // The sample clock is the event's, not the simulation's: a wake needs a real interval.
+        let now = options?.at ?? ProcessInfo.processInfo.systemUptime
+        pointerBox = Box(center: position, halfExtents: Vec3(0.5, 0.5, 0)) // its reach is `range`, not its size
+        if pointerState == nil {
+            pointerState = PointerState(x: position.x, y: position.y,
+                                        radius: options?.radius, strength: options?.strength)
+        } else {
+            if let r = options?.radius, r > 0 { pointerState?.radius = r }
+            if let s = options?.strength { pointerState?.strength = s }
+            pointerState?.track(x: position.x, y: position.y, seconds: Float(now - lastPointerAt))
+        }
+        lastPointerAt = now
+        if let pointerBody {
+            pointerBody.set(strength: options?.bodyStrength, range: options?.bodyRange)
+        } else {
+            pointerBody = addBody(BodySpec(
+                tokens: options?.tokens ?? ["repel"], strength: options?.bodyStrength ?? 1,
+                range: options?.bodyRange ?? 160, identity: FieldBodyIdentity(id: "pointer"),
+                rect: { [weak self] in self?.pointerBox ?? Box(center: .zero, halfExtents: .zero) }))
+        }
+    }
+
+    func clearPointer() {
+        pointerBody?.remove()
+        pointerBody = nil
+        pointerState = nil
+    }
+
+    func pulse(_ body: BodyHandle, energy: Float) {
+        guard let b = body.bodyRef() as? Body, bodies.contains(where: { $0 === b }) else { return }
+        b.pulse = pulseAdd(b.pulse ?? 0, energy)
+    }
+
+    func pulse(view: AnyObject, energy: Float) {
+        for b in bodies where b.view === view { b.pulse = pulseAdd(b.pulse ?? 0, energy) }
+    }
+
+    func navigate(to goal: Vec3, obstacles: [NavObstacle], cell: Float?) {
+        let vol = host.volume
+        var grid = NavGrid(width: vol.width, height: vol.height, obstacles: obstacles, cell: cell)
+        grid.setGoal(x: goal.x, y: goal.y)
+        env.nav = grid
+    }
+
+    func clearNavigation() { env.nav = nil }
+
+    func focus(_ target: FieldBodyIdentity, _ input: FocusInput) {
+        guard let e = focusLedger.deposit(target, input, now: env.t, frame: env.frameN) else { return }
+        hold(FieldEventPayload(event: .focus, focus: e), key: "\(e.target)\u{0}\(e.source.rawValue)")
+    }
+
+    func focusState(_ options: FocusReadOptions) -> FocusState {
+        focusLedger.state(options, now: env.t, frame: env.frameN)
+    }
+
     func clearFlow() {
         flow = nil
     }
@@ -1080,14 +1277,14 @@ final class FieldEngine: FieldHandle {
     func scrollV() -> Float { scrollVel }
 
     func readParticleIds(into out: inout [Int]) -> Int {
-        let parts = store.particles
+        let parts = store.particles.filter { $0.report == nil } // agents excluded, as in readParticles
         let n = min(parts.count, out.count)
         for i in 0..<n { out[i] = parts[i].id }
         return parts.count
     }
 
     func readParticleChannels(_ names: [String], into out: inout [Float]) -> Int {
-        let parts = store.particles
+        let parts = store.particles.filter { $0.report == nil } // agents excluded, as in readParticles
         let stride = names.count
         for i in 0..<parts.count {
             let base = i * stride
@@ -1139,6 +1336,10 @@ final class FieldEngine: FieldHandle {
 
     @discardableResult
     func addAgent(_ spec: AgentSpec) -> AgentHandle {
+        if let p = spec.particle { // driven: it lives in the pool and the step moves it
+            store.add(p)
+            return AgentHandle(spec: spec) { [weak self] in self?.store.remove(p) }
+        }
         let id = UUID()
         agentEntries.append((id: id, spec: spec))
         return AgentHandle(spec: spec) { [weak self] in
@@ -1229,18 +1430,12 @@ final class FieldEngine: FieldHandle {
         let bodyReadings: [FieldBodyReading] = want.contains(.bodies) ? matched.map { b in
             let identity = resolveIdentity(b)
             let c = b.center
-            var metrics: [String: Float] = [
-                "density": b.d,
-                "count": b.count,
-                "engaged": b.isEngaged ? 1 : 0,
-            ]
-            if b.capacity > 0 { metrics["load"] = min(max(b.accreted / b.capacity, 0), 1) }
             return FieldBodyReading(
                 id: identity.id,
                 identity: identity,
                 rect: FieldRect(x: c.x - b.box.hw, y: c.y - b.box.hh, width: b.box.hw * 2, height: b.box.hh * 2),
                 tokens: b.tokens,
-                metrics: metrics,
+                metrics: bodyMetrics(b),
                 // The port has no measured field-dimension lane yet — empty, matching the JS field name.
                 dimensions: [:],
                 activeFormations: [formationName],
@@ -1303,12 +1498,6 @@ final class FieldEngine: FieldHandle {
         let bodySnaps: [FieldBodySnapshot] = bodies.map { b in
             let identity = resolveIdentity(b)
             let c = b.center
-            var metrics: [String: Float] = [
-                "density": b.d,
-                "count": b.count,
-                "engaged": b.isEngaged ? 1 : 0,
-            ]
-            if b.capacity > 0 { metrics["load"] = min(max(b.accreted / b.capacity, 0), 1) }
             return FieldBodySnapshot(
                 id: identity.id,
                 identity: identity,
@@ -1317,7 +1506,7 @@ final class FieldEngine: FieldHandle {
                 rect: FieldRect(x: c.x - b.box.hw, y: c.y - b.box.hh, width: b.box.hw * 2, height: b.box.hh * 2),
                 position: Vec3(c.x, c.y, 0),
                 tokens: b.tokens,
-                metrics: metrics,
+                metrics: bodyMetrics(b),
                 // The port has no measured field-dimension lane yet — empty, matching the JS field name.
                 dimensions: [:],
                 // Withheld by default: included only when the caller opted in AND the policy permits.
@@ -1452,5 +1641,13 @@ final class ScopedAgentView: AgentFieldView {
             }
         }
         return snap
+    }
+
+    // `read:focus` gates the digest: it names who is attending. Closed without the grant, empty when the
+    // agentRead budget is 0.
+    func focusState(_ options: FocusReadOptions) -> FocusState? {
+        guard capabilities.contains(.focus), let engine else { return nil }
+        let state = engine.focusState(options)
+        return budgetOpen ? state : FocusState(frame: state.frame, time: state.time, entries: [])
     }
 }
