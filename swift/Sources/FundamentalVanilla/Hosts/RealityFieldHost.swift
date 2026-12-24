@@ -88,6 +88,17 @@ final class RealityFieldHost: FieldHost {
         for child in entity.children { walk(entity: child, into: &bodies) }
     }
 
+    /// An entity is attached while it is the root or has the root among its ancestors.
+    public func isAttached(_ ref: AnyObject) -> Bool {
+        guard let entity = ref as? Entity else { return false }
+        var node: Entity? = entity
+        while let current = node {
+            if current === root { return true }
+            node = current.parent
+        }
+        return false
+    }
+
     public func worldBox(of ref: AnyObject) -> Box? {
         guard let entity = ref as? Entity else { return nil }
         let pos = entity.position(relativeTo: nil)

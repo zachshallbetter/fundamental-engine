@@ -444,6 +444,10 @@ final class HeadlessFieldHost: FieldHost {
     }
     func onInput(_ cb: @escaping () -> Void) -> () -> Void { { } }
 
+    /// Views a test has taken out of the hierarchy; `isAttached` reports false for them.
+    var detached: Set<ObjectIdentifier> = []
+    func isAttached(_ view: AnyObject) -> Bool { !detached.contains(ObjectIdentifier(view)) }
+
     func scanBodies() -> [Body] { bodies }
     func worldBox(of view: AnyObject) -> Box? { boxes[ObjectIdentifier(view)] }
 }

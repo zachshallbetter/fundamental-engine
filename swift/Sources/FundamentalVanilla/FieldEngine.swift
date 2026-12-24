@@ -88,6 +88,8 @@ final class FieldEngine: FieldHandle {
     // Simulation state
     private var bodies: [Body] = []
     private var programmaticBodies: [Body] = [] // addBody() sources — re-merged after every scan()
+    /// The scanned bodies that had a view when they were scanned — the only ones that can detach.
+    private var viewBacked: Set<ObjectIdentifier> = []
 
     // The engine `Body` has no `data` slot (the carried record lives on the returned `BodyHandle`), so a
     // programmatic body's opaque `data` is kept here, keyed by object identity, and read back by
@@ -552,6 +554,7 @@ final class FieldEngine: FieldHandle {
         // shift would double-count the scroll already present in the fresh measure. If a measure
         // cadence/throttle is ever introduced, port the JS compensation with its contained guard
         // (scroll-invariant mounts must not be shifted). Pinned by ScrollTrackingTests.
+        pruneDetachedBodies()
         for b in bodies {
             if let view = b.view, let box = host.worldBox(of: view) {
                 b.box = box
@@ -768,11 +771,40 @@ final class FieldEngine: FieldHandle {
     // MARK: FieldHandle
 
     func scan() {
-        bodies = host.scanBodies() + programmaticBodies // view-less programmatic bodies survive a rescan
+        let scanned = host.scanBodies()
+        viewBacked = Set(scanned.filter { $0.view != nil }.map(ObjectIdentifier.init))
+        bodies = scanned + programmaticBodies // view-less programmatic bodies survive a rescan
         for body in bodies { resolveIdentity(body) } // key every body to a stable first-class identity
     }
 
     func rescan() { scan() }
+
+    /// A scanned body is detached once its view has been deallocated or has left the hierarchy the
+    /// host scans. Bodies with no view (programmatic `addBody`, authored boxes) never are.
+    private func isDetached(_ b: Body) -> Bool {
+        guard viewBacked.contains(ObjectIdentifier(b)) else { return false }
+        guard let view = b.view else { return true }
+        return !host.isAttached(view)
+    }
+
+    /// Drop detached bodies on the frame that sees them, so a removed view stops acting at once
+    /// instead of pulling from its last box until the next `scan()`. Matter a dropped sink held is
+    /// released, and edges and thread links to it go with it (a thread resolves its endpoints
+    /// through `bodies`). Mirrors the JS `pruneDetachedBodies` (field.ts).
+    private func pruneDetachedBodies() {
+        let gone = bodies.filter(isDetached)
+        guard !gone.isEmpty else { return }
+        bodies.removeAll(where: isDetached)
+        for b in gone {
+            let key = ObjectIdentifier(b)
+            viewBacked.remove(key)
+            if b.accreted > 0 { _ = releaseCaptured(store.particles, from: b, rng: rng) }
+            bodyData.removeValue(forKey: key)
+            sinkArmed.removeValue(forKey: key)
+            edges.removeAll { $0.from === b || $0.to === b }
+            fire(FieldEventPayload(event: .bodyRemove, body: b))
+        }
+    }
 
     func readParticles(into out: inout [Float]) -> Int {
         let capN = out.count / 5 // stride 5: x, y, z, heat, size
