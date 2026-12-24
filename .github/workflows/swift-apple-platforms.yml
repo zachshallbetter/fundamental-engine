@@ -16,6 +16,11 @@ on:
       - '.github/workflows/swift-apple-platforms.yml'
       - 'packages/core/package.json'
 
+# `bash` by name turns on pipefail; without it a failed xcodebuild is hidden by the `tail` after it.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -23,7 +28,7 @@ concurrency:
 jobs:
   ios-simulator:
     name: build + test (iOS Simulator)
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -37,22 +42,24 @@ jobs:
         working-directory: swift
         run: |
           xcodebuild build \
-            -scheme FundamentalPackage \
+            -scheme Fundamental-Package \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath .build/xcode-ios \
             | tail -5
       - name: Test (iOS Simulator)
         working-directory: swift
+        # The image decides which iPhones exist, so take the first one it has.
         run: |
+          device=$(xcrun simctl list devices available | sed -nE 's/^ +iPhone.*\(([0-9A-F-]{36})\).*/\1/p' | sed -n 1p)
           xcodebuild test \
-            -scheme FundamentalPackage \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -scheme Fundamental-Package \
+            -destination "platform=iOS Simulator,id=$device" \
             -derivedDataPath .build/xcode-ios \
-            | grep -E 'Test Suite|passed|failed|error:' | tail -20
+            | { grep -E 'Test run|failed|error:' || true; } | tail -40
 
   visionos-simulator:
     name: build (visionOS Simulator)
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -66,7 +73,7 @@ jobs:
         working-directory: swift
         run: |
           xcodebuild build \
-            -scheme FundamentalPackage \
+            -scheme Fundamental-Package \
             -destination 'generic/platform=visionOS Simulator' \
             -derivedDataPath .build/xcode-visionos \
             | tail -5
