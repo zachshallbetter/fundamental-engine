@@ -221,15 +221,50 @@ public struct BodySpec {
     public var color: String?
     public var data: (any Sendable)?
     public var rect: () -> Box
-    /// FIRST-CLASS IDENTITY for this programmatic body (see ``FieldBodyIdentity``, JS #884). Supply a
-    /// stable identity so snapshots/diff/replay/relationships agree on `identity.id`; when omitted the
-    /// engine derives a deterministic `body-N`. Mirrors JS `BodySpec.identity`.
     /// Capture radius in px — the horizon `sink` absorbs within, and the throat `warp`
     /// transports through. `nil` keeps the `Body` default (10). See #1177.
     public var absorbR: Float?
+    /// FIRST-CLASS IDENTITY for this programmatic body (see ``FieldBodyIdentity``, JS #884). Supply a
+    /// stable identity so snapshots/diff/replay/relationships agree on `identity.id`; when omitted the
+    /// engine derives a deterministic `body-N`. Mirrors JS `BodySpec.identity`.
     public var identity: FieldBodyIdentity?
     /// Called each frame with this body's field readings. Mirrors JS `BodySpec.onFeedback`.
     public var onFeedback: ((FeedbackChannels) -> Void)?
+
+    // ── the rest of the body contract ───────────────────────────────────────
+    // Each mirrors the `Body` property of the same name; nil keeps the `Body` default. Set them on the
+    // spec after `init`, or through the `configure` closure of SwiftUI's `.fieldBody`.
+    /// Load at which a `sink` releases what it holds.
+    public var capacity: Float?
+    /// The condition that gates this body's forces (`data-when`), e.g. `"hot"`.
+    public var when: String?
+    /// Forces reference the nearest point on the body's box, not its centre.
+    public var shaped: Bool = false
+    /// The `addField` channel `relief` reads as a potential. nil is `"height"`.
+    public var potential: String?
+    /// The `identity.id` of the partner `warp` throat.
+    public var pair: String?
+    /// Rotation applied to matter crossing a `warp` throat, in degrees.
+    public var twist: Float?
+    /// Scale applied to the offset of matter crossing a `warp` throat.
+    public var warpScale: Float?
+    /// Lifespan, in frames, of the matter a source emits.
+    public var life: Float?
+    /// About how many emitted particles a source keeps alive.
+    public var sourceCap: Int?
+    /// Declares that this source is bounded elsewhere. See ``Body/budgeted``.
+    public var budgeted: Bool = false
+    /// The attenuation floor of a `screen` quiet zone, 0 to 1.
+    public var screenMin: Float?
+    /// Where `morph` sends matter, in field space.
+    public var targets: [Vec3]?
+    /// The species stamped on matter this body emits.
+    public var species: Int?
+    /// The species this body acts on. nil acts on all matter.
+    public var affects: Set<Int>?
+    /// `fieldflow` moves only charged matter.
+    public var chargeGated: Bool = false
+
     public init(tokens: [String], strength: Float = 1, range: Float = 100, spin: Float = 1,
                 angle: Float? = nil, color: String? = nil, data: (any Sendable)? = nil,
                 absorbR: Float? = nil, identity: FieldBodyIdentity? = nil,
@@ -241,11 +276,39 @@ public struct BodySpec {
         self.identity = identity
         self.onFeedback = onFeedback
     }
+
+    /// Build the `Body` this spec describes: every authored parameter, no runtime state.
+    public func makeBody() -> Body {
+        let heading: Vec3 = angle.map { let r = $0 * .pi / 180; return Vec3(cos(r), sin(r), 0) }
+            ?? Vec3(0, -1, 0)
+        let body = Body(tokens: tokens, strength: strength, range: range, spin: spin, heading: heading,
+                        when: when ?? "", feedback: true, shaped: shaped, budgeted: budgeted, box: rect())
+        if let absorbR { body.absorbR = absorbR }
+        if let capacity { body.capacity = capacity }
+        body.potential = potential
+        body.pairTag = pair
+        body.twist = twist.map { $0 * .pi / 180 }
+        body.warpScale = warpScale
+        body.life = life
+        body.sourceCap = sourceCap
+        body.screenMin = screenMin
+        body.targets = targets
+        body.species = species
+        body.affects = affects
+        body.chargeGated = chargeGated
+        body.tint = color
+        body.rect = rect
+        body.feedbackCallback = onFeedback
+        body.identity = identity
+        return body
+    }
 }
 
 /// Live force params a `BodyHandle.set` can mutate (only the keys you pass change). `angle` in degrees.
 public struct BodyParams {
     public var strength: Float?, range: Float?, angle: Float?, spin: Float?, color: String?
+    /// Hover, focus or press: the `data-active` flag.
+    public var engaged: Bool?
 }
 
 /// Handle to a programmatic body (`FieldHandle.addBody`). Mutate its params live (on the measure
@@ -273,8 +336,9 @@ public struct BodyHandle {
     /// Mutate this body's force params live; a *structural* change (different `tokens`) still needs
     /// remove + `addBody`. `color` re-tints the carried pigment.
     public func set(strength: Float? = nil, range: Float? = nil, angle: Float? = nil,
-                    spin: Float? = nil, color: String? = nil) {
-        setImpl(BodyParams(strength: strength, range: range, angle: angle, spin: spin, color: color))
+                    spin: Float? = nil, color: String? = nil, engaged: Bool? = nil) {
+        setImpl(BodyParams(strength: strength, range: range, angle: angle, spin: spin, color: color,
+                           engaged: engaged))
     }
     /// Remove the body from the field.
     public func remove() { removeImpl() }

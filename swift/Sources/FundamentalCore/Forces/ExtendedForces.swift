@@ -320,6 +320,7 @@ public struct SpawnForce: Force {
             let speed = 2 + e.rng() * 2
             let p = Particle(position: b.center, velocity: h * speed, heat: 0.6)
             p.age = life
+            p.species = b.species // a tagged source feeds a tagged ecology (JS #444)
             e.spawn(p)
         }
     }
@@ -398,6 +399,7 @@ public struct FieldFlowForce: Force {
     public init() {}
 
     public func apply(body b: Body, particle p: Particle, env e: Env) {
+        if b.chargeGated && (p.charge ?? 0) == 0 { return } // frozen-in flux: charged matter only (JS #711)
         if b.range > 0 && e.dist >= b.range { return } // range 0 ⇒ global
         guard let F = e.fieldAt?(p.position) else { return }
         let mag = simd_length(F)

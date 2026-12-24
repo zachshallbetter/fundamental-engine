@@ -2577,7 +2577,7 @@
       ],
       "counts": {
         "js": 42,
-        "swift": 20,
+        "swift": 31,
         "kotlin": 4
       },
       "planes": {
@@ -2627,19 +2627,30 @@
         ],
         "swift": [
           "absorb",
+          "affects",
           "angle",
+          "boundary",
+          "budget",
           "cap",
+          "charge-gated",
           "color",
           "feedback",
           "hot",
+          "intensity",
+          "intent",
           "life",
           "max",
           "pair",
           "potential",
+          "preset",
           "range",
+          "risk",
+          "role",
           "scale",
           "screen-min",
           "shaped",
+          "sink",
+          "species",
           "spin",
           "strength",
           "target",
@@ -2664,7 +2675,7 @@
         {
           "symbol": "affects",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2682,13 +2693,13 @@
         {
           "symbol": "boundary",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "budget",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2700,7 +2711,7 @@
         {
           "symbol": "charge-gated",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2760,13 +2771,13 @@
         {
           "symbol": "intensity",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "intent",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2814,7 +2825,7 @@
         {
           "symbol": "preset",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2826,13 +2837,13 @@
         {
           "symbol": "risk",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "role",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2856,13 +2867,13 @@
         {
           "symbol": "sink",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "species",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2919,23 +2930,36 @@
       },
       "union": [
         "absorb-r",
+        "affects",
         "angle",
         "authority",
+        "budget",
+        "cap",
+        "charge-gated",
         "color",
         "data",
         "feedback",
         "identity",
+        "life",
+        "max",
+        "pair",
         "potential",
         "range",
         "scale",
+        "screen-min",
+        "shaped",
+        "sink",
+        "species",
         "spin",
         "strength",
+        "target",
         "tokens",
-        "twist"
+        "twist",
+        "when"
       ],
       "counts": {
         "js": 12,
-        "swift": 10,
+        "swift": 26,
         "kotlin": 11
       },
       "planes": {
@@ -2955,15 +2979,31 @@
         ],
         "swift": [
           "absorb-r",
+          "affects",
           "angle",
+          "budget",
+          "cap",
+          "charge-gated",
           "color",
           "data",
           "feedback",
           "identity",
+          "life",
+          "max",
+          "pair",
+          "potential",
           "range",
+          "scale",
+          "screen-min",
+          "shaped",
+          "sink",
+          "species",
           "spin",
           "strength",
-          "tokens"
+          "target",
+          "tokens",
+          "twist",
+          "when"
         ],
         "kotlin": [
           "absorb-r",
@@ -2987,6 +3027,12 @@
           "kotlin": true
         },
         {
+          "symbol": "affects",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
           "symbol": "angle",
           "js": true,
           "swift": true,
@@ -2996,6 +3042,24 @@
           "symbol": "authority",
           "js": true,
           "swift": false,
+          "kotlin": false
+        },
+        {
+          "symbol": "budget",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "cap",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "charge-gated",
+          "js": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -3023,9 +3087,27 @@
           "kotlin": true
         },
         {
+          "symbol": "life",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "max",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "pair",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
           "symbol": "potential",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -3037,8 +3119,32 @@
         {
           "symbol": "scale",
           "js": false,
-          "swift": false,
+          "swift": true,
           "kotlin": true
+        },
+        {
+          "symbol": "screen-min",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "shaped",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "sink",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "species",
+          "js": false,
+          "swift": true,
+          "kotlin": false
         },
         {
           "symbol": "spin",
@@ -3053,6 +3159,12 @@
           "kotlin": true
         },
         {
+          "symbol": "target",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
           "symbol": "tokens",
           "js": true,
           "swift": true,
@@ -3061,8 +3173,14 @@
         {
           "symbol": "twist",
           "js": false,
-          "swift": false,
+          "swift": true,
           "kotlin": true
+        },
+        {
+          "symbol": "when",
+          "js": false,
+          "swift": true,
+          "kotlin": false
         }
       ]
     },

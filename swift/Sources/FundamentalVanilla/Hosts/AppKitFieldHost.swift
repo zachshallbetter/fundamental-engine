@@ -17,11 +17,15 @@ final class AppKitFieldHost: FieldHost {
 
     public init(rootView: NSView, depth: Float = 0) {
         self.rootView = rootView
+        defer { FieldRootClaims.claim(rootView, by: self) }
         self.depth = max(0, depth)
         setupNotifications()
     }
 
+    public func release() { FieldRootClaims.release(by: self) }
+
     deinit {
+        FieldRootClaims.release(by: self)
         NotificationCenter.default.removeObserver(self)
         displayLink?.invalidate()
     }
@@ -167,15 +171,15 @@ final class AppKitFieldHost: FieldHost {
     public func scanBodies() -> [Body] {
         guard let root = rootView else { return [] }
         var bodies: [Body] = []
-        walk(view: root, into: &bodies)
+        walk(view: root, stopAt: FieldRootClaims.boundaries(from: root), into: &bodies)
         return bodies
     }
 
-    private func walk(view: NSView, into bodies: inout [Body]) {
-        if let body = (view as? NSFieldBodyProvider)?.fieldBody {
-            bodies.append(body)
-        }
-        for sub in view.subviews { walk(view: sub, into: &bodies) }
+    /// A nested field owns its root and everything under it, so the walk stops there.
+    private func walk(view: NSView, stopAt boundaries: Set<ObjectIdentifier>, into bodies: inout [Body]) {
+        if boundaries.contains(ObjectIdentifier(view)) { return }
+        if let provider = view as? NSFieldBodyProvider { bodies.append(contentsOf: provider.fieldBodies) }
+        for sub in view.subviews { walk(view: sub, stopAt: boundaries, into: &bodies) }
     }
 
     /// A view is attached while it is the root or one of its descendants.
@@ -196,6 +200,13 @@ final class AppKitFieldHost: FieldHost {
 
 public protocol NSFieldBodyProvider: NSView {
     var fieldBody: Body { get }
+    /// Every body this view contributes. Defaults to `[fieldBody]`; override it to host several
+    /// co-located bodies, such as an expanded preset. Give each one `view = self` so it tracks the view.
+    var fieldBodies: [Body] { get }
+}
+
+public extension NSFieldBodyProvider {
+    var fieldBodies: [Body] { [fieldBody] }
 }
 
 #endif

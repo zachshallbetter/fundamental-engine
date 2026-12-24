@@ -288,7 +288,10 @@ different Swift idioms):
 - The frame governor + experiential metrics pipeline (`governor.ts`, `metrics.ts`)
 - The agents directory (element/user/event agents — element-as-agent motion)
 - Inspect/diagnostics tooling, the conformance harness, semantic/visual registries
-- SwiftUI `.fieldBody()` is fully wired (registers as a programmatic body, tracks view geometry, and supports `onFeedback` callbacks)
+- SwiftUI `.fieldBody()` is fully wired (registers as a programmatic body, tracks view geometry, and supports `onFeedback` callbacks). `engaged:` is live, and a trailing `configure` closure sets any other `BodySpec` parameter (`when`, `capacity`, `pair`, `species`, …)
+- `.fieldBody(intent:)`, `.fieldBody(role:)` and `.fieldBody(preset:)` compile to the same bodies as `data-intent`, `data-field-role` and `data-preset`. Outside SwiftUI, use `compileIntent`, `FieldRole.spec` and `addPreset`
+- `absorbR` defaults to 10 and `capacity` to 30 on a Swift body; a JS body defaults to 64 and 60. Intents, roles and presets use the JS values
+- A field nested inside another owns the bodies under its own root view; the outer field's scan stops there
 
 ## FieldLab — the showcase
 

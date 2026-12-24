@@ -112,7 +112,11 @@ public final class Body {
     // ── field parameters ────────────────────────────────────────────────────
     public var strength: Float
     public var range: Float
+    /// Capture radius: the horizon `sink` absorbs within, the throat `warp` transports through.
+    /// Defaults to 10 here and on Kotlin; a JS body defaults to 64. The difference is deliberate and
+    /// pinned (#1177): moving it would change every native sink that never set one.
     public var absorbR: Float
+    /// Load at which a `sink` releases what it holds. Defaults to 30 here; a JS body defaults to 60.
     public var capacity: Float
     public var spin: Float
     /// Heading in 3D — the dipole axis, orbit axis, jet direction.
@@ -132,6 +136,9 @@ public final class Body {
     public var potential: String?
 
     // Warp / wormhole (§22.3)
+    /// `data-pair`: the `identity.id` of the partner throat. The engine resolves it into `pairBody`
+    /// each frame, so the partner may be registered later or replaced. `pairBody` set directly, with
+    /// no tag, is left alone.
     public var pairTag: String?
     public var twist: Float?
     public var warpScale: Float?
@@ -139,13 +146,30 @@ public final class Body {
     // Source budget (§20)
     public var life: Float?
     public var sourceCap: Int?
+    /// Declares that this source's emission is bounded by something the engine cannot see (a `sink`
+    /// that eats it, an app-side stop). `life` or `sourceCap` declares a budget too. A source body
+    /// with none of the three gets the default budget: see ``guardSourceBudget(_:)``.
     public var budgeted: Bool
     public var screenMin: Float?
 
+    // Matter tagging (JS #444) and coupling (JS #711)
+    /// `data-species`: stamped on the matter this body emits.
+    public var species: Int?
+    /// `data-affects`: when set, this body's forces act only on matter of these species (untagged
+    /// matter is species 0). nil acts on all matter.
+    public var affects: Set<Int>?
+    /// `data-charge-gated`: `fieldflow` moves only charged matter.
+    public var chargeGated: Bool = false
+
     // ── 3D geometry (refreshed each scan frame) ─────────────────────────────
     public var box: Box
-    /// Source mass M for `gravity`/`charge` (§20.10/§21).
-    public var M: Float
+    /// Source mass M for `gravity`/`charge` (§20.10/§21). Follows `strength` live (`M = strength · k_g`,
+    /// k_g = 1, as in JS) until it is set; from then on it keeps the value it was given.
+    public var M: Float {
+        get { explicitM ?? strength }
+        set { explicitM = newValue }
+    }
+    private var explicitM: Float?
 
     // ── runtime state ────────────────────────────────────────────────────────
     public var isEngaged: Bool       // hover/focus/tap → active (`b.on` in JS)
@@ -181,7 +205,7 @@ public final class Body {
         shaped: Bool = false,
         budgeted: Bool = false,
         box: Box = Box(center: .zero, halfExtents: .zero),
-        M: Float = 1
+        M: Float? = nil
     ) {
         self.tokens = tokens
         self.strength = strength
@@ -195,7 +219,7 @@ public final class Body {
         self.shaped = shaped
         self.budgeted = budgeted
         self.box = box
-        self.M = M
+        self.explicitM = M
         self.isEngaged = false
         self.isVisible = false
         self.accreted = 0
@@ -245,6 +269,32 @@ public func classifyBodyTokens(_ tokens: [String]) -> ClassifiedTokens {
     for m in MODIFIER_ORDER where tokens.contains(m) { modifiers.append(m) }
     let forces = tokens.filter { !MODIFIER_ORDER.contains($0) }
     return ClassifiedTokens(modifiers: modifiers, forces: forces)
+}
+
+// MARK: - Source budget  (workover v0.3, "Source and sink rules")
+
+/// The forces that create matter (class [S]).
+public let SOURCE_TOKENS: Set<String> = ["spawn"]
+/// The budget an unbudgeted source is given: emitted matter lives this many frames…
+public let SOURCE_DEFAULT_LIFE: Float = 300
+/// …and about this many emitted particles are alive at once.
+public let SOURCE_DEFAULT_CAP = 120
+
+/// The source-budget guard. A source body must declare a `life`, a `sourceCap` or `budgeted`; one that
+/// declares none gets the default budget, so its live emission is bounded at about the cap. Returns true
+/// when it applied one. Mirrors JS `guardSourceBudget` (scanner.ts).
+@discardableResult
+public func guardSourceBudget(_ b: Body) -> Bool {
+    guard !b.budgeted, b.life == nil, b.sourceCap == nil,
+          b.tokens.contains(where: SOURCE_TOKENS.contains) else { return false }
+    b.life = SOURCE_DEFAULT_LIFE
+    b.sourceCap = SOURCE_DEFAULT_CAP
+    #if DEBUG
+    print("[Fundamental:UNBUDGETED_SOURCE] body \"\(b.identity?.id ?? "?")\" runs a source force with no "
+        + "life, sourceCap or budgeted. Applying the default budget (life \(Int(SOURCE_DEFAULT_LIFE)), "
+        + "sourceCap \(SOURCE_DEFAULT_CAP)). Declare one to make the budget explicit.")
+    #endif
+    return true
 }
 
 // MARK: - Formation  (§7)

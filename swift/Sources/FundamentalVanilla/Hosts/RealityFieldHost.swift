@@ -23,8 +23,12 @@ final class RealityFieldHost: FieldHost {
 
     public init(root: Entity, width: Float = 1.0, height: Float = 0.6, depth: Float = 0.4) {
         self.root = root
+        defer { FieldRootClaims.claim(root, by: self) }
         self.fieldVolume = FieldVolume(width: width, height: height, depth: depth, scale: 1)
     }
+
+    public func release() { FieldRootClaims.release(by: self) }
+    deinit { FieldRootClaims.release(by: self) }
 
     // MARK: FieldHost — geometry
 
@@ -72,11 +76,13 @@ final class RealityFieldHost: FieldHost {
     /// Walk the Entity hierarchy for entities with a FieldBodyComponent.
     public func scanBodies() -> [Body] {
         var bodies: [Body] = []
-        walk(entity: root, into: &bodies)
+        walk(entity: root, stopAt: FieldRootClaims.boundaries(from: root), into: &bodies)
         return bodies
     }
 
-    private func walk(entity: Entity, into bodies: inout [Body]) {
+    /// A nested field owns its root and everything under it, so the walk stops there.
+    private func walk(entity: Entity, stopAt boundaries: Set<ObjectIdentifier>, into bodies: inout [Body]) {
+        if boundaries.contains(ObjectIdentifier(entity)) { return }
         // Bind through an explicit `(any Component)?`: across RealityKit SDK versions the
         // `components[T.self]` subscript resolves to either `T?` or `(any Component)?` (the latter,
         // on the CI runner's SDK, has no `.body`). The annotation upcasts implicitly on the first and
@@ -85,7 +91,7 @@ final class RealityFieldHost: FieldHost {
         if let field = component as? FieldBodyComponent {
             bodies.append(field.body)
         }
-        for child in entity.children { walk(entity: child, into: &bodies) }
+        for child in entity.children { walk(entity: child, stopAt: boundaries, into: &bodies) }
     }
 
     /// An entity is attached while it is the root or has the root among its ancestors.

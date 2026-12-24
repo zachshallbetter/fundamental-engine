@@ -132,6 +132,9 @@ public protocol FieldHost: MinimalFieldHost {
     /// every frame and drops a body whose view has left, so a removed view stops acting on the frame
     /// that sees it instead of at the next `scan()` (the JS `isConnected` check). Default `true`.
     func isAttached(_ view: AnyObject) -> Bool
+    /// The field was destroyed: give up anything held on its behalf, such as ownership of the bodies
+    /// under this host's root. Default: nothing to give up.
+    func release()
 
     // ── events (optional capability) ────────────────────────────────────────
     /// Called on resize. Returns unsubscribe closure. Default: never fires.
@@ -154,6 +157,7 @@ public extension FieldHost {
     var scrollY: Float { 0 }
     var scrollHeight: Float { 0 }
     func isAttached(_ view: AnyObject) -> Bool { true }
+    func release() {}
     func onResize(_ callback: @escaping () -> Void) -> () -> Void { {} }
     func onScroll(_ callback: @escaping () -> Void) -> () -> Void { {} }
     func onVisibility(_ callback: @escaping () -> Void) -> () -> Void { {} }

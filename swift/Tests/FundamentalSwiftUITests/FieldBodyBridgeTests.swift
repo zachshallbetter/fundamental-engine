@@ -34,22 +34,25 @@ struct FieldBodyBridgeTests {
         #expect(!reg.isRegistered)
 
         // first known frame → one programmatic body, positioned under the view.
-        reg.sync(field: field, tokens: ["attract"], strength: 1, range: 100,
-                 frame: CGRect(x: 100, y: 50, width: 40, height: 20))
+        reg.sync(field: field, frame: CGRect(x: 100, y: 50, width: 40, height: 20)) {
+            FieldBodyRegistration.specs(tokens: ["attract"], strength: 1, range: 100, rect: $0)
+        }
         #expect(reg.isRegistered)
         #expect(reg.currentBox.center.x == 120)
         #expect(reg.currentBox.center.y == 60)
 
         // a position change moves the box the engine's rect() samples — without re-registering.
-        reg.sync(field: field, tokens: ["attract"], strength: 1, range: 100,
-                 frame: CGRect(x: 200, y: 120, width: 40, height: 20))
+        reg.sync(field: field, frame: CGRect(x: 200, y: 120, width: 40, height: 20)) {
+            FieldBodyRegistration.specs(tokens: ["attract"], strength: 1, range: 100, rect: $0)
+        }
         #expect(reg.isRegistered) // still exactly one body — moved, not re-added
         #expect(reg.currentBox.center.x == 220)
 
         // empty tokens never register (no body for a tokenless modifier).
         let empty = FieldBodyRegistration()
-        empty.sync(field: field, tokens: [], strength: 1, range: 100,
-                   frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        empty.sync(field: field, frame: CGRect(x: 0, y: 0, width: 10, height: 10)) {
+            FieldBodyRegistration.specs(tokens: [], strength: 1, range: 100, rect: $0)
+        }
         #expect(!empty.isRegistered)
 
         reg.remove()
@@ -67,12 +70,12 @@ struct FieldBodyBridgeTests {
         var feedbackCount = 0
         var lastDensity: Float? = nil
 
-        reg.sync(field: field, tokens: ["attract"], strength: 1, range: 100,
-                 onFeedback: { channels in
-                     feedbackCount += 1
-                     lastDensity = channels.density
-                 },
-                 frame: CGRect(x: 100, y: 50, width: 40, height: 20))
+        reg.sync(field: field, frame: CGRect(x: 100, y: 50, width: 40, height: 20)) {
+            FieldBodyRegistration.specs(tokens: ["attract"], strength: 1, range: 100, onFeedback: { channels in
+                feedbackCount += 1
+                lastDensity = channels.density
+            }, rect: $0)
+        }
 
         #expect(reg.isRegistered)
 
@@ -85,6 +88,30 @@ struct FieldBodyBridgeTests {
         #expect(lastDensity != nil)
 
         reg.remove()
+        field.destroy()
+    }
+
+    @Test("configure reaches the parameters the modifier does not name")
+    func configureReachesSpec() {
+        let specs = FieldBodyRegistration.specs(
+            tokens: ["sink"], strength: 1, range: 100,
+            configure: { $0.capacity = 60; $0.when = "hot"; $0.affects = [2] },
+            rect: { Box(center: .zero, halfExtents: .zero) })
+        #expect(specs.count == 1)
+        #expect(specs[0].capacity == 60 && specs[0].when == "hot" && specs[0].affects == [2])
+    }
+
+    @Test("a preset registers all of its bodies, engages them together and removes them together")
+    @MainActor
+    func presetRegistersAll() {
+        let field = FieldField(host: TestFieldHost())
+        let reg = FieldBodyRegistration()
+        reg.sync(field: field, engaged: true, frame: CGRect(x: 100, y: 50, width: 40, height: 20)) {
+            expandPreset("blackhole", rect: $0)
+        }
+        #expect(field.query().bodies.count == 4)
+        reg.remove()
+        #expect(field.query().bodies.isEmpty)
         field.destroy()
     }
     #endif
