@@ -89,6 +89,12 @@ repeated whole runs. → Test determinism as "N identical runs in one process ar
 **Registered is not reachable.** The parity matrix counted Kotlin `warp` as supported while nothing set
 its pairing state, so it always returned at its first guard (#1176, open; Kotlin fix in #1175).
 
+**A Swift build that passes locally can fail in CI.** The Apple jobs use the image's newest stable Xcode,
+which can be older than yours, and `FundamentalCore` also builds on Linux. In #1434, `import simd` broke
+Linux, and one long `SIMD2` expression timed out the Swift 6.3 type checker while Swift 6.4 took 1 ms. →
+Wrap `import simd` in `#if canImport(simd)` in the core and its tests, split long vector arithmetic into
+typed steps, and read the Swift jobs before merging: they are not required checks.
+
 ## Repository operations
 
 **A bulk history rewrite strands every open PR** and re-pushes old tags, which re-triggers the release
