@@ -178,6 +178,12 @@ final class AppKitFieldHost: FieldHost {
         for sub in view.subviews { walk(view: sub, into: &bodies) }
     }
 
+    /// A view is attached while it is the root or one of its descendants.
+    public func isAttached(_ viewRef: AnyObject) -> Bool {
+        guard let view = viewRef as? NSView, let root = rootView else { return false }
+        return view.isDescendant(of: root)
+    }
+
     public func worldBox(of viewRef: AnyObject) -> Box? {
         guard let view = viewRef as? NSView, let root = rootView else { return nil }
         let frame = view.convert(view.bounds, to: root)

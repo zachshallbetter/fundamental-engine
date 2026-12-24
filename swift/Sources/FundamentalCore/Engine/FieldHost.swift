@@ -127,6 +127,12 @@ public protocol FieldHost: MinimalFieldHost {
     /// Total scrollable height. Default 0 (falls back to the viewport height).
     var scrollHeight: Float { get }
 
+    // ── body liveness (optional capability) ─────────────────────────────────
+    /// Whether a scanned body's view is still part of the hierarchy this host scans. The engine asks
+    /// every frame and drops a body whose view has left, so a removed view stops acting on the frame
+    /// that sees it instead of at the next `scan()` (the JS `isConnected` check). Default `true`.
+    func isAttached(_ view: AnyObject) -> Bool
+
     // ── events (optional capability) ────────────────────────────────────────
     /// Called on resize. Returns unsubscribe closure. Default: never fires.
     func onResize(_ callback: @escaping () -> Void) -> () -> Void
@@ -147,6 +153,7 @@ public extension FieldHost {
     var isHidden: Bool { false }
     var scrollY: Float { 0 }
     var scrollHeight: Float { 0 }
+    func isAttached(_ view: AnyObject) -> Bool { true }
     func onResize(_ callback: @escaping () -> Void) -> () -> Void { {} }
     func onScroll(_ callback: @escaping () -> Void) -> () -> Void { {} }
     func onVisibility(_ callback: @escaping () -> Void) -> () -> Void { {} }

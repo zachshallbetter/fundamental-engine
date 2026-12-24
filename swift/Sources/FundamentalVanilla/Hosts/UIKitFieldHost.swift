@@ -152,6 +152,12 @@ final class UIKitFieldHost: FieldHost {
         }
     }
 
+    /// A view is attached while it is the root or one of its descendants.
+    public func isAttached(_ viewRef: AnyObject) -> Bool {
+        guard let view = viewRef as? UIView, let root = rootView else { return false }
+        return view.isDescendant(of: root)
+    }
+
     public func worldBox(of viewRef: AnyObject) -> Box? {
         guard let view = viewRef as? UIView, let root = rootView else { return nil }
         let frame = view.convert(view.bounds, to: root)
