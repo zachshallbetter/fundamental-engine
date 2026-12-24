@@ -240,22 +240,82 @@ struct FieldRepresentable: View {
 /// ```swift
 /// Text("Hello")
 ///     .fieldBody(tokens: ["attract", "glow"], strength: 1.2, range: 150)
+///
+/// Circle()
+///     .fieldBody(tokens: ["sink"], engaged: isHovering) { spec in
+///         spec.absorbR = 40
+///         spec.capacity = 60
+///     }
 /// ```
+///
+/// `strength`, `range` and `engaged` are live. `configure` reaches every other parameter of the body
+/// contract (``BodySpec``) and is read once, when the body is registered: change the view's `id` to
+/// apply a new configuration.
 public extension View {
     func fieldBody(
         tokens: [String],
         strength: Float = 1,
         range: Float = 100,
+        engaged: Bool = false,
         feedback: Bool = false,
-        onFeedback: ((FeedbackChannels) -> Void)? = nil
+        onFeedback: ((FeedbackChannels) -> Void)? = nil,
+        configure: ((inout BodySpec) -> Void)? = nil
     ) -> some View {
         modifier(FieldBodyModifier(
             tokens: tokens,
             strength: strength,
             range: range,
+            engaged: engaged,
             feedback: feedback,
-            onFeedback: onFeedback
+            onFeedback: onFeedback,
+            configure: configure
         ))
+    }
+
+    /// Declare a body by what it is for (`"draw-focus"`, `"warn"`, …). `intensity` sets its strength; a
+    /// `.high` risk adds a thermal layer. An unknown intent registers nothing. See ``compileIntent(_:intensity:risk:rect:)``.
+    func fieldBody(
+        intent: String, intensity: Float? = nil, risk: IntentRisk? = nil, engaged: Bool = false,
+        onFeedback: ((FeedbackChannels) -> Void)? = nil
+    ) -> some View {
+        fieldBodies(engaged: engaged, onFeedback: onFeedback) { rect in
+            compileIntent(intent, intensity: intensity, risk: risk, rect: rect).map { [$0] } ?? []
+        }
+    }
+
+    /// Declare a body by its role in the field, with that role's default force.
+    func fieldBody(
+        role: FieldRole, engaged: Bool = false, onFeedback: ((FeedbackChannels) -> Void)? = nil
+    ) -> some View {
+        fieldBodies(engaged: engaged, onFeedback: onFeedback) { [role.spec(rect: $0)] }
+    }
+
+    /// Expand a named preset (`"blackhole"`, `"star"`, …) into its co-located bodies on this view.
+    /// `identity` names this end of a pair and `pair` names the other, for `"wormhole"`.
+    func fieldBody(
+        preset: String, identity: String? = nil, pair: String? = nil, engaged: Bool = false
+    ) -> some View {
+        fieldBodies(engaged: engaged, onFeedback: nil) { rect in
+            var specs = expandPreset(preset, pair: pair, rect: rect)
+            if let identity, !specs.isEmpty { specs[0].identity = FieldBodyIdentity(id: identity) }
+            return specs
+        }
+    }
+
+    private func fieldBodies(
+        engaged: Bool, onFeedback: ((FeedbackChannels) -> Void)?,
+        make: @escaping (@escaping () -> Box) -> [BodySpec]
+    ) -> some View {
+        background(
+            FieldBodyAnchor(engaged: engaged, make: { rect in
+                make(rect).map { spec in
+                    var spec = spec
+                    spec.onFeedback = onFeedback
+                    return spec
+                }
+            })
+            .allowsHitTesting(false)
+        )
     }
 }
 
@@ -263,19 +323,18 @@ struct FieldBodyModifier: ViewModifier {
     let tokens: [String]
     let strength: Float
     let range: Float
+    let engaged: Bool
     let feedback: Bool
     let onFeedback: ((FeedbackChannels) -> Void)?
+    let configure: ((inout BodySpec) -> Void)?
 
     func body(content: Content) -> some View {
         content
             .background(
-                FieldBodyAnchor(
-                    tokens: tokens,
-                    strength: strength,
-                    range: range,
-                    feedback: feedback,
-                    onFeedback: onFeedback
-                )
+                FieldBodyAnchor(strength: strength, range: range, engaged: engaged, make: { rect in
+                    FieldBodyRegistration.specs(tokens: tokens, strength: strength, range: range,
+                                                onFeedback: onFeedback, configure: configure, rect: rect)
+                })
                 .allowsHitTesting(false)
             )
     }
@@ -285,11 +344,12 @@ struct FieldBodyModifier: ViewModifier {
 /// the running engine via `addBody`, keeping the body's position synced to the view, and removing it on
 /// disappear. The frame travels through a preference so registration happens once the geometry is known.
 struct FieldBodyAnchor: View {
-    let tokens: [String]
-    let strength: Float
-    let range: Float
-    let feedback: Bool
-    let onFeedback: ((FeedbackChannels) -> Void)?
+    /// Live force parameters; nil for a compiled body (intent, role, preset), which keeps its own.
+    var strength: Float? = nil
+    var range: Float? = nil
+    let engaged: Bool
+    /// Builds the bodies to register around the live rect.
+    let make: (@escaping () -> Box) -> [BodySpec]
 
     @Environment(\.fieldHandle) private var handle
     @State private var registration = FieldBodyRegistration()
@@ -303,17 +363,11 @@ struct FieldBodyAnchor: View {
                 )
             })
             .onPreferenceChange(FieldBodyFrameKey.self) { frame in
-                registration.sync(
-                    field: handle,
-                    tokens: tokens,
-                    strength: strength,
-                    range: range,
-                    onFeedback: onFeedback,
-                    frame: frame
-                )
+                registration.sync(field: handle, engaged: engaged, frame: frame, make: make)
             }
             .onChange(of: strength) { registration.update(strength: strength, range: range) }
             .onChange(of: range) { registration.update(strength: strength, range: range) }
+            .onChange(of: engaged) { registration.update(engaged: engaged) }
             .onDisappear { registration.remove() }
     }
 }
@@ -327,7 +381,7 @@ private struct FieldBodyFrameKey: PreferenceKey {
 /// `rect()` closure samples every tick. A reference type so that closure sees live position updates.
 /// Main-thread confined — the engine ticks on the host's display link, the same run loop as SwiftUI.
 final class FieldBodyRegistration {
-    private var handle: BodyHandle?
+    private var handles: [BodyHandle] = []
     private var box = Box(center: .zero, halfExtents: .zero)
 
     /// A frame in the field's coordinate space (points) → an engine `Box` (centre + half-extents). The
@@ -338,27 +392,37 @@ final class FieldBodyRegistration {
     }
 
     /// Register on the first known frame, then track the view's position on every change.
-    func sync(
-        field: (any FieldHandle)?,
-        tokens: [String],
-        strength: Float,
-        range: Float,
-        onFeedback: ((FeedbackChannels) -> Void)? = nil,
-        frame: CGRect
-    ) {
+    func sync(field: (any FieldHandle)?, engaged: Bool = false, frame: CGRect,
+              make: (@escaping () -> Box) -> [BodySpec]) {
         box = Self.box(from: frame)
-        guard handle == nil, let field, !tokens.isEmpty else { return }
-        handle = field.addBody(BodySpec(
-            tokens: tokens, strength: strength, range: range,
-            rect: { [weak self] in self?.box ?? Box(center: .zero, halfExtents: .zero) },
-            onFeedback: onFeedback
-        ))
+        guard handles.isEmpty, let field else { return }
+        handles = make { [weak self] in self?.box ?? Box(center: .zero, halfExtents: .zero) }
+            .map(field.addBody)
+        if engaged { update(engaged: true) }
     }
 
-    func update(strength: Float, range: Float) { handle?.set(strength: strength, range: range) }
-    func remove() { handle?.remove(); handle = nil }
+    /// The single body of `.fieldBody(tokens:…)`; none when there are no tokens.
+    static func specs(tokens: [String], strength: Float, range: Float,
+                      onFeedback: ((FeedbackChannels) -> Void)? = nil,
+                      configure: ((inout BodySpec) -> Void)? = nil,
+                      rect: @escaping () -> Box) -> [BodySpec] {
+        guard !tokens.isEmpty else { return [] }
+        var spec = BodySpec(tokens: tokens, strength: strength, range: range, rect: rect,
+                            onFeedback: onFeedback)
+        configure?(&spec)
+        return [spec]
+    }
 
-    var isRegistered: Bool { handle != nil }
+    func update(strength: Float?, range: Float?) {
+        for h in handles { h.set(strength: strength, range: range) }
+    }
+    func update(engaged: Bool) { for h in handles { h.set(engaged: engaged) } }
+    func remove() {
+        for h in handles { h.remove() }
+        handles = []
+    }
+
+    var isRegistered: Bool { !handles.isEmpty }
     var currentBox: Box { box }
 }
 

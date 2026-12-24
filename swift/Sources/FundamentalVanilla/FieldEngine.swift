@@ -564,6 +564,7 @@ final class FieldEngine: FieldHandle {
                 b.box = box
                 b.isVisible = boxVisible(box, in: vol)
             }
+            if let tag = b.pairTag { b.pairBody = bodies.first { $0 !== b && $0.identity?.id == tag } }
             if let pair = b.pairBody {
                 b.warpTarget = pair.center
                 b.warpHas = true
@@ -774,7 +775,10 @@ final class FieldEngine: FieldHandle {
         let scanned = host.scanBodies()
         viewBacked = Set(scanned.filter { $0.view != nil }.map(ObjectIdentifier.init))
         bodies = scanned + programmaticBodies // view-less programmatic bodies survive a rescan
-        for body in bodies { resolveIdentity(body) } // key every body to a stable first-class identity
+        for body in bodies {
+            resolveIdentity(body) // key every body to a stable first-class identity
+            guardSourceBudget(body)
+        }
     }
 
     func rescan() { scan() }
@@ -879,19 +883,10 @@ final class FieldEngine: FieldHandle {
     }
 
     func addBody(_ spec: BodySpec) -> BodyHandle {
-        let heading: Vec3 = spec.angle.map { let r = $0 * .pi / 180; return Vec3(cos(r), sin(r), 0) }
-            ?? Vec3(0, -1, 0)
-        let body = Body(tokens: spec.tokens, strength: spec.strength, range: spec.range,
-                        spin: spec.spin, heading: heading, feedback: true)
-        // #1177: the capture horizon is settable through the spec; nil keeps the Body default.
-        if let r = spec.absorbR { body.absorbR = r }
-        body.tint = spec.color
-        body.rect = spec.rect
-        body.box = spec.rect()
+        let body = spec.makeBody()
         body.isVisible = boxVisible(body.box, in: host.volume)
-        body.feedbackCallback = spec.onFeedback
-        body.identity = spec.identity // a supplied identity wins; else resolveIdentity derives body-N
-        resolveIdentity(body)
+        resolveIdentity(body) // a supplied identity wins; else derives body-N
+        guardSourceBudget(body)
         if let data = spec.data { bodyData[ObjectIdentifier(body)] = data } // for snapshot(_:) readback
         programmaticBodies.append(body)
         bodies.append(body) // live this frame, before the next scan() re-merges it
@@ -905,6 +900,7 @@ final class FieldEngine: FieldHandle {
                 if let sp = p.spin { body.spin = sp }
                 if let a = p.angle { let r = a * .pi / 180; body.heading = Vec3(cos(r), sin(r), 0) }
                 if let c = p.color { body.tint = c }
+                if let on = p.engaged { body.isEngaged = on }
             },
             remove: { [weak self, weak body] in
                 guard let self, let body else { return }
@@ -1390,6 +1386,7 @@ final class FieldEngine: FieldHandle {
         sparks.removeAll()
         bound.removeAll()
         grids.removeAll()
+        host.release()
     }
 }
 

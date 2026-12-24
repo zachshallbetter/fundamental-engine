@@ -300,7 +300,11 @@ function jsBodySpec() {
 }
 function swiftBodySpec() {
   const set = new Set();
-  for (const m of blockAfter(swiftHandleSrc, 'public struct BodySpec').matchAll(/\bpublic\s+var\s+([a-zA-Z]\w*)\s*:/g)) set.add(m[1]);
+  for (const m of blockAfter(swiftHandleSrc, 'public struct BodySpec').matchAll(/\bpublic\s+var\s+([a-zA-Z]\w*)\s*:/g)) {
+    // `absorbR` is spelled the same on every plane's spec, so it is not collapsed here.
+    const n = m[1] === 'absorbR' ? m[1] : (SWIFT_NATIVE_BODY_ALIASES[m[1]] ?? m[1]);
+    for (const c of [n].flat()) set.add(c);
+  }
   set.delete('rect');
   return set;
 }
@@ -313,7 +317,17 @@ function kotlinBodySpec() {
 /** The DECLARATIVE host's body-attachment surface on each plane: SwiftUI `.fieldBody(...)` and
  *  Compose `Modifier.fieldBody(...)`. (JS's is the DOM scan — `jsBodyAttrs()` above.) */
 function swiftDeclarativeBody() {
-  return paramNames(parenBlockAfter(swiftUiViewSrc, 'func fieldBody('));
+  // every overload: tokens, intent, role and preset are separate `.fieldBody(...)` signatures.
+  const set = new Set();
+  const header = 'func fieldBody(';
+  for (let at = swiftUiViewSrc.indexOf(header); at >= 0; at = swiftUiViewSrc.indexOf(header, at + 1)) {
+    for (const n of paramNames(parenBlockAfter(swiftUiViewSrc.slice(at), header))) set.add(n);
+  }
+  // `configure` is the escape hatch to the rest of `BodySpec`, whose members are read natively below.
+  set.delete('configure');
+  if (set.delete('engaged')) set.add('hot');
+  set.delete('identity'); // the pair's own id: identity is a body-spec capability, not a data-* one
+  return set;
 }
 
 // ── Swift's NATIVE body surface (#1422) ─────────────────────────────────────────────────────────
@@ -347,7 +361,7 @@ const SWIFT_NATIVE_BODY_ALIASES = {
   targets: 'target',       // `data-target`
   screenMin: 'screen-min', // `data-screen-min`
   isEngaged: 'hot',        // `data-hot`
-  budgeted: 'budget',      // `data-budget` — declared, and counted only once the engine reads it
+  budgeted: ['budget', 'sink'], // `data-budget` / `data-sink` — both only declare that a source is bounded
   pairTag: 'pair',         // `data-pair` as authored; `pairBody` is what the engine reads
 };
 
@@ -388,9 +402,16 @@ function swiftNativeBody(vocabulary) {
   const sources = swiftEngineSources();
   const set = new Set();
   for (const name of names) {
-    const concept = SWIFT_NATIVE_BODY_ALIASES[name] ?? bodyConcept(name);
-    if (vocabulary.has(concept) && swiftEngineReads(name, sources)) set.add(concept);
+    if (!swiftEngineReads(name, sources)) continue;
+    for (const concept of [SWIFT_NATIVE_BODY_ALIASES[name] ?? bodyConcept(name)].flat()) {
+      if (vocabulary.has(concept)) set.add(concept);
+    }
   }
+  // `data-field-boundary` is a marker the ENGINE writes, so it has no property to read: the native
+  // counterpart is a host scan that stops at another field's root.
+  const hosts = ['AppKitFieldHost', 'UIKitFieldHost', 'RealityFieldHost']
+    .map((h) => readIf(`swift/Sources/FundamentalVanilla/Hosts/${h}.swift`));
+  if (hosts.every((src) => src.includes('FieldRootClaims.boundaries('))) set.add('boundary');
   return set;
 }
 

@@ -23,6 +23,7 @@ final class UIKitFieldHost: FieldHost {
 
     public init(rootView: UIView, depth: Float = 0) {
         self.rootView = rootView
+        defer { FieldRootClaims.claim(rootView, by: self) }
         self.depth = max(0, depth)
         setupNotifications()
     }
@@ -139,16 +140,16 @@ final class UIKitFieldHost: FieldHost {
     public func scanBodies() -> [Body] {
         guard let root = rootView else { return [] }
         var bodies: [Body] = []
-        walk(view: root, into: &bodies)
+        walk(view: root, stopAt: FieldRootClaims.boundaries(from: root), into: &bodies)
         return bodies
     }
 
-    private func walk(view: UIView, into bodies: inout [Body]) {
-        if let body = (view as? FieldBodyProvider)?.fieldBody {
-            bodies.append(body)
-        }
+    /// A nested field owns its root and everything under it, so the walk stops there.
+    private func walk(view: UIView, stopAt boundaries: Set<ObjectIdentifier>, into bodies: inout [Body]) {
+        if boundaries.contains(ObjectIdentifier(view)) { return }
+        if let provider = view as? FieldBodyProvider { bodies.append(contentsOf: provider.fieldBodies) }
         for sub in view.subviews {
-            walk(view: sub, into: &bodies)
+            walk(view: sub, stopAt: boundaries, into: &bodies)
         }
     }
 
@@ -227,7 +228,10 @@ final class UIKitFieldHost: FieldHost {
         visibilityObservers.forEach { $0() }
     }
 
+    public func release() { FieldRootClaims.release(by: self) }
+
     deinit {
+        FieldRootClaims.release(by: self)
         NotificationCenter.default.removeObserver(self)
         displayLink?.invalidate()
     }
@@ -239,6 +243,13 @@ final class UIKitFieldHost: FieldHost {
 /// Implement to supply a pre-configured Body, or use the FieldBodyView convenience class.
 public protocol FieldBodyProvider: UIView {
     var fieldBody: Body { get }
+    /// Every body this view contributes. Defaults to `[fieldBody]`; override it to host several
+    /// co-located bodies, such as an expanded preset. Give each one `view = self` so it tracks the view.
+    var fieldBodies: [Body] { get }
+}
+
+public extension FieldBodyProvider {
+    var fieldBodies: [Body] { [fieldBody] }
 }
 
 // MARK: - FieldBodyView

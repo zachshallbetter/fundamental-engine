@@ -288,6 +288,9 @@ public func step(_ input: StepInput) {
             let inv: Float = (p.mass != 1 && p.mass > 0) ? 1 / p.mass : 1
             for b in bodies {
                 if !b.isVisible || b.tokens.isEmpty { continue }
+                // matter tagging (JS #444): a selective body acts only on its species; untagged
+                // matter is species 0. nil acts on everything, so untagged fields are unchanged.
+                if let affects = b.affects, !affects.contains(p.species ?? 0) { continue }
                 // shaped sources (Stage C): reference the nearest point on the element's box,
                 // not its centre, so matter shells the shape. Inside the box delta = 0 → no
                 // directional pull, the right no-op.
