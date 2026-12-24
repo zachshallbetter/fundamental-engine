@@ -448,6 +448,9 @@ final class HeadlessFieldHost: FieldHost {
     var detached: Set<ObjectIdentifier> = []
     func isAttached(_ view: AnyObject) -> Bool { !detached.contains(ObjectIdentifier(view)) }
 
+    /// The answer `tabFocus(among:)` gives.
+    var tab: (current: AnyObject, next: AnyObject?)?
+    func tabFocus(among views: [AnyObject]) -> (current: AnyObject, next: AnyObject?)? { tab }
     func scanBodies() -> [Body] { bodies }
     func worldBox(of view: AnyObject) -> Box? { boxes[ObjectIdentifier(view)] }
 }

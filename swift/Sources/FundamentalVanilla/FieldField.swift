@@ -162,6 +162,17 @@ public final class FieldField: FieldHandle {
     public func flowTo(_ position: Vec3, strength: Float? = nil) { handle.flowTo(position, strength: strength) }
     public func clearFlow()                               { handle.clearFlow() }
 
+    public func pointer(_ position: Vec3, _ options: PointerOptions? = nil) { handle.pointer(position, options) }
+    public func clearPointer()                            { handle.clearPointer() }
+    public func pulse(_ body: BodyHandle, energy: Float = 1) { handle.pulse(body, energy: energy) }
+    public func pulse(view: AnyObject, energy: Float = 1) { handle.pulse(view: view, energy: energy) }
+    public func navigate(to goal: Vec3, obstacles: [NavObstacle] = [], cell: Float? = nil) {
+        handle.navigate(to: goal, obstacles: obstacles, cell: cell)
+    }
+    public func clearNavigation()                         { handle.clearNavigation() }
+    public func focus(_ target: FieldBodyIdentity, _ input: FocusInput = FocusInput()) { handle.focus(target, input) }
+    public func focusState(_ options: FocusReadOptions = FocusReadOptions()) -> FocusState { handle.focusState(options) }
+
     public func seed(_ atoms: [AtomPayload])              { handle.seed(atoms) }
     public func atomAt(_ position: Vec3) -> AtomPayload?  { handle.atomAt(position) }
     public func focusAt(_ position: Vec3) -> AtomPayload? { handle.focusAt(position) }

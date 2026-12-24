@@ -104,7 +104,7 @@
       ],
       "counts": {
         "js": 58,
-        "swift": 53,
+        "swift": 60,
         "kotlin": 59
       },
       "planes": {
@@ -177,16 +177,23 @@
           "burst",
           "clearFlow",
           "clearFocus",
+          "clearNavigation",
+          "clearPointer",
           "destroy",
           "diff",
           "energy",
           "flowTo",
+          "focus",
           "focusAt",
+          "focusState",
           "forAgent",
           "grid",
+          "navigate",
           "on",
           "particleCount",
           "pause",
+          "pointer",
+          "pulse",
           "query",
           "readEdges",
           "readParticleChannels",
@@ -343,13 +350,13 @@
         {
           "symbol": "clearNavigation",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "clearPointer",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -403,7 +410,7 @@
         {
           "symbol": "focus",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -415,7 +422,7 @@
         {
           "symbol": "focusState",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -433,7 +440,7 @@
         {
           "symbol": "navigate",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -457,13 +464,13 @@
         {
           "symbol": "pointer",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "pulse",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1366,7 +1373,7 @@
       ],
       "counts": {
         "js": 6,
-        "swift": 5,
+        "swift": 9,
         "kotlin": 5
       },
       "planes": {
@@ -1382,6 +1389,10 @@
           "body-add",
           "body-remove",
           "captured",
+          "enter",
+          "exit",
+          "focus",
+          "met",
           "released",
           "tick"
         ],
@@ -1415,25 +1426,25 @@
         {
           "symbol": "enter",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "exit",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "focus",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "met",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1471,7 +1482,7 @@
       ],
       "counts": {
         "js": 9,
-        "swift": 8,
+        "swift": 9,
         "kotlin": 8
       },
       "planes": {
@@ -1489,6 +1500,7 @@
         "swift": [
           "read:body-data",
           "read:diagnostics",
+          "read:focus",
           "read:influences",
           "read:metrics",
           "read:projections",
@@ -1523,7 +1535,7 @@
         {
           "symbol": "read:focus",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -3205,7 +3217,7 @@
       ],
       "counts": {
         "js": 9,
-        "swift": 7,
+        "swift": 9,
         "kotlin": 7
       },
       "planes": {
@@ -3227,6 +3239,8 @@
           "heatmapDensity",
           "lit",
           "load",
+          "next",
+          "pulse",
           "temperature"
         ],
         "kotlin": [
@@ -3279,13 +3293,13 @@
         {
           "symbol": "next",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "pulse",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {

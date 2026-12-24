@@ -41,6 +41,9 @@ public enum AgentCapability: String, Sendable, CaseIterable, Hashable {
     /// `includeParticles` is forced off even under `profile: .debug` (tightens, never widens).
     case diagnostics = "read:diagnostics"
     case replay = "read:replay"
+    /// Gates ``AgentFieldView/focusState(_:)``, which says WHO is attending to what. The per-body
+    /// `salience` metric is part of the base reading.
+    case focus = "read:focus"
 }
 
 // MARK: - Capability scoping for a capture
@@ -118,6 +121,10 @@ public protocol AgentFieldView: AnyObject {
     /// opaque body `data`; no `read:diagnostics` → no raw particle pool; and a closed `agentRead` budget
     /// pins the whole capture to the most-restricted profile.
     func snapshot(_ opts: FieldSnapshotOptions?) -> FieldSnapshot?
+
+    /// The current-focus digest with its per-source split. `nil` unless `read:focus` is granted; empty
+    /// when the `agentRead` budget is 0. There is no way to deposit focus from here: the host relays it.
+    func focusState(_ options: FocusReadOptions) -> FocusState?
 }
 
 // MARK: - #915 — the fractional `budgets.agentRead` gate

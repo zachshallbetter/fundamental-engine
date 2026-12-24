@@ -132,6 +132,9 @@ public protocol FieldHost: MinimalFieldHost {
     /// every frame and drops a body whose view has left, so a removed view stops acting on the frame
     /// that sees it instead of at the next `scan()` (the JS `isConnected` check). Default `true`.
     func isAttached(_ view: AnyObject) -> Bool
+    /// Which of `views` holds keyboard focus, and which of them Tab reaches next, both in the platform's
+    /// own key order. nil when none has focus or the platform cannot say. Default: nil.
+    func tabFocus(among views: [AnyObject]) -> (current: AnyObject, next: AnyObject?)?
     /// The field was destroyed: give up anything held on its behalf, such as ownership of the bodies
     /// under this host's root. Default: nothing to give up.
     func release()
@@ -158,6 +161,7 @@ public extension FieldHost {
     var scrollHeight: Float { 0 }
     func isAttached(_ view: AnyObject) -> Bool { true }
     func release() {}
+    func tabFocus(among views: [AnyObject]) -> (current: AnyObject, next: AnyObject?)? { nil }
     func onResize(_ callback: @escaping () -> Void) -> () -> Void { {} }
     func onScroll(_ callback: @escaping () -> Void) -> () -> Void { {} }
     func onVisibility(_ callback: @escaping () -> Void) -> () -> Void { {} }

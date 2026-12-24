@@ -9,6 +9,12 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 ### Added
 
+- **Swift: navigation.** `navigate(to:obstacles:cell:)` and `clearNavigation()` build the `NavGrid` goal flow field, ported from JS. `AgentSpec(at:mass:maxSpeed:species:navigate:report:)` adds the agent that follows it: a particle the field moves, which bounces off the edge and is left out of the particle readouts. Until now a Swift agent could only sample the force at a position the app moved. (#1401)
+- **Swift: the pointer as a body.** `pointer(_:_:)` and `clearPointer()`, with the wake a moving pointer leaves in nearby matter. SwiftUI gets `.fieldPointer()`, which reports hover and drags. (#1400)
+- **Swift: `pulse(_:energy:)`** flares one body on a new `pulse` feedback channel, halving every 0.15 s, and moves no matter. (#1402)
+- **Swift: focus (experimental).** `focus(_:_:)`, `focusState(_:)`, the `focus` event and the `read:focus` agent capability. A focused body pulls up to twice as hard and reports `salience` in `query()` and `snapshot()`, which now also report `attention` when conserved attention is on. (#1399)
+- **Swift: `enter`, `exit` and `met` events** as bodies cross each other's range and touch. (#1404)
+- **Swift: the `next` feedback channel and the Tab-order current on macOS.** The host reads the window's key-view loop, so the order is the one Tab follows. UIKit has no API that names the next focus target, so the channel stays nil there. (#1403)
 - **Swift: the whole body contract is settable on a programmatic body and from SwiftUI.** `BodySpec` gains `capacity`, `when`, `shaped`, `potential`, `pair`, `twist`, `warpScale`, `life`, `sourceCap`, `budgeted`, `screenMin`, `targets`, `species`, `affects` and `chargeGated`; `.fieldBody(tokens:)` gains a live `engaged:` and a `configure` closure that reaches all of them; `BodyHandle.set` gains `engaged`. (#1423)
 - **Swift: matter tagging and charge gating.** `species` is stamped on the matter a source emits, `affects` limits a body to listed species, and `chargeGated` limits `fieldflow` to charged matter. A `pair` names its partner by `identity.id` and resolves every frame. (#1419)
 - **Swift: intents, roles and presets.** `compileIntent`, `FieldRole`, `expandPreset` and `FieldHandle.addPreset`, with `.fieldBody(intent:)`, `.fieldBody(role:)` and `.fieldBody(preset:)` in SwiftUI, compile to the same tokens and parameters as the JS tables. A native view can contribute several bodies through `fieldBodies`. (#1418)

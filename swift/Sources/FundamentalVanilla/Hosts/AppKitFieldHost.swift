@@ -22,6 +22,33 @@ final class AppKitFieldHost: FieldHost {
         setupNotifications()
     }
 
+    /// The focused view is the window's first responder, or the control being edited when that is a field
+    /// editor. The next one follows `nextValidKeyView` to the first view inside a DIFFERENT candidate.
+    public func tabFocus(among views: [AnyObject]) -> (current: AnyObject, next: AnyObject?)? {
+        guard let window = rootView?.window, var focused = window.firstResponder as? NSView else { return nil }
+        if let editor = focused as? NSText, editor.isFieldEditor, let control = editor.delegate as? NSView {
+            focused = control
+        }
+        let candidates = views.compactMap { $0 as? NSView }
+        // the nearest candidate holding a view
+        func owner(_ view: NSView) -> NSView? {
+            var v: NSView? = view
+            while let at = v {
+                if let hit = candidates.first(where: { $0 === at }) { return hit }
+                v = at.superview
+            }
+            return nil
+        }
+        guard let current = owner(focused) else { return nil }
+        var seen: Set<ObjectIdentifier> = [ObjectIdentifier(focused)]
+        var step = focused.nextValidKeyView
+        while let view = step, seen.insert(ObjectIdentifier(view)).inserted {
+            if let hit = owner(view), hit !== current { return (current, hit) }
+            step = view.nextValidKeyView
+        }
+        return (current, nil)
+    }
+
     public func release() { FieldRootClaims.release(by: self) }
 
     deinit {

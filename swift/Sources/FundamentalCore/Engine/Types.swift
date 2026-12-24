@@ -55,6 +55,14 @@ public final class Particle {
     /// integrator materializes it (the same only-when-engaged discipline as the JS optional z
     /// lane); the default engine never touches it.
     public var accel: Vec3?
+    /// Set on a driven agent (``AgentSpec/init(at:mass:maxSpeed:species:navigate:report:)``) and called
+    /// after each step. Its presence marks an agent: it skips the ambient drift, bounces off the field
+    /// edge instead of wrapping, and is left out of the particle readouts. Mirrors JS `Particle.report`.
+    public var report: ((Particle) -> Void)?
+    /// An agent's top speed, points per frame. nil = uncapped.
+    public var maxSpeed: Float?
+    /// An agent's steering gain along ``Env/nav``. nil = it does not navigate.
+    public var navGain: Float?
 
     public init(
         position: Vec3 = .zero,
@@ -178,6 +186,12 @@ public final class Body {
     public var count: Float          // per-frame density tally
     public var d: Float              // eased density value ∈ [0,1]
     public var attn: Float?          // conserved-attention strength multiplier (§2.4)
+    /// Net decayed focus on this body, 0…1. nil when it is not focused. Written by the engine.
+    public var salience: Float?
+    /// The focus multiplier on this body's forces, 1…``FOCUS_MUL_MAX``. nil = 1.
+    public var focusMul: Float?
+    /// The live flare from ``FieldHandle/pulse(_:energy:)``, 0…1. nil when there is none.
+    public var pulse: Float?
     public var emitAcc: Float?       // fractional-emission accumulator for budgeted [S] sources
 
     // Resolved warp pairing (set each scan)
@@ -438,6 +452,9 @@ public final class Env {
     /// actually declares `relief`, so registering a channel never couples it. The returned grid is a
     /// HELD raster (``GridMode/held``), refreshed when the channel changes.
     public var potential: ((_ name: String) -> (any ScalarGrid)?)?
+
+    /// The goal flow field navigating agents follow. nil until ``FieldHandle/navigate(to:obstacles:cell:)``.
+    public var nav: NavGrid?
 
     public init() {}
 }

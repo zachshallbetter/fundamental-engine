@@ -279,6 +279,12 @@ Ported and tested — the full engine:
   presentation and `resume()` on dismiss. Tested (`PauseResumeTests`).
 - **Vanilla surface** (§13): the full FieldHandle.
 
+- **Interaction**: `pointer` / `clearPointer` (SwiftUI: `.fieldPointer()`), `pulse`, `focus` / `focusState`,
+  `navigate` / `clearNavigation`. An `AgentSpec(at:…)` agent is moved by the field and can navigate; an
+  `AgentSpec(position:…)` agent is moved by the app and only samples it. `on(_:_:)` also delivers `enter`,
+  `exit`, `met` and `focus`, at the end of the frame. The `next` channel and the lean toward the next Tab
+  stop need a host that knows the key order: AppKit does, UIKit does not.
+
 Not yet ported (the platform-adjacent tranche — most is DOM-specific and maps to
 different Swift idioms):
 

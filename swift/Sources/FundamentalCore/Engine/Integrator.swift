@@ -131,6 +131,28 @@ public func restingFlow(x: Float, y: Float, phase: Float) -> (x: Float, y: Float
     return (sin(ax) * cos(ay), -cos(ax) * sin(ay))
 }
 
+/// Steer an agent along the flow field, ADDED to the forces it already felt, then refuse a step that
+/// ended inside geometry: a force can still shove an agent at a wall, and a blocked cell has no
+/// direction to lead it back out.
+private func navigate(_ p: Particle, _ nav: NavGrid, gain: Float, from before: Vec3) {
+    let dir = nav.direction(x: p.position.x, y: p.position.y)
+    p.velocity.x += dir.x * gain
+    p.velocity.y += dir.y * gain
+    guard nav.isBlocked(x: p.position.x, y: p.position.y) else { return }
+    if !nav.isBlocked(x: before.x, y: p.position.y) {
+        p.position.x = before.x
+        p.velocity.x = 0
+    } else if !nav.isBlocked(x: p.position.x, y: before.y) {
+        p.position.y = before.y
+        p.velocity.y = 0
+    } else {
+        p.position.x = before.x
+        p.position.y = before.y
+        p.velocity.x = 0
+        p.velocity.y = 0
+    }
+}
+
 public func step(_ input: StepInput) {
     let store = input.store
     let bodies = input.bodies
@@ -192,6 +214,9 @@ public func step(_ input: StepInput) {
             if p.accel != nil { p.accel = .zero }
             continue
         }
+        // an agent is a driven particle, not swarm matter; `before` lets a blocked cell undo its step.
+        let isAgent = p.report != nil
+        let before = p.position
 
         // velocity-Verlet (#659): the position FULL-STEP runs first, from last step's velocity and
         // stored acceleration — x(t+dt) = x(t) + v(t)·dt + ½·a(t)·dt² — so the force pass below
@@ -354,7 +379,7 @@ public func step(_ input: StepInput) {
                 }
                 // conserved-attention multiplier (§2.4): 1 = neutral.
                 let attn = b.attn ?? 1
-                let mul = sMul * attn * screenMul
+                let mul = sMul * attn * screenMul * (b.focusMul ?? 1)
                 if !hasModifier && mul == 1 {
                     // the untouched fast path
                     for tok in b.tokens {
@@ -415,6 +440,11 @@ public func step(_ input: StepInput) {
         if sp2 > cap * cap {
             p.velocity *= cap / sqrt(sp2)
         }
+        // an agent's own top speed, after the global cap.
+        if let top = p.maxSpeed {
+            let v2 = simd_length_squared(p.velocity)
+            if v2 > top * top { p.velocity *= top / sqrt(v2) }
+        }
 
         // integrate, then damp (§2.2). Velocity-Verlet already took its position full-step before
         // the force pass; its decays (like `.fixed`'s) are dt-scaled — see `fr` above.
@@ -424,13 +454,13 @@ public func step(_ input: StepInput) {
         // wander (after damping, so it stays lively): a periodic brownian jitter every
         // 40 frames, plus a smooth curl-noise eddy (§7). The curl stays planar; the
         // brownian kick gains a z component in a volumetric field.
-        if env.frameN % 40 == 0 && form.wander > 0 {
+        if !isAgent && env.frameN % 40 == 0 && form.wander > 0 {
             let wsc = 0.05 * form.wander
             p.velocity.x += (env.rng() - 0.5) * wsc
             p.velocity.y += (env.rng() - 0.5) * wsc
             if D > 0 { p.velocity.z += (env.rng() - 0.5) * wsc }
         }
-        if form.wander > 0.05 {
+        if !isAgent && form.wander > 0.05 {
             let cn = (sin(p.position.x * 0.0032 + env.t * 0.12)
                     + cos(p.position.y * 0.0034 - env.t * 0.15)) * .pi
             p.velocity.x += cos(cn) * 0.013 * form.wander
@@ -440,7 +470,7 @@ public func step(_ input: StepInput) {
         // the resting-motion floor (DECLARED, default OFF) — the JS integrator mirror: `.thermal` is a seeded
         // Langevin kick (Box–Muller, variance ∝ dt), `.flow` a divergence-free curl (restingFlow) with a slow
         // phase drift; both scale with dt, so reduced motion (dt = 0) contributes nothing. Same constants.
-        if let resting = input.restingMotion, resting.strength > 0 {
+        if !isAgent, let resting = input.restingMotion, resting.strength > 0 {
             if resting.mode == .thermal {
                 let sigma = 0.06 * resting.strength * dt.squareRoot()
                 let r1 = env.rng(); let u1: Float = r1 == 0 ? 1e-9 : r1
@@ -469,6 +499,21 @@ public func step(_ input: StepInput) {
             if p.age! <= 0 {
                 dead == nil ? (dead = [p]) : dead!.append(p)
             }
+        }
+
+        if isAgent {
+            // an agent stays in the world: it bounces off the edge instead of wrapping.
+            if p.position.x < 0 { p.position.x = 0; p.velocity.x = abs(p.velocity.x) }
+            else if p.position.x > W { p.position.x = W; p.velocity.x = -abs(p.velocity.x) }
+            if p.position.y < 0 { p.position.y = 0; p.velocity.y = abs(p.velocity.y) }
+            else if p.position.y > H { p.position.y = H; p.velocity.y = -abs(p.velocity.y) }
+            if D > 0 {
+                if p.position.z < 0 { p.position.z = 0; p.velocity.z = abs(p.velocity.z) }
+                else if p.position.z > D { p.position.z = D; p.velocity.z = -abs(p.velocity.z) }
+            }
+            if let gain = p.navGain, gain != 0, let nav = env.nav { navigate(p, nav, gain: gain * dt, from: before) }
+            p.report?(p)
+            continue
         }
 
         // toroidal wrap at the edges (z wraps only in a volumetric field).
