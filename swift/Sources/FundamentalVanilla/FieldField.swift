@@ -50,8 +50,15 @@ public final class FieldField: FieldHandle {
     /// The managed engine (concrete) — so `setRender` can attach a surface lazily when a
     /// signals-only field (render `none`) starts drawing. nil for the unmanaged form.
     private let managedEngine: FieldEngine?
-    /// Backing-store scale captured at mount, for lazy surface creation.
-    private let managedScale: CGFloat
+    /// The host's display scale captured at mount. Surfaces are sized through `managedScale`,
+    /// which applies the `dprCap` and quality-tier ceilings to it.
+    private let hostScale: Float
+    private var dprCap: Float?
+    private var qualityTier: Int
+    /// The scale every managed surface takes: one ceiling for all of them.
+    private var managedScale: CGFloat {
+        CGFloat(effectiveSurfaceScale(hostScale: hostScale, dprCap: dprCap, qualityTier: qualityTier))
+    }
     /// The mount point this field was attached to.
     private weak var mountPoint: (any FieldMountPoint)?
     /// The managed render surfaces added to the mount (Metal layer + CG readings layer
@@ -73,7 +80,9 @@ public final class FieldField: FieldHandle {
         self.handle = engine
         self.managed = true
         self.managedEngine = engine
-        self.managedScale = CGFloat(host.volume.scale)
+        self.hostScale = host.volume.scale
+        self.dprCap = options.dprCap
+        self.qualityTier = options.qualityTier
         self.mountPoint = mountPoint
 
         // Managed render surfaces — skipped entirely in signals-only mode (render "none") with no
@@ -93,7 +102,9 @@ public final class FieldField: FieldHandle {
         self.handle = engine
         self.managed = false
         self.managedEngine = nil   // unmanaged: the caller owns the render surface lifecycle
-        self.managedScale = 1
+        self.hostScale = 1
+        self.dprCap = options.dprCap
+        self.qualityTier = options.qualityTier
     }
 
     /// Attach the managed render surface(s) to the mount and wire them into the engine — the init
@@ -185,8 +196,28 @@ public final class FieldField: FieldHandle {
 
     public func grid(_ name: String) -> any ScalarGrid    { handle.grid(name) }
     public func setBackground(_ hex: String?)             { handle.setBackground(hex) }
-    public func setDprCap(_ cap: Float)                   { handle.setDprCap(cap) }
-    public func setQualityTier(_ tier: Int)               { handle.setQualityTier(tier) }
+    public func setDprCap(_ cap: Float) {
+        handle.setDprCap(cap)
+        dprCap = cap
+        applyManagedScale()
+    }
+    public func setQualityTier(_ tier: Int) {
+        handle.setQualityTier(tier)
+        qualityTier = tier
+        applyManagedScale()
+    }
+
+    /// Push the current ceiling to the live managed surfaces. A no-op when unmanaged (the caller
+    /// owns the surface) or before a surface exists (it is created at the current scale).
+    private func applyManagedScale() {
+        #if canImport(QuartzCore)
+        guard managed, let renderer = managedEngine?.renderer else { return }
+        #if canImport(Metal)
+        if let hybrid = renderer as? HybridFieldRenderer { hybrid.scale = managedScale; return }
+        #endif
+        (renderer as? CoreGraphicsFieldRenderer)?.scale = managedScale
+        #endif
+    }
 
     /// Pause the frame loop — display link stopped, all simulation state retained. Sticky across
     /// host visibility changes; idempotent. See ``FieldHandle/pause()`` (#605).

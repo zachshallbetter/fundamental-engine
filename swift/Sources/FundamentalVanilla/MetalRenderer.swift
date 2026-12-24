@@ -29,7 +29,10 @@ public final class MetalFieldRenderer: FieldRenderer {
     private var msaaTexture: MTLTexture?
     private var msaaSize: CGSize = .zero
     private let inflight = DispatchSemaphore(value: 2)
-    private let scale: CGFloat
+    /// The drawable scale. Settable so a `dprCap` or quality-tier change reaches a live surface.
+    public var scale: CGFloat {
+        didSet { metalLayer.contentsScale = scale }
+    }
 
     // grow-on-demand shared buffers, reused across frames
     private var circleBuffer: MTLBuffer?
@@ -346,6 +349,12 @@ public final class HybridFieldRenderer: FieldRenderer {
         guard let metal = MetalFieldRenderer(scale: scale) else { return nil }
         self.metal = metal
         self.cg = CoreGraphicsFieldRenderer(scale: scale)
+    }
+
+    /// Both surfaces take the same scale.
+    public var scale: CGFloat {
+        get { metal.scale }
+        set { metal.scale = newValue; cg.scale = newValue }
     }
 
     public func render(frame: RenderFrame) {
