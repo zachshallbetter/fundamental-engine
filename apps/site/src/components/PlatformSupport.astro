@@ -29,6 +29,8 @@ interface Dim {
   id: string;
   label: string;
   planes: { js: string[]; swift: string[]; kotlin: string[] };
+  /** symbols with no meaning on a plane, with the reason: rendered "n/a", not as a gap. */
+  notApplicable?: Partial<Record<'js' | 'swift' | 'kotlin', Record<string, string>>>;
 }
 const dim = (parityData.dimensions as Dim[]).find((d) => d.id === dimension);
 if (!dim) {
@@ -56,6 +58,9 @@ if (!support.js && !support.swift && !support.kotlin) {
   );
 }
 
+// A capability with no meaning on a plane (a CSS class toggle on a native view) is "n/a", not a gap.
+const na = (plane: 'js' | 'swift' | 'kotlin') => dim.notApplicable?.[plane]?.[symbol];
+
 const PLANES = [
   { key: 'js' as const, label: 'JS' },
   { key: 'swift' as const, label: 'Swift' },
@@ -68,9 +73,9 @@ const PLANES = [
     PLANES.map((p) => (
       <span
         class={`parity-chip ${support[p.key] ? 'parity-yes' : 'parity-no'}`}
-        title={`${p.label}: ${support[p.key] ? 'supported' : 'not supported'} (${dim.label})`}
+        title={`${p.label}: ${support[p.key] ? 'supported' : (na(p.key) ? `not applicable: ${na(p.key)}` : 'not supported')} (${dim.label})`}
       >
-        {p.label} {support[p.key] ? '✓' : '—'}
+        {p.label} {support[p.key] ? '✓' : na(p.key) ? 'n/a' : '—'}
       </span>
     ))
   }
