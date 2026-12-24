@@ -653,6 +653,16 @@ public final class CoreGraphicsFieldRenderer: FieldRenderer {
         surface.contentsScale = scale
     }
 
+    /// The backing-store scale. Settable so a `dprCap` or quality-tier change reaches a live surface.
+    public var scale: CGFloat {
+        get { surface.contentsScale }
+        set {
+            guard surface.contentsScale != newValue else { return }
+            surface.contentsScale = newValue
+            surface.setNeedsDisplay()
+        }
+    }
+
     public func render(frame: RenderFrame) {
         surface.frameData = frame
         let size = CGSize(width: CGFloat(frame.volume.width), height: CGFloat(frame.volume.height))

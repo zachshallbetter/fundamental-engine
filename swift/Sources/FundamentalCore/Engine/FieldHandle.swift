@@ -118,10 +118,11 @@ public struct FieldOptions {
     /// Canvas background clear colour (hex) — the renderer clears to it each frame. `nil` = transparent.
     /// Mirrors JS `setBackground`. Only affects Metal/CG renderers that honour this option.
     public var background: String?
-    /// Device-pixel-ratio cap — passed to Metal's `contentsScale`. Default `nil` = no cap.
-    /// Mirrors JS `setDprCap`.
+    /// Device-pixel-ratio cap: a ceiling on the scale of the managed render surfaces. Default `nil` =
+    /// no cap. Mirrors JS `setDprCap`. See ``effectiveSurfaceScale(hostScale:dprCap:qualityTier:)``.
     public var dprCap: Float?
-    /// Quality tier 0–3 (0 = full, 3 = paused). Read by the platform scheduler. Mirrors JS `setQualityTier`.
+    /// Quality tier 0–3 (0 = full). Each tier above 0 lowers the surface-scale ceiling further.
+    /// Mirrors JS `setQualityTier`.
     public var qualityTier: Int
     /// FIRST-CLASS IDENTITY resolver (JS #884): derive a ``FieldBodyIdentity`` for a scanned body from its
     /// backing view. Return `nil` to fall through to the deterministic default (a monotonic `body-N`).
