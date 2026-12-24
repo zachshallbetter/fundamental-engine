@@ -82,7 +82,7 @@ export interface FieldHost extends MinimalFieldHost {
   hidden?(): boolean;
   /** an offscreen canvas for the heatmap buffer. Absent ⇒ any drawing mode that needs it throws a clear error; signals-first (`render: 'none'`) never calls it. */
   createCanvas?(): HTMLCanvasElement;
-  /** subscribe to viewport-resize; returns an unsubscribe. Absent ⇒ the field never re-reads its viewport on resize. */
+  /** subscribe to viewport-resize; returns an unsubscribe. Each call re-reads the viewport and sizes the surfaces at once; a change that needs a new swarm rebuilds it once the calls stop. Absent ⇒ the field never re-reads its viewport on resize. */
   onResize?(cb: () => void): () => void;
   /** subscribe to scroll; returns an unsubscribe. Absent ⇒ no scroll-driven readouts. */
   onScroll?(cb: () => void): () => void;

@@ -17,7 +17,6 @@ changes.
 | #1207 | `reaction: true` not deterministic across repeated runs in one process | PR #1208 identifies construction-time clock origin as the mechanism; the original shared-probe explanation was a hypothesis | Fix PR #1208 conflicts; inspect its shared merge base, preserve repeated-run regression coverage, reconcile newer main changes, and re-run gates under #1274 |
 | #1176 | parity `force-tokens` counts registration, not reachability | issue; Kotlin `warp` case | Kotlin fix #1175 conflicts; recover with public pairing-path tests under #1274, then address the broader reachability gate |
 | M5 | `<field-root>` runs up to three rAF loops (platform runtime, engine, pattern drive) interleaving writes and layout reads in one frame | `elements/src/platform-runtime.ts`, `field.ts` measure/movers/threads, `dom/src/apply-recipe.ts` | consolidate onto the six-phase scheduler or order reads before writes |
-| — | width-changing resizes (window drag) still rebuild per event | `field.ts` `resize()` | debounce the rebuild while keeping surface sizing synchronous |
 | — | `cargo fmt --check` fails on `rust/crates/fundamental-core/examples/cms.rs` | pre-existing; not run in CI | `cargo fmt`, then consider adding fmt to `rust.yml` |
 
 ## Repository state
