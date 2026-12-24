@@ -12,7 +12,10 @@ export interface ElementOffset {
   vy: number;
 }
 
-/** Integrate an element's offset under a net force (element mass + damping, §22.4). */
+/**
+ * Integrate an element's offset under a net force (element mass + damping, §22.4). The offset stays
+ * within `maxOffset` of home; one already further out (a warp put it there) may only come closer.
+ */
 export function integrateOffset(
   o: ElementOffset,
   fx: number,
@@ -22,14 +25,15 @@ export function integrateOffset(
   maxOffset = 80
 ): void {
   const m = mEl > 0 ? mEl : 1;
+  const leash = Math.max(maxOffset, Math.hypot(o.x, o.y));
   o.vx = (o.vx + fx / m) * friction;
   o.vy = (o.vy + fy / m) * friction;
   o.x += o.vx;
   o.y += o.vy;
   const d = Math.hypot(o.x, o.y);
-  if (d > maxOffset) {
-    o.x = (o.x / d) * maxOffset;
-    o.y = (o.y / d) * maxOffset;
+  if (d > leash) {
+    o.x = (o.x / d) * leash;
+    o.y = (o.y / d) * leash;
   }
 }
 

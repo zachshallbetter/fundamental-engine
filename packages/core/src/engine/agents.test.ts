@@ -23,6 +23,15 @@ test('offset is clamped to maxOffset', () => {
   assert.ok(Math.hypot(o.x, o.y) <= 80 + 1e-6);
 });
 
+test('an offset already past maxOffset may come closer but not go further', () => {
+  const o: ElementOffset = { x: 300, y: 0, vx: 0, vy: 0 };
+  integrateOffset(o, 10, 0, 1);
+  assert.ok(Math.abs(o.x - 300) < 1e-9, 'a push outward is held');
+  o.vx = 0;
+  integrateOffset(o, -10, 0, 1);
+  assert.ok(Math.abs(o.x - 291) < 1e-9, 'a pull home is not');
+});
+
 test('anchorForce pulls back toward home', () => {
   assert.deepEqual(anchorForce({ x: 100, y: -50, vx: 0, vy: 0 }, 0.02), { x: -2, y: 1 });
 });

@@ -898,6 +898,9 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
   let movers: {
     el: HTMLElement;
     o: ElementOffset;
+    /** the translation last written to the element, or null before the first write. Its measured box
+     *  includes this, so the layout slot is the measured centre minus it. */
+    shift: Vec2 | null;
     mEl: number;
     layout: boolean;
     /** opted into element capture via `data-dock` (§22.3). */
@@ -1297,9 +1300,9 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
         // otherwise it would hold the OLD generation's object and `undockFrom` (supernova release)
         // on the new body would never release it.
         const docked = prev.docked ? (bodyRemap?.get(prev.docked) ?? prev.docked) : null;
-        return { el, o: prev.o, mEl, layout, dockable, dock: prev.dock, docked, warpable, warpCool: prev.warpCool };
+        return { el, o: prev.o, shift: prev.shift, mEl, layout, dockable, dock: prev.dock, docked, warpable, warpCool: prev.warpCool };
       }
-      return { el, o: { x: 0, y: 0, vx: 0, vy: 0 } as ElementOffset, mEl, layout, dockable, dock: { dock: 0 }, docked: null, warpable, warpCool: 0 };
+      return { el, o: { x: 0, y: 0, vx: 0, vy: 0 } as ElementOffset, shift: null, mEl, layout, dockable, dock: { dock: 0 }, docked: null, warpable, warpCool: 0 };
     });
     eventEls = [...host.root.querySelectorAll('[data-on]')].map((node) => {
       const el = node as HTMLElement;
@@ -1594,12 +1597,14 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
       }
       const cx = centers[i]!.x;
       const cy = centers[i]!.y;
+      // the layout-slot centre (home).
+      const home = { x: cx - (mv.shift?.x ?? 0), y: cy - (mv.shift?.y ?? 0) };
       // docked: collapse toward the sink core and hold there, skipping force integration (§22.3).
       if (mv.docked) {
-        const home = { x: cx - mv.o.x, y: cy - mv.o.y };
         mv.dock.dock = stepDock(mv.dock.dock, 1);
         const tf = dockTransform(home, mv.o, { x: mv.docked.cx, y: mv.docked.cy }, mv.dock.dock);
         mv.el.style.transform = `translate(${tf.tx.toFixed(2)}px, ${tf.ty.toFixed(2)}px) scale(${tf.scale.toFixed(3)})`;
+        mv.shift = { x: tf.tx, y: tf.ty };
         mv.el.style.opacity = tf.opacity.toFixed(3);
         if (mv.dock.dock >= 1 && mv.el.getAttribute('aria-hidden') !== 'true') {
           mv.el.setAttribute('aria-hidden', 'true');
@@ -1638,10 +1643,9 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
         fx += rep.x + press.x;
         fy += rep.y + press.y;
       }
-      // the layout-slot centre (home), captured before integration mutates the offset.
-      const home = { x: cx - mv.o.x, y: cy - mv.o.y };
       integrateOffset(mv.o, fx, fy, mv.mEl, 0.9);
       mv.el.style.transform = `translate(${mv.o.x.toFixed(2)}px, ${mv.o.y.toFixed(2)}px)`;
+      mv.shift = { x: mv.o.x, y: mv.o.y };
       // element capture (§22.3): a [data-dock] mover that lands inside a sink's radius docks. Test
       // against the post-integration centre (home + new offset); never let a body dock into itself.
       if (mv.dockable) {
@@ -1669,6 +1673,7 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
           mv.o.vx = 0;
           mv.o.vy = 0;
           mv.el.style.transform = `translate(${mv.o.x.toFixed(2)}px, ${mv.o.y.toFixed(2)}px)`;
+          mv.shift = { x: mv.o.x, y: mv.o.y };
           mv.warpCool = 45;
           fireCaptureEvent(mv.el, 'relocated', { from: throat.el });
         }
@@ -4432,6 +4437,11 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
           mv.el.style.opacity = '';
           if (mv.el.getAttribute('aria-hidden') === 'true') mv.el.removeAttribute('aria-hidden');
           mv.el.removeAttribute('inert');
+        }
+        // hand every moved element back to its layout slot; a later field measures from there.
+        if (mv.shift) {
+          mv.shift = null;
+          mv.el.style.transform = '';
         }
       }
       // remove any DOM nodes emitted by element-emit bodies (§22.3), so teardown leaves no clones.
