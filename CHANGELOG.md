@@ -37,6 +37,10 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 ### Fixed
 
+- **Swift: circular carrier waves draw as closed, visible rings.** Each ring was left open on its right side and
+  stroked at about a fifth of the JS strength, with no glow. The rings, their glow and the shimmer riding them
+  now use the JS strokes, fill and opacities. In both JS and Swift a ring has 360 points instead of 79, so the
+  ripples of the outer waves no longer show corners. Linear waves are unchanged.
 - **Swift: the CoreGraphics dots pass draws each sprite on its own.** It batched every sprite of one colour into a single path, which CoreGraphics resolves far more slowly than separate fills once sprites overlap at a well, and overlapping glows of one colour did not add up as they do in JS. This path is used without Metal, for a custom particle shape and for `.flow`.
 - **Swift: circular waves draw on a device with Metal.** Metal has only the linear carrier waves and always owned that layer, so `waveStyle: .circular` drew straight waves. CoreGraphics now draws them.
 - **Swift: `strength` now sets a body's source mass.** `gravity` and `charge` read `Body.M`, which defaulted to 1 and which nothing set, so every body pulled as if its strength were 1. `M` now follows `strength`, as in JS, until it is set explicitly. **Behaviour change:** a Swift `gravity` or `charge` body with a strength other than 1 pulls in proportion to it. (#1424)

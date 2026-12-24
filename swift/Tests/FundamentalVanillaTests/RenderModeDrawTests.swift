@@ -111,6 +111,27 @@ struct RenderModeDrawTests {
         #expect(f.rgba(30, 22).w > 0 && arrows.rgba(30, 22).w > 0)
     }
 
+    @Test("a circular wave is one closed curve, drawn on its ripples")
+    func ring() throws {
+        var wave = buildWaves(palette: [RGB(255, 255, 255)])[4] // the front wave, eleven ripples round
+        wave.baseFrac = 0.7
+        wave.amp = 14
+        var f = RenderFrame(particles: [], bodies: [], accent: RGB(0, 200, 0), mode: .none_, projection: FlatProjection(),
+                            volume: FieldVolume(width: Float(W), height: Float(H), depth: 0), waves: [wave])
+        f.waveStyle = .circular
+        let img = try draw(f)
+        // the brightest pixel at each point of the true curve, the seam at θ = 0 included
+        let line = (0..<720).map { k -> Float in
+            let theta = Float(k) / 720 * 2 * .pi
+            let r = waveRAt(wave, theta: theta, time: 0, maxRadius: Float(H) * 0.48)
+            let x = Int(Float(W) / 2 + cos(theta) * r), y = Int(Float(H) / 2 + sin(theta) * r)
+            return [(0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)].map { img.rgba(x + $0.0, y + $0.1).w }.max()!
+        }
+        let typical = line.sorted()[360]
+        #expect(line.min()! > typical * 0.5, "dimmest \(line.min()!) at step \(line.firstIndex(of: line.min()!)!) of 720, typical \(typical)")
+        #expect(typical > 0.3 * 255, "the crisp stroke's own alpha is 0.52")
+    }
+
     @Test("a frame's ramp and vignette centre reach the dots")
     func ramp() throws {
         var f = frame(.dots, [Particle(position: Vec3(120, 64, 0), size: 4)])

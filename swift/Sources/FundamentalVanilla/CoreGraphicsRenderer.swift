@@ -411,37 +411,36 @@ public final class FieldSurfaceLayer: CALayer {
         if frame.waveStyle == .circular {
             let center = frame.waveCenter ?? Vec3(W / 2, H / 2, 0)
             let maxRadius = min(W, H) * 0.48
-            for w in frame.waves {
-                stroke(ctx, w.color, 0.05 + w.depth * 0.1)
-                var first = true
-                var theta: Float = 0
-                let thetaStep: Float = 0.08
-                while theta <= 2 * .pi + 0.01 {
-                    let r = waveRAt(w, theta: theta, time: frame.time, maxRadius: maxRadius)
-                    let x = center.x + cos(theta) * r
-                    let y = center.y + sin(theta) * r
-                    if first {
-                        ctx.move(to: CGPoint(x: CGFloat(x), y: CGFloat(y)))
-                        first = false
-                    } else {
-                        ctx.addLine(to: CGPoint(x: CGFloat(x), y: CGFloat(y)))
-                    }
-                    theta += thetaStep
-                }
+            let c = CGPoint(x: CGFloat(center.x), y: CGFloat(center.y))
+            let rings = frame.waves.map { ring($0, center: center, time: frame.time, maxRadius: maxRadius) }
+            drawRingGlow(frame, rings, center: center, maxRadius: maxRadius, in: ctx)
+            ctx.setBlendMode(.plusLighter)
+            defer { ctx.setBlendMode(.normal) }
+            for (w, path) in zip(frame.waves, rings) {
+                stroke(ctx, w.color, 0.05 + w.depth * 0.04, width: 5)
+                ctx.addPath(path)
+                ctx.strokePath()
+                stroke(ctx, w.color, 0.3 + w.depth * 0.22, width: 1.2)
+                ctx.addPath(path)
                 ctx.strokePath()
             }
 
             // the bound shimmer riding the circular lines
-            for b in frame.bound {
+            for (i, b) in frame.bound.enumerated() {
                 guard frame.waves.indices.contains(b.wi) else { continue }
                 let w = frame.waves[b.wi]
                 let theta = b.progress * 2 * .pi
                 let r = waveRAt(w, theta: theta, time: frame.time, maxRadius: maxRadius) + b.phase * 32
-                let x = center.x + cos(theta) * r
-                let y = center.y + sin(theta) * r
-                fill(ctx, w.color, b.glow ? 0.5 : 0.25)
+                let x = CGFloat(center.x + cos(theta) * r), y = CGFloat(center.y + sin(theta) * r)
+                let twinkle: Float = b.glow ? 0.6 + 0.4 * sin(frame.time * 2.2 + Float(i)) : 0.85
+                if b.glow {
+                    let halo = CGFloat(b.size) + 2.5
+                    fill(ctx, w.color, 0.16 * twinkle)
+                    ctx.fillEllipse(in: CGRect(x: x - halo, y: y - halo, width: halo * 2, height: halo * 2))
+                }
                 let radius = CGFloat(b.size)
-                ctx.fillEllipse(in: CGRect(x: CGFloat(x) - radius, y: CGFloat(y) - radius, width: radius * 2, height: radius * 2))
+                fill(ctx, w.color, twinkle)
+                ctx.fillEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
             }
         } else {
             for w in frame.waves {
@@ -472,6 +471,48 @@ public final class FieldSurfaceLayer: CALayer {
                 ctx.fillEllipse(in: CGRect(x: CGFloat(x) - r, y: CGFloat(y) - r, width: r * 2, height: r * 2))
             }
         }
+    }
+
+    /// One circular wave as a closed curve. 360 points keep the front wave's eleven ripples smooth.
+    private func ring(_ w: Wave, center: Vec3, time: Float, maxRadius: Float) -> CGPath {
+        let path = CGMutablePath()
+        path.addLines(between: (0..<360).map { i in
+            let theta = Float(i) / 360 * 2 * .pi
+            let r = waveRAt(w, theta: theta, time: time, maxRadius: maxRadius)
+            return CGPoint(x: CGFloat(center.x + cos(theta) * r), y: CGFloat(center.y + sin(theta) * r))
+        })
+        path.closeSubpath()
+        return path
+    }
+
+    /// Each ring's glow, fading past its line. Five clipped gradients at full resolution cost more than the
+    /// rest of the frame, so they are drawn at half a pixel per point and scaled up once. The soft edge
+    /// that leaves sits under the ring's own stroke.
+    private func drawRingGlow(_ frame: RenderFrame, _ rings: [CGPath], center: Vec3, maxRadius: Float, in ctx: CGContext) {
+        let bounds = CGRect(x: 0, y: 0, width: CGFloat(frame.volume.width), height: CGFloat(frame.volume.height))
+        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        let w = Int((bounds.width / 2).rounded(.up)), h = Int((bounds.height / 2).rounded(.up))
+        guard w > 0, h > 0,
+              let small = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+        small.clear(CGRect(x: 0, y: 0, width: w, height: h))
+        small.scaleBy(x: CGFloat(w) / bounds.width, y: CGFloat(h) / bounds.height)
+        let c = CGPoint(x: CGFloat(center.x), y: CGFloat(center.y))
+        for (wave, path) in zip(frame.waves, rings) {
+            let line = wave.baseFrac * maxRadius + wave.offsetY
+            let rgb = [CGFloat(wave.color.x / 255), CGFloat(wave.color.y / 255), CGFloat(wave.color.z / 255)]
+            guard let glow = CGGradient(colorSpace: space,
+                                        colorComponents: rgb + [CGFloat(0.08 + wave.depth * 0.04)] + rgb + [0],
+                                        locations: [0, 1], count: 2) else { continue }
+            small.saveGState()
+            small.addPath(path)
+            small.clip()
+            small.drawRadialGradient(glow, startCenter: c, startRadius: CGFloat(max(0, line - wave.amp)),
+                                     endCenter: c, endRadius: CGFloat(max(0, line + wave.amp + 80)),
+                                     options: .drawsBeforeStartLocation)
+            small.restoreGState()
+        }
+        if let image = small.makeImage() { ctx.draw(image, in: bounds) }
     }
 
     // MARK: sparks (§23)
