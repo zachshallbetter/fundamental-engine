@@ -2520,8 +2520,16 @@
       "label": "Declarative body contract (the parameters an author sets on the element itself)",
       "idiom": {
         "js": "`data-*` attributes on any element, found by the DOM scan",
-        "swift": "the SwiftUI `.fieldBody(tokens:…)` view modifier",
+        "swift": "the SwiftUI `.fieldBody(tokens:…)` view modifier, or the properties of a native view's `Body`",
         "kotlin": "the Compose `Modifier.fieldBody(tokens, …)` modifier"
+      },
+      "notApplicable": {
+        "swift": {
+          "class": "toggles a CSS class on the element; a native view has no class list",
+          "opsz": "drives the CSS optical-size font axis; set the font on the native view",
+          "fmin": "lower bound of the CSS font-weight axis mapping; set the font on the native view",
+          "fmax": "upper bound of the CSS font-weight axis mapping; set the font on the native view"
+        }
       },
       "union": [
         "absorb",
@@ -2569,7 +2577,7 @@
       ],
       "counts": {
         "js": 42,
-        "swift": 4,
+        "swift": 20,
         "kotlin": 4
       },
       "planes": {
@@ -2618,10 +2626,26 @@
           "when"
         ],
         "swift": [
+          "absorb",
+          "angle",
+          "cap",
+          "color",
           "feedback",
+          "hot",
+          "life",
+          "max",
+          "pair",
+          "potential",
           "range",
+          "scale",
+          "screen-min",
+          "shaped",
+          "spin",
           "strength",
-          "tokens"
+          "target",
+          "tokens",
+          "twist",
+          "when"
         ],
         "kotlin": [
           "range",
@@ -2634,7 +2658,7 @@
         {
           "symbol": "absorb",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2646,7 +2670,7 @@
         {
           "symbol": "angle",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2670,7 +2694,7 @@
         {
           "symbol": "cap",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2688,7 +2712,7 @@
         {
           "symbol": "color",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2730,7 +2754,7 @@
         {
           "symbol": "hot",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2748,13 +2772,13 @@
         {
           "symbol": "life",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "max",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2778,13 +2802,13 @@
         {
           "symbol": "pair",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "potential",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2814,19 +2838,19 @@
         {
           "symbol": "scale",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "screen-min",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "shaped",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2844,7 +2868,7 @@
         {
           "symbol": "spin",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": true
         },
         {
@@ -2856,7 +2880,7 @@
         {
           "symbol": "target",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2868,7 +2892,7 @@
         {
           "symbol": "twist",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2880,7 +2904,7 @@
         {
           "symbol": "when",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         }
       ]

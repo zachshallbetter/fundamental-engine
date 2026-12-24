@@ -130,8 +130,6 @@ public final class Body {
     /// the sign: ≥ 0 (default) moves matter DOWN the potential, < 0 moves it up. Only read by
     /// `relief`. An optional stored property, so every existing `Body(...)` call site is unchanged.
     public var potential: String?
-    public var fmin: Float
-    public var fmax: Float
 
     // Warp / wormhole (§22.3)
     public var pairTag: String?
@@ -181,8 +179,6 @@ public final class Body {
         when: String = "",
         feedback: Bool = false,
         shaped: Bool = false,
-        fmin: Float = 0,
-        fmax: Float = 1,
         budgeted: Bool = false,
         box: Box = Box(center: .zero, halfExtents: .zero),
         M: Float = 1
@@ -197,8 +193,6 @@ public final class Body {
         self.when = when
         self.feedback = feedback
         self.shaped = shaped
-        self.fmin = fmin
-        self.fmax = fmax
         self.budgeted = budgeted
         self.box = box
         self.M = M

@@ -45,7 +45,7 @@
  * Lives in scripts/ (plain JS, node:fs) alongside the other generators; the ports are parsed as text,
  * so nothing here compiles Swift/Kotlin — a grep/parse of the public surface is the v1 contract (§11).
  */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -315,6 +315,97 @@ function kotlinBodySpec() {
 function swiftDeclarativeBody() {
   return paramNames(parenBlockAfter(swiftUiViewSrc, 'func fieldBody('));
 }
+
+// ── Swift's NATIVE body surface (#1422) ─────────────────────────────────────────────────────────
+//
+// `.fieldBody(...)` is one of two ways a Swift author declares a body. The other is the native one:
+// a UIKit / AppKit / RealityKit view carries a `Body`, and the author sets its public properties
+// (directly, or through UIKit's `BodyOptions`). Reading only the SwiftUI modifier reported 38 of 42
+// attributes missing when Swift implements 16 of them — the same class of extraction bug Phase 3
+// fixed: a column produced by something narrower than the plane's real surface.
+//
+// Three rules keep the wider read honest:
+//   1. NAMES ARE ALIASED, Swift only. `absorbR` is `data-absorb`; `heading` is `data-angle`.
+//   2. A NAME COUNTS ONLY IF THE ENGINE READS IT. `Body` declares members nothing consumes
+//      (`budgeted`, `pairTag`); a declaration-only parse would report support the engine does not
+//      have (#1176). A read is a `.name` access that is not a plain assignment target, anywhere in
+//      the core or the vanilla engine — NOT in `Hosts/`, which only forward options into a `Body`.
+//   3. ONLY THE SHARED VOCABULARY IS ADMITTED. `Body` is also the runtime record (`box`, `accreted`,
+//      `attn`, …), so its members are kept only when they carry a concept another plane's declarative
+//      surface already names. A Swift-only authoring property on `Body` is therefore not listed here;
+//      a Swift-only `.fieldBody` parameter still is.
+
+/** Swift native spelling → the shared concept id. Naming-lane collapse only; never a support claim. */
+const SWIFT_NATIVE_BODY_ALIASES = {
+  absorbR: 'absorb',       // `data-absorb`
+  capacity: 'max',         // `data-max`
+  heading: 'angle',        // `data-angle`, held as a unit vector
+  tint: 'color',           // `data-color`
+  sourceCap: 'cap',        // `data-cap`
+  warpScale: 'scale',      // `data-scale`
+  pairBody: 'pair',        // `data-pair`, held resolved
+  targets: 'target',       // `data-target`
+  screenMin: 'screen-min', // `data-screen-min`
+  isEngaged: 'hot',        // `data-hot`
+  budgeted: 'budget',      // `data-budget` — declared, and counted only once the engine reads it
+  pairTag: 'pair',         // `data-pair` as authored; `pairBody` is what the engine reads
+};
+
+const swiftTypesSrc = readIf('swift/Sources/FundamentalCore/Engine/Types.swift');
+const swiftUiKitHostSrc = readIf('swift/Sources/FundamentalVanilla/Hosts/UIKitFieldHost.swift');
+
+/** Every Swift source the engine runs: the core and the vanilla engine, minus the hosts. */
+function swiftEngineSources() {
+  const out = [];
+  const walk = (dir) => {
+    const abs = resolve(root, dir);
+    if (!existsSync(abs)) return;
+    for (const e of readdirSync(abs, { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) { if (e.name !== 'Hosts') walk(rel); }
+      else if (e.name.endsWith('.swift')) out.push(read(rel));
+    }
+  };
+  walk('swift/Sources/FundamentalCore');
+  walk('swift/Sources/FundamentalVanilla');
+  return out;
+}
+
+/** True when some engine source READS `.name`: a member access that is not a plain `=` target. */
+export function swiftEngineReads(name, sources) {
+  const re = new RegExp(`\\.${name}\\b(?!\\s*=(?!=))`);
+  return sources.some((src) => re.test(src));
+}
+
+/** `public var` members of the native body types, as the concepts the engine actually reads. */
+function swiftNativeBody(vocabulary) {
+  const names = new Set();
+  const collect = (block) => {
+    for (const m of block.matchAll(/\bpublic\s+(?:weak\s+)?var\s+([a-zA-Z]\w*)\s*:/g)) names.add(m[1]);
+  };
+  collect(blockAfter(swiftTypesSrc, 'public final class Body'));
+  collect(blockAfter(swiftUiKitHostSrc, 'public struct BodyOptions'));
+  const sources = swiftEngineSources();
+  const set = new Set();
+  for (const name of names) {
+    const concept = SWIFT_NATIVE_BODY_ALIASES[name] ?? bodyConcept(name);
+    if (vocabulary.has(concept) && swiftEngineReads(name, sources)) set.add(concept);
+  }
+  return set;
+}
+
+/** Declarative concepts with no meaning on a plane, with the reason. Rendered as "n/a", not as a gap:
+ *  a port is not behind for lacking a CSS class toggle. Hand-written on purpose — applicability is a
+ *  judgement about the platform, not a fact the sources can state — and it can only DOWNGRADE a gap
+ *  to "n/a": an entry for a concept the plane supports is rejected below. */
+const BODY_NOT_APPLICABLE = {
+  swift: {
+    class: 'toggles a CSS class on the element; a native view has no class list',
+    opsz: 'drives the CSS optical-size font axis; set the font on the native view',
+    fmin: 'lower bound of the CSS font-weight axis mapping; set the font on the native view',
+    fmax: 'upper bound of the CSS font-weight axis mapping; set the font on the native view',
+  },
+};
 function kotlinDeclarativeBody() {
   return paramNames(parenBlockAfter(ktComposeViewSrc, 'fun Modifier.fieldBody('));
 }
@@ -751,8 +842,15 @@ function goldenForces() {
 /** A capability dimension enumerated on each plane. `union` is every symbol seen on any plane; each
  *  plane lists which it supports, plus the count. A symbol present on JS but absent on Kotlin is a
  *  documented gap; the docs render the per-plane sets into a support row. */
-function dimension(id, label, js, swift, kotlin, idiom) {
+export function dimension(id, label, js, swift, kotlin, idiom, notApplicable) {
   const union = sortedArr(new Set([...js, ...swift, ...kotlin]));
+  const sets = { js, swift, kotlin };
+  for (const [plane, reasons] of Object.entries(notApplicable ?? {})) {
+    for (const sym of Object.keys(reasons)) {
+      if (sets[plane].has(sym)) throw new Error(`parity matrix: '${sym}' is marked not applicable on ${plane} in '${id}', but ${plane} supports it. Remove the entry.`);
+      if (!union.includes(sym)) throw new Error(`parity matrix: '${sym}' is marked not applicable on ${plane} in '${id}', but no plane has it. Remove the entry.`);
+    }
+  }
   return {
     id,
     label,
@@ -760,6 +858,8 @@ function dimension(id, label, js, swift, kotlin, idiom) {
     // Descriptive only — a label the docs render beside the row; never a support claim. The ✓/✗ below
     // is always computed from the extracted symbol sets.
     ...(idiom ? { idiom } : {}),
+    // Symbols with no meaning on a plane, with the reason: "n/a", not a gap. Absent when there are none.
+    ...(notApplicable ? { notApplicable } : {}),
     union,
     counts: { js: js.size, swift: swift.size, kotlin: kotlin.size },
     planes: {
@@ -778,6 +878,12 @@ function dimension(id, label, js, swift, kotlin, idiom) {
 }
 
 export async function buildParityMatrix() {
+  const jsBody = bodyConceptSet(jsBodyAttrs());
+  const kotlinBody = bodyConceptSet(kotlinDeclarativeBody());
+  const swiftBody = new Set([
+    ...bodyConceptSet(swiftDeclarativeBody()),
+    ...swiftNativeBody(new Set([...jsBody, ...kotlinBody])),
+  ]);
   const dims = [
     dimension('field-handle-methods', 'FieldHandle methods (callable members)', jsHandleMethods(), swiftHandleMethods(), kotlinHandleMethods()),
     // Kotlin has no FieldOptions struct — it configures at `createField(...)` and through the handle's
@@ -870,14 +976,15 @@ export async function buildParityMatrix() {
     dimension(
       'declarative-body',
       'Declarative body contract (the parameters an author sets on the element itself)',
-      bodyConceptSet(jsBodyAttrs()),
-      bodyConceptSet(swiftDeclarativeBody()),
-      bodyConceptSet(kotlinDeclarativeBody()),
+      jsBody,
+      swiftBody,
+      kotlinBody,
       {
         js: '`data-*` attributes on any element, found by the DOM scan',
-        swift: 'the SwiftUI `.fieldBody(tokens:…)` view modifier',
+        swift: 'the SwiftUI `.fieldBody(tokens:…)` view modifier, or the properties of a native view\'s `Body`',
         kotlin: 'the Compose `Modifier.fieldBody(tokens, …)` modifier',
       },
+      BODY_NOT_APPLICABLE,
     ),
     dimension(
       'body-spec',

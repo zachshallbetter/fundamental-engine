@@ -259,9 +259,7 @@ open class FieldBodyView: UIView, FieldBodyProvider {
             heading: options.heading,
             when: options.when,
             feedback: options.feedback,
-            shaped: options.shaped,
-            fmin: options.fmin,
-            fmax: options.fmax
+            shaped: options.shaped
         )
         super.init(frame: frame)
         fieldBody.view = self
@@ -283,8 +281,6 @@ public struct BodyOptions {
     public var when: String    = ""
     public var feedback: Bool  = false
     public var shaped: Bool    = false
-    public var fmin: Float     = 0
-    public var fmax: Float     = 1
 
     public init() {}
 }

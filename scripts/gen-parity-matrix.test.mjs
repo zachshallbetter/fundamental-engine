@@ -4,7 +4,7 @@
 // misleading direction for it to fail (#1178). These pin the shapes that fooled it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { paramNames, stripComments } from './gen-parity-matrix.mjs';
+import { paramNames, stripComments, swiftEngineReads, dimension } from './gen-parity-matrix.mjs';
 
 const names = (block) => [...paramNames(block)].sort();
 
@@ -35,4 +35,34 @@ test("a closure's own parameter label is still excluded", () => {
 
 test('stripComments keeps the quotes so the block still reads as code', () => {
   assert.match(stripComments('val u: String = "x: y"'), /""/);
+});
+
+// ── Swift's native body surface (#1422) ─────────────────────────────────────────────────────────
+// A member counts as support only when engine source READS it. `Body` declares members nothing
+// consumes, and a declaration-only parse would publish them as capabilities the engine has.
+
+test('a member the engine reads counts', () => {
+  assert.equal(swiftEngineReads('absorbR', ['let r = b.absorbR + 6']), true);
+  assert.equal(swiftEngineReads('sourceCap', ['if let cap = b.sourceCap, cap > 0 {']), true);
+});
+
+test('a member that is only assigned does not count', () => {
+  assert.equal(swiftEngineReads('budgeted', ['self.budgeted = budgeted', 'body.budgeted  = true']), false);
+});
+
+test('a comparison is a read, not an assignment', () => {
+  assert.equal(swiftEngineReads('shaped', ['if b.shaped == true {']), true);
+});
+
+test('a longer member with the same prefix is not a read of the shorter one', () => {
+  assert.equal(swiftEngineReads('pair', ['let p = b.pairBody']), false);
+});
+
+test('not-applicable is refused for a symbol the plane supports, or that no plane has', () => {
+  const js = new Set(['class', 'range']);
+  const swift = new Set(['range']);
+  const none = new Set();
+  assert.doesNotThrow(() => dimension('d', 'D', js, swift, none, undefined, { swift: { class: 'no class list' } }));
+  assert.throws(() => dimension('d', 'D', js, swift, none, undefined, { swift: { range: 'x' } }), /supports it/);
+  assert.throws(() => dimension('d', 'D', js, swift, none, undefined, { swift: { ghost: 'x' } }), /no plane has it/);
 });
