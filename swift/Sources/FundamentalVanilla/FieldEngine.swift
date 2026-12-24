@@ -148,6 +148,12 @@ final class FieldEngine: FieldHandle {
     // Currents (§2.3) + the bound↔free reservoir (§2.4)
     private var waves: [Wave] = []
     private var bound: [BoundParticle] = []
+    /// The clock the animated DRAW paths read (thread pulses, wave travel, bound riders). It follows
+    /// `env.t` while the field may move and holds its last value while the motion budget is 0, so a
+    /// reduced-motion field draws a still scene. `env.t` itself keeps running: query timestamps read
+    /// it, and those are not motion. Matter torn off a wave by burst()/supernova is placed with this
+    /// clock too, so it starts where the wave is drawn. Mirrors the JS `animT` (field.ts).
+    private var animT: Float = 0
     private var boundTarget: Int = 0
 
     // Sparks (§23), flow focus, grids (§20.1 [C]), heatmap (H1)
@@ -319,7 +325,7 @@ final class FieldEngine: FieldHandle {
             // the blast also tears nearby bound matter off the Currents (§6.9, §2.4).
             let vol = self.host.volume
             tearBoundNear(bound: &self.bound, waves: self.waves, center: b.center, radius: 320,
-                          W: vol.width, H: vol.height, time: self.env.t) { self.env.spawn($0) }
+                          W: vol.width, H: vol.height, time: self.animT) { self.env.spawn($0) }
         }
     }
 
@@ -512,6 +518,11 @@ final class FieldEngine: FieldHandle {
         // maxMotionBudget: 0.5 field drifts at half speed). Reduced-motion always forces this to 0.
         let motion = effectiveMotion()
         env.dt = motion <= 0 ? 0 : clamp(dtRaw, 0.2, 2) * motion
+        if motion > 0 {
+            animT = env.t
+        } else if !sparks.isEmpty {
+            sparks.removeAll() // sparks in flight are motion: a held field shows none
+        }
         scrollVel = scrollVel * 0.7 + abs(host.scrollY - lastScrollY) * 0.3
         lastScrollY = host.scrollY
         env.scrollV = scrollVel
@@ -628,6 +639,15 @@ final class FieldEngine: FieldHandle {
             healWaves(store: store, bound: &bound, boundTarget: boundTarget, waves: waves,
                       W: vol.width, H: vol.height, time: env.t, rand: rng)
         }
+        // bound riders drift along their wave, one step a frame, while the field may move
+        // (the JS draw pass does the same: `p.progress += p.speed`, wrapped to 0…1).
+        if env.dt != 0 {
+            for i in bound.indices {
+                var progress = bound[i].progress + bound[i].speed
+                if progress > 1 { progress -= 1 } else if progress < 0 { progress += 1 }
+                bound[i].progress = progress
+            }
+        }
 
         // advance the scalar grids (diffuse blur / wave leapfrog / memory decay).
         for g in grids.values { g.step() }
@@ -698,7 +718,7 @@ final class FieldEngine: FieldHandle {
             renderer.render(frame: RenderFrame(
                 particles: store.particles, bodies: bodies, accent: accent,
                 mode: options.render, projection: host.projection, volume: vol,
-                time: env.t, waves: waves, waveStyle: options.waveStyle, waveCenter: resolvedCenter,
+                time: animT, waves: waves, waveStyle: options.waveStyle, waveCenter: resolvedCenter,
                 bound: bound, sparks: sparks,
                 heatmap: options.heatmap ? heatmap : nil,
                 overlays: activeOverlays(),
@@ -975,7 +995,7 @@ final class FieldEngine: FieldHandle {
         // detach nearby bound matter so the shock is actually felt (§2.4)
         let vol = host.volume
         tearBoundNear(bound: &bound, waves: waves, center: position, radius: R,
-                      W: vol.width, H: vol.height, time: env.t) { self.env.spawn($0) }
+                      W: vol.width, H: vol.height, time: animT) { self.env.spawn($0) }
         spawnSpark(at: position, power: 2, color: color) // a visible pop at the blast (§23)
     }
 
