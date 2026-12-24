@@ -1,4 +1,6 @@
+#if canImport(simd)
 import simd
+#endif
 
 // MARK: - Render style  (JS `cfg.gradientCool` … `cfg.gridWarp`, #975)
 
@@ -144,12 +146,18 @@ public func smoothed(_ p: [SIMD2<Float>], subdivisions: Int = 4) -> [SIMD2<Float
     var out = [p[0]]
     for i in 0..<(p.count - 1) {
         let a = p[max(i - 1, 0)], b = p[i], c = p[i + 1], d = p[min(i + 2, p.count - 1)]
+        let c1: SIMD2<Float> = c - a
+        let ab: SIMD2<Float> = a * 2 - b * 5
+        let cd: SIMD2<Float> = c * 4 - d
+        let c2: SIMD2<Float> = ab + cd
+        let bc: SIMD2<Float> = (b - c) * 3
+        let c3: SIMD2<Float> = bc + (d - a)
         for s in 1...subdivisions {
             let t = Float(s) / Float(subdivisions)
-            let k1 = (c - a) * t
-            let k2 = (a * 2 - b * 5 + c * 4 - d) * (t * t)
-            let k3 = (b * 3 - a - c * 3 + d) * (t * t * t)
-            out.append((b * 2 + k1 + k2 + k3) * 0.5)
+            // Horner form over the coefficients, one operator chain each to keep type-checking fast.
+            var q: SIMD2<Float> = c3 * t + c2
+            q = q * t + c1
+            out.append(b + q * (t * 0.5))
         }
     }
     return out

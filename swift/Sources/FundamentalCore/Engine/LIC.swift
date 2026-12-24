@@ -1,4 +1,7 @@
+import Foundation
+#if canImport(simd)
 import simd
+#endif
 
 // MARK: - LIC: the field as texture  (JS engine/lic.ts, #671)
 //

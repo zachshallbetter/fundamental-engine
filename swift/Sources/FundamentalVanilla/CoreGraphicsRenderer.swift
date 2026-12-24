@@ -329,7 +329,10 @@ public final class FieldSurfaceLayer: CALayer {
             let radial = radialVelocity(position: at, velocity: SIMD2(p.velocity.x, p.velocity.y), observer: observer)
             let s = redshiftShift(doppler: dopplerShift(radial, c: frame.style.velocityCap), well: well)
             let zk = recession(p, frame), (x, y) = frame.projection.project(p.position)
-            disc(ctx, x, y, (p.size + abs(s) * 1.6) * zk, redshiftRGB(s), (0.4 + 0.45 * abs(s)) * zk)
+            let mag: Float = abs(s)
+            let size: Float = (p.size + mag * 1.6) * zk
+            let alpha: Float = (0.4 + 0.45 * mag) * zk
+            disc(ctx, x, y, size, redshiftRGB(s), alpha)
         }
     }
 
@@ -340,7 +343,9 @@ public final class FieldSurfaceLayer: CALayer {
         for p in frame.particles where p.cap == nil {
             let t = blackbodyT(velocity: SIMD2(p.velocity.x, p.velocity.y), heat: p.heat, c: frame.style.velocityCap)
             let zk = recession(p, frame), (x, y) = frame.projection.project(p.position)
-            let rgb = blackbodyRGB(t), size = (p.size + t * 2.2) * zk, alpha = (0.16 + 0.84 * t) * zk
+            let rgb = blackbodyRGB(t)
+            let size: Float = (p.size + t * 2.2) * zk
+            let alpha: Float = (0.16 + 0.84 * t) * zk
             disc(ctx, x, y, size + 1.4 + t * 2, rgb, 0.14 * alpha)
             disc(ctx, x, y, size, rgb, alpha)
         }
@@ -349,14 +354,17 @@ public final class FieldSurfaceLayer: CALayer {
     /// The z lane in perspective. Drawn far to near without adding light, so near matter covers far.
     /// This mode is its own projection, so the host's is not applied.
     private func drawDepth(_ frame: RenderFrame, in ctx: CGContext) {
-        let W = frame.volume.width, H = frame.volume.height, depth = frame.volume.depth
+        let cx: Float = frame.volume.width / 2, cy: Float = frame.volume.height / 2, depth = frame.volume.depth
         for p in frame.particles.filter({ $0.cap == nil }).sorted(by: { abs($0.position.z) > abs($1.position.z) }) {
             let z = p.position.z, zn = depth > 0 ? min(abs(z) / depth, 1) : 0
             let scale = depthScale(z: z, focal: frame.style.depthFocal)
-            let x = W / 2 + (p.position.x - W / 2) * scale, y = H / 2 + (p.position.y - H / 2) * scale
+            let x: Float = cx + (p.position.x - cx) * scale
+            let y: Float = cy + (p.position.y - cy) * scale
             let rs = particleRS(x, y, frame), rgb = particleColor(p, frame, rs: rs)
-            let size = (p.size * (1 - 0.4 * rs) + p.heat * 2) * scale
-            let alpha = clamp((0.82 - 0.22 * rs + p.heat * 0.45) * depthAlpha(zn), 0, 1)
+            let shrink: Float = 1 - 0.4 * rs
+            let size: Float = (p.size * shrink + p.heat * 2) * scale
+            let opacity: Float = 0.82 - 0.22 * rs + p.heat * 0.45
+            let alpha: Float = clamp(opacity * depthAlpha(zn), 0, 1)
             disc(ctx, x, y, size + 1.2 + depthBlurRadius(zn), rgb, 0.12 * alpha)
             disc(ctx, x, y, size, rgb, alpha)
         }
