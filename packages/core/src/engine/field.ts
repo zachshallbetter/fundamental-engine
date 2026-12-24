@@ -149,6 +149,8 @@ const FOCUS_MUL_MAX = 2;
 /** A height-only resize within this many CSS px of the built viewport keeps the swarm (the mobile URL
  *  bar's show/hide delta is ~50–140px); see `resize()` in createField. */
 const SOFT_RESIZE_PX = 160;
+/** How long the viewport must hold still after a host resize event before the swarm is rebuilt for it. */
+const RESIZE_REBUILD_MS = 150;
 
 /**
  * `canvas` is the surface matter is drawn on. A field that never draws (`render: 'none'`, the
@@ -1866,8 +1868,19 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
   // any width change, or a larger height change, rebuilds exactly as before.
   let builtW = -1;
   let builtH = -1;
+  // A window drag fires `resize` on every step with a new width, and a rebuild reseeds the whole
+  // swarm and re-scans the DOM, so the field flashed and re-scanned for the length of the drag. A
+  // resize that comes from the host event (`defer`) sizes everything at once but keeps the swarm,
+  // and the rebuild runs once, RESIZE_REBUILD_MS after the last event.
+  // A field built for an empty viewport (a 0x0 mount) has no swarm to keep, so its first real size
+  // rebuilds at once.
+  let rebuildTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelRebuild = (): void => {
+    if (rebuildTimer !== null) clearTimeout(rebuildTimer);
+    rebuildTimer = null;
+  };
 
-  function resize(): void {
+  function resize(defer = false): void {
     const vp = host.viewport();
     W = vp.width;
     H = vp.height;
@@ -1888,19 +1901,28 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
       if (!heatmap) heatmap = new Heatmap(W, H);
       else heatmap.resize(W, H);
     }
-    if (H > 0 && W === builtW && builtH >= 0 && Math.abs(H - builtH) <= SOFT_RESIZE_PX) {
-      // soft resize: keep the swarm. Fold matter a shrink left below the floor back into the field
-      // now (the integrator's own wrap only runs while the field moves — never under reduced motion);
-      // agents clamp, matching the integrator's bounce. Bodies keep their elements, so re-measure
-      // instead of re-scanning the DOM.
+    const soft = H > 0 && W === builtW && builtH >= 0 && Math.abs(H - builtH) <= SOFT_RESIZE_PX;
+    if (soft || (defer && builtW > 0 && builtH > 0 && W > 0 && H > 0)) {
+      // soft or deferred resize: keep the swarm. Fold matter a shrink left outside the field back
+      // into it now (the integrator's own wrap only runs while the field moves — never under reduced
+      // motion); agents clamp, matching the integrator's bounce. Bodies keep their elements, so
+      // re-measure instead of re-scanning the DOM.
       for (const p of store.particles) {
-        if (p.y <= H) continue;
-        if (p.report === undefined) p.y %= H;
-        else p.y = H;
+        if (p.y > H) p.y = p.report === undefined ? p.y % H : H;
+        if (p.x > W) p.x = p.report === undefined ? p.x % W : W;
       }
       if (bodies.length && measureBodies(bodies, W, H, originX, originY, (host as FieldHost & MorphTargetHost).resolveMorphTarget)) pruneDetachedBodies();
+      cancelRebuild(); // back inside the built viewport, or a newer event restarts the wait
+      if (!soft) {
+        rebuildTimer = setTimeout(() => {
+          rebuildTimer = null;
+          if (!destroyed) resize();
+        }, RESIZE_REBUILD_MS);
+        (rebuildTimer as { unref?: () => void }).unref?.(); // never hold a Node process open
+      }
       return;
     }
+    cancelRebuild();
     builtW = W;
     builtH = H;
     build();
@@ -3502,7 +3524,7 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
   };
   if (!(host.hidden?.() ?? false)) startIdleTimer();
 
-  const onResize = (): void => resize();
+  const onResize = (): void => resize(true);
   resize();
   // A field created with an overlay reading ALREADY set (`overlay: 'grid'`, or `<field-root overlay=…>`
   // at mount) resolves its overlay surface now, so the lazily-provided canvas is created at boot rather
@@ -4385,6 +4407,7 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
       host.cancelRaf(raf);
       raf = 0;
       stopIdleTimer();
+      cancelRebuild();
       for (const off of teardowns) off(); // release every host event subscription
       bodyObserver?.disconnect(); // and the geometry observers (#689)
       bodyObserver = null;
