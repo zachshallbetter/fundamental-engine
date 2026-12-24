@@ -158,20 +158,27 @@ public final class MetalFieldRenderer: FieldRenderer {
     }
 
     private func particleColor(_ p: Particle, _ frame: RenderFrame, rs: Float) -> RGB {
-        particleTint(rs: rs, heat: p.heat, accent: frame.accent, stain: p.color.map(hexToRgb))
+        particleTint(rs: rs, heat: p.heat, accent: frame.accent, stain: p.color.map(hexToRgb),
+                     cool: frame.style.cool, warm: frame.style.warm)
     }
 
     /// The `rs` of a projected particle — normalized dist² from the swarm's thermal
     /// anchor (W/2, 0.4·H), shared with the sprite math (core `particleRS`).
     private func particleRS(_ x: Float, _ y: Float, _ frame: RenderFrame) -> Float {
-        FundamentalCore.particleRS(x: x, y: y, width: frame.volume.width, height: frame.volume.height)
+        FundamentalCore.particleRS(x: x, y: y, width: frame.volume.width, height: frame.volume.height,
+                                   center: frame.style.heatCenter)
     }
+
+    /// Set by the hybrid when CoreGraphics draws the waves, shimmer and sparks.
+    var skipAmbient = false
 
     private func assemble(_ frame: RenderFrame) {
         circles.removeAll(keepingCapacity: true)
         lines.removeAll(keepingCapacity: true)
         let W = frame.volume.width
         let H = frame.volume.height
+
+        if skipAmbient { return assembleMatter(frame) }
 
         // carrier waves (§2.3) + the bound shimmer
         for w in frame.waves {
@@ -195,9 +202,18 @@ public final class MetalFieldRenderer: FieldRenderer {
             pushCircle(x, y, b.size, w.color, b.glow ? 0.5 : 0.25)
         }
 
-        // matter
+        assembleMatter(frame)
+
+        // sparks (§23)
+        for s in frame.sparks {
+            let (x, y) = frame.projection.project(s.position)
+            pushCircle(x, y, 0.8 + s.life * 1.6, s.color, s.life * 0.9)
+        }
+    }
+
+    private func assembleMatter(_ frame: RenderFrame) {
         switch frame.mode {
-        case .dots, .metaballs, .voronoi, .streamlines, .none_:
+        case .dots, .metaballs, .voronoi, .streamlines, .none_, .flow, .lic, .knockout, .depth, .blackbody, .redshift:
             // dots is Metal's matter; the other modes keep their CG drawing (hybrid) and
             // Metal contributes only ambient layers for them.
             if frame.mode == .dots { pushDots(frame) }
@@ -222,12 +238,6 @@ public final class MetalFieldRenderer: FieldRenderer {
                 pushLine(x1, y1, x2, y2, frame.accent, seg.alpha)
             }
             pushDots(frame)
-        }
-
-        // sparks (§23)
-        for s in frame.sparks {
-            let (x, y) = frame.projection.project(s.position)
-            pushCircle(x, y, 0.8 + s.life * 1.6, s.color, s.life * 0.9)
         }
     }
 
@@ -337,8 +347,8 @@ public final class MetalFieldRenderer: FieldRenderer {
 // MARK: - HybridFieldRenderer
 //
 // Metal underneath for the hot layers, CoreGraphics on top for the diagnostic readings
-// (and for the matter modes Metal doesn't cover — metaballs / voronoi / streamlines stay
-// CG). The CG layer's ambient/matter passes are switched off exactly when Metal covers
+// (and for the matter modes Metal doesn't cover: every mode but dots, trails and links
+// stays CG). The CG layer's ambient/matter passes are switched off exactly when Metal covers
 // them, so nothing draws twice.
 
 public final class HybridFieldRenderer: FieldRenderer {
@@ -362,7 +372,10 @@ public final class HybridFieldRenderer: FieldRenderer {
         // to the CoreGraphics path instead (which stamps the polygon) — no Metal shader work, dots stay fast.
         let metalCoversMatter = (frame.mode == .dots || frame.mode == .trails || frame.mode == .links)
             && frame.particleShape.isDot
-        cg.surface.skipAmbient = true              // waves/shimmer/sparks are always Metal's
+        // Knockout erases what is beneath it, and CG cannot erase another layer. Metal has no circular waves.
+        let cgDrawsAmbient = frame.mode == .knockout || frame.waveStyle == .circular
+        metal.skipAmbient = cgDrawsAmbient
+        cg.surface.skipAmbient = !cgDrawsAmbient
         cg.surface.skipMatter = metalCoversMatter  // matter is Metal's only for the default-dot modes
         metal.render(frame: frame)
         cg.render(frame: frame)

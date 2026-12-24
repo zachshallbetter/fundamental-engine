@@ -49,7 +49,18 @@ final class AppKitFieldHost: FieldHost {
         return (current, nil)
     }
 
-    public func release() { FieldRootClaims.release(by: self) }
+    public func release() {
+        motions.restoreAll()
+        FieldRootClaims.release(by: self)
+    }
+
+    private let motions = ElementMotions()
+
+    /// The view is drawn through its layer's transform. AppKit still delivers clicks at the layout slot.
+    public func move(_ viewRef: AnyObject, _ motion: ElementMotion?) {
+        guard let view = viewRef as? NSView, let root = rootView else { return }
+        motions.apply(motion, to: view, in: root)
+    }
 
     deinit {
         FieldRootClaims.release(by: self)
@@ -218,8 +229,9 @@ final class AppKitFieldHost: FieldHost {
     public func worldBox(of viewRef: AnyObject) -> Box? {
         guard let view = viewRef as? NSView, let root = rootView else { return nil }
         let frame = view.convert(view.bounds, to: root)
+        let moved = motions.translation(of: view) // `convert` does not see layer transforms
         return Box(
-            center:      Vec3(Float(frame.midX), Float(frame.midY), 0),
+            center:      Vec3(Float(frame.midX + moved.x), Float(frame.midY + moved.y), 0),
             halfExtents: Vec3(Float(frame.width / 2), Float(frame.height / 2), 0)
         )
     }

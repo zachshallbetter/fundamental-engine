@@ -187,7 +187,9 @@ Ported and tested — the full engine:
   (traced), grid (deformation), temperature/energy (iso-contours via marching squares),
   path, data — additive stacks on the render surface.
 - **Render modes** (§20.6): dots, trails, links, metaballs (marching squares), voronoi
-  (nearest-site walls), streamlines, none (signals-only) — plus waves, the bound
+  (nearest-site walls), streamlines, flow (dots and streamlines), lic (the field as
+  texture), knockout (matter punched out of an accent sheet), depth (perspective by `z`),
+  blackbody (colour by energy), redshift (colour by motion), none (signals-only) — plus waves, the bound
   shimmer, sparks (§23), and the heatmap glow (H1) on the CoreGraphics backend.
   Matter presentation matches the JS treatment (#416/#417): every free particle is a
   soft ADDITIVE glow — a wide faint bloom under a crisp core (`particleSprite`, the
@@ -288,12 +290,18 @@ Ported and tested — the full engine:
 Not yet ported (the platform-adjacent tranche — most is DOM-specific and maps to
 different Swift idioms):
 
-- `threads()` rendering (glowing connectors — the API is accepted, nothing draws yet)
 - The platform package's DOM modules: apply-recipe (DOM application), bind-data,
   text-bodies, flip, export-dom — their Swift counterparts are view-tree concerns
 - The frame governor + experiential metrics pipeline (`governor.ts`, `metrics.ts`)
-- The agents directory (element/user/event agents — element-as-agent motion)
 - Inspect/diagnostics tooling, the conformance harness, semantic/visual registries
+
+Where Swift differs:
+
+- A body with `move` never writes a view's frame. The field sets a transform, opacity and visibility on top of layout (`.fieldBody` does the same in SwiftUI) and removes them when the body or the field goes. On AppKit the view still takes clicks at its layout position
+- `BodySpec.onMove` gives the same motion to a body with no view. `authority: .dynamic` has the field own the position; read it from `BodyHandle.center`
+- `BodyTrigger` runs a closure on both edges of a state, which covers `data-on` and `data-class`. `data-emit` has no counterpart: a native view cannot be cloned, so add bodies yourself
+- The field's depth belongs to the host (`FieldHost.volume`), so there is no `depth` option
+- Metal draws dots, trails and links. CoreGraphics draws every other render mode, and any mode with a custom particle shape
 - SwiftUI `.fieldBody()` is fully wired (registers as a programmatic body, tracks view geometry, and supports `onFeedback` callbacks). `engaged:` is live, and a trailing `configure` closure sets any other `BodySpec` parameter (`when`, `capacity`, `pair`, `species`, …)
 - `.fieldBody(intent:)`, `.fieldBody(role:)` and `.fieldBody(preset:)` compile to the same bodies as `data-intent`, `data-field-role` and `data-preset`. Outside SwiftUI, use `compileIntent`, `FieldRole.spec` and `addPreset`
 - `absorbR` defaults to 10 and `capacity` to 30 on a Swift body; a JS body defaults to 64 and 60. Intents, roles and presets use the JS values
@@ -316,7 +324,7 @@ swift/Scripts/package-fieldlab.sh   # build + bundle dist/FieldLab.app + launch
   lanes (tokens · metrics · reduced-motion meaning) shown from the canon data.
 - Every sidebar entry carries its description from the data — scenes their claim,
   forces their physics, recipes their intent.
-- The inspector exposes everything live: formation, all six matter modes, all eight
+- The inspector exposes everything live: formation, all twelve matter modes, all eight
   overlay readings, accent, density, and a frame-time readout.
 - Cards are real AppKit views that ARE bodies: hover engages, the feedback sink glows
   them with gathered density. Click = burst, drag = flow focus.
@@ -327,8 +335,8 @@ Managed mounts render through `HybridFieldRenderer` when a GPU exists: the hot
 per-frame layers — matter (dots / trails / links), the carrier waves, the bound
 shimmer, sparks — draw on a `CAMetalLayer` (soft-circle instances + line primitives,
 4× MSAA, two pipelines, ≤4 draw calls, ~0.1 ms CPU encode), while the CoreGraphics
-layer above keeps the diagnostic readings and the CG-only matter modes (metaballs /
-voronoi / streamlines). `CoreGraphicsFieldRenderer` remains the complete single-layer
+layer above keeps the diagnostic readings and the CG-only matter modes (all
+but dots, trails and links). `CoreGraphicsFieldRenderer` remains the complete single-layer
 fallback — it draws everything when Metal is unavailable, and it's what the headless
 snapshot and bench pipelines use deterministically.
 

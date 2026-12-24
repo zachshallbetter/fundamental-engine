@@ -25,7 +25,8 @@ import FundamentalCore
 @Suite("VisualSnapshot")
 struct VisualSnapshotTests {
 
-    private let modes: [RenderMode] = [.dots, .trails, .links, .metaballs, .voronoi, .streamlines]
+    private let modes: [RenderMode] = [.dots, .trails, .links, .metaballs, .voronoi, .streamlines,
+                                       .flow, .lic, .knockout, .depth, .blackbody, .redshift]
 
     private func opts() -> Snapshotter.Options {
         var o = Snapshotter.Options()
@@ -41,7 +42,8 @@ struct VisualSnapshotTests {
             scene.render = mode
             let sig = try Snapshotter.signature(scene: scene, options: opts())
             #expect(sig.litFraction > 0.001, "\(mode) renders (almost) nothing — litFraction \(sig.litFraction)")
-            #expect(sig.litFraction < 0.9, "\(mode) blows out the whole screen — litFraction \(sig.litFraction)")
+            // knockout is a sheet over the whole viewport; RenderModeDrawTests covers its holes
+            #expect(sig.litFraction < 0.9 || mode == .knockout, "\(mode) blows out the whole screen — litFraction \(sig.litFraction)")
             #expect(sig.centroidX > 0.05 && sig.centroidX < 0.95, "\(mode) lit mass off-canvas in x: \(sig.centroidX)")
             #expect(sig.centroidY > 0.05 && sig.centroidY < 0.95, "\(mode) lit mass off-canvas in y: \(sig.centroidY)")
         }

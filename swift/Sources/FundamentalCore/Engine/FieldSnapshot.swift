@@ -57,7 +57,7 @@ public struct FieldBodySnapshot: Sendable {
     public var id: String
     /// The body's resolved FIRST-CLASS IDENTITY (`identity.id == id`). Always present.
     public var identity: FieldBodyIdentity
-    /// Who owns this body's position. Fixed `"anchored"` until the port adds a body-authority lane.
+    /// Who owns this body's position: `"anchored"`, `"kinematic"` or `"dynamic"`.
     public var authority: String
     /// The body's box in field coordinates.
     public var rect: FieldRect?

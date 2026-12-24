@@ -422,6 +422,7 @@ function swiftNativeBody(vocabulary) {
 const BODY_NOT_APPLICABLE = {
   swift: {
     class: 'toggles a CSS class on the element; a native view has no class list',
+    emit: 'clones a DOM template on a timer; a native view cannot be cloned, so the app adds its own bodies',
     opsz: 'drives the CSS optical-size font axis; set the font on the native view',
     fmin: 'lower bound of the CSS font-weight axis mapping; set the font on the native view',
     fmax: 'upper bound of the CSS font-weight axis mapping; set the font on the native view',
@@ -572,9 +573,22 @@ function swiftHandleProperties() {
 function swiftOptions() {
   const set = new Set();
   const block = blockAfter(swiftHandleSrc, 'public struct FieldOptions');
-  for (const m of block.matchAll(/\bpublic\s+var\s+([a-zA-Z]\w*)\s*:/g)) set.add(m[1]);
+  for (const m of block.matchAll(/\bpublic\s+var\s+([a-zA-Z]\w*)\s*:/g)) set.add(SWIFT_OPTION_ALIASES[m[1]] ?? m[1]);
   return set;
 }
+
+/** Swift option spelling → the shared name. `mass` alone would read as a number of kilograms in Swift. */
+const SWIFT_OPTION_ALIASES = { firstClassMass: 'mass' };
+
+/** Options with no meaning on Swift, with the reason. */
+const OPTIONS_NOT_APPLICABLE = {
+  swift: {
+    depth: 'the host owns the volume; set its depth there',
+    overlayBackend: 'swaps the canvas drawing backend; Swift takes a FieldRenderer',
+    overlayCanvas: 'names a second canvas element; the field makes its own surface',
+    overlayCanvasProvider: 'makes that canvas element on demand; the field makes its own surface',
+  },
+};
 
 function swiftForceTokens() {
   const set = new Set();
@@ -921,6 +935,7 @@ export async function buildParityMatrix() {
         swift: 'the `FieldOptions` struct (plus the protocol’s `setX(_:)` requirements)',
         kotlin: '`createField(host, …)` arguments plus the handle’s `setX(…)` setters',
       },
+      OPTIONS_NOT_APPLICABLE,
     ),
 
     // ── the imperative / observable surface (Phase 3, #998) ──────────────────────────────────────

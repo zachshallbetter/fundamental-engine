@@ -387,7 +387,7 @@ final class HeadlessFieldHost: FieldHost {
     var width: Float = 375
     var height: Float = 812
     var volume: FieldVolume { FieldVolume(width: width, height: height, depth: depth) }
-    var scrollY: Float { 0 }
+    var scrollY: Float = 0
     var scrollHeight: Float { 0 }
     /// settable so a test can drive the accessibility clamp (env.dt = 0) — see RestingMotionTests.
     var prefersReducedMotion: Bool = false

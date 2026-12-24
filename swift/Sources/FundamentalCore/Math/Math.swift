@@ -57,8 +57,8 @@ public func rgbToHex(_ c: RGB) -> String {
 }
 
 /// Free-particle color: cool→warm by `rs` (normalized dist²), blended toward `accent` by `heat`.
-public func particleRGB(rs: Float, heat: Float, accent: RGB) -> RGB {
-    var c = COOL + (WARM - COOL) * rs
+public func particleRGB(rs: Float, heat: Float, accent: RGB, cool: RGB = COOL, warm: RGB = WARM) -> RGB {
+    var c = cool + (warm - cool) * rs
     c += (accent - c) * heat
     return c
 }

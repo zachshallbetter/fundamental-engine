@@ -92,6 +92,8 @@ public struct RenderFrame {
     /// Heat→bloom scale (default 1.0). Renderers multiply the heat term of size + alpha by this, so a
     /// low value keeps matter near attractors uniform instead of inflated/bright. See `FieldOptions`.
     public let particleGlow: Float
+    /// Colours, projection and reading strengths for this frame.
+    public var style = RenderStyle()
 
     public init(particles: [Particle], bodies: [Body], accent: RGB, mode: RenderMode,
                 projection: any HostProjection, volume: FieldVolume,

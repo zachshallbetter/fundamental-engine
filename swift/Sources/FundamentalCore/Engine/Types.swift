@@ -199,6 +199,39 @@ public final class Body {
     public var warpTarget: Vec3?
     public var warpHas: Bool
 
+    // ── motion  (JS §22.3, §22.4) ───────────────────────────────────────────
+    /// `data-move`: the field moves this body's view. nil leaves it in its layout slot.
+    public var move: BodyMove?
+    /// `data-dock`: a moving view that drifts into a `sink`'s capture radius collapses into it, and
+    /// comes back when the sink releases.
+    public var dock: Bool = false
+    /// `data-warp`: a moving view that drifts into a paired `warp` throat jumps to the other end.
+    public var warp: Bool = false
+    /// `data-authority`.
+    public var authority: BodyAuthority = .anchored
+    /// Where the field has put the view. A view the host scanned is moved by the host; this callback is
+    /// for a body with no view.
+    public var onMove: ((ElementMotion) -> Void)?
+    /// The offset, dock and warp state behind `move`. Written by the engine.
+    public var motion = ElementMotion()
+    public var offset = ElementOffset()
+    public var dockProgress: Float = 0
+    public var isDocked = false
+    /// The sink holding the view. nil while `isDocked` means that sink has left the field.
+    public weak var dockedIn: Body?
+    public var warpCooldown = 0
+    /// Position and velocity while `authority` is `dynamic`. nil until the first step adopts the box.
+    public var owned: (position: Vec3, velocity: Vec3)?
+
+    // ── triggers ────────────────────────────────────────────────────────────
+    /// `data-on` / `data-class`: actions to run as this body enters and leaves a state.
+    public var on: [BodyTrigger] = []
+    /// `data-formation`: the formation the field eases to while this body's box spans mid-viewport.
+    public var formation: String?
+
+    /// The readings published for this body on the last frame.
+    public var channels = FeedbackChannels()
+
     // Thermodynamic accumulators (workover §"Metrics")
     public var thermo: Thermo?
     public var metrics: Metrics?
@@ -241,6 +274,9 @@ public final class Body {
         self.d = 0
         self.warpHas = false
     }
+
+    /// How hard the view is to move: the mass it was given, else from its area.
+    public var elementInertia: Float { explicitM ?? elementMass(area: box.hw * box.hh * 4) }
 
     // Convenience geometry accessors (the JS cx/cy/hw/hh)
     @inline(__always) public var center: Vec3 { box.center }

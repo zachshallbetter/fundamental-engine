@@ -327,13 +327,22 @@ struct FieldBodyModifier: ViewModifier {
     let feedback: Bool
     let onFeedback: ((FeedbackChannels) -> Void)?
     let configure: ((inout BodySpec) -> Void)?
+    @State private var motion = ElementMotion()
 
     func body(content: Content) -> some View {
         content
+            // Where the field has moved the view (`spec.move`). The anchor sits outside these, so it
+            // keeps reporting the layout slot.
+            .scaleEffect(CGFloat(motion.scale))
+            .offset(x: CGFloat(motion.x), y: CGFloat(motion.y))
+            .opacity(Double(motion.opacity))
+            .allowsHitTesting(!motion.isGone)
+            .accessibilityHidden(motion.isGone)
             .background(
                 FieldBodyAnchor(strength: strength, range: range, engaged: engaged, make: { rect in
                     FieldBodyRegistration.specs(tokens: tokens, strength: strength, range: range,
-                                                onFeedback: onFeedback, configure: configure, rect: rect)
+                                                onFeedback: onFeedback, configure: configure,
+                                                onMove: { motion = $0 }, rect: rect)
                 })
                 .allowsHitTesting(false)
             )
@@ -401,15 +410,20 @@ final class FieldBodyRegistration {
         if engaged { update(engaged: true) }
     }
 
-    /// The single body of `.fieldBody(tokens:…)`; none when there are no tokens.
+    /// The single body of `.fieldBody(tokens:…)`; none when it has no tokens and nothing else to do.
     static func specs(tokens: [String], strength: Float, range: Float,
                       onFeedback: ((FeedbackChannels) -> Void)? = nil,
                       configure: ((inout BodySpec) -> Void)? = nil,
+                      onMove: ((ElementMotion) -> Void)? = nil,
                       rect: @escaping () -> Box) -> [BodySpec] {
-        guard !tokens.isEmpty else { return [] }
         var spec = BodySpec(tokens: tokens, strength: strength, range: range, rect: rect,
                             onFeedback: onFeedback)
         configure?(&spec)
+        guard !spec.tokens.isEmpty || spec.move != nil || spec.formation != nil else { return [] }
+        if spec.move != nil, let onMove {
+            let own = spec.onMove
+            spec.onMove = { onMove($0); own?($0) }
+        }
         return [spec]
     }
 
