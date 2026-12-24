@@ -383,7 +383,10 @@ final class HeadlessFieldHost: FieldHost {
         self.depth = depth
     }
 
-    var volume: FieldVolume { FieldVolume(width: 375, height: 812, depth: depth) }
+    /// Settable so a test can drive a resize — deliver it with `fireResize()`.
+    var width: Float = 375
+    var height: Float = 812
+    var volume: FieldVolume { FieldVolume(width: width, height: height, depth: depth) }
     var scrollY: Float { 0 }
     var scrollHeight: Float { 0 }
     /// settable so a test can drive the accessibility clamp (env.dt = 0) — see RestingMotionTests.
@@ -425,7 +428,15 @@ final class HeadlessFieldHost: FieldHost {
         visibilityCallbacks.forEach { $0() }
     }
 
-    func onResize(_ cb: @escaping () -> Void) -> () -> Void { { } }
+    private var resizeCallbacks: [() -> Void] = []
+    /// Deliver a frame change to the engine (the host seam the frame notifications use).
+    func fireResize() {
+        resizeCallbacks.forEach { $0() }
+    }
+    func onResize(_ cb: @escaping () -> Void) -> () -> Void {
+        resizeCallbacks.append(cb)
+        return { [weak self] in self?.resizeCallbacks.removeAll() }
+    }
     func onScroll(_ cb: @escaping () -> Void) -> () -> Void { { } }
     func onVisibility(_ cb: @escaping () -> Void) -> () -> Void {
         visibilityCallbacks.append(cb)
