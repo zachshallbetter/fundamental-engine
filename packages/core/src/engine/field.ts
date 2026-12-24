@@ -1937,24 +1937,20 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
   function drawWaves(): void {
     const time = animT;
     const STEP = 16;
+    const RING_POINTS = 360; // the front wave has eleven ripples; fewer points show as corners
     if (cfg.waveStyle === 'circular') {
       const c = resolvedWaveCenter || { x: W / 2, y: H / 2 };
       const maxRadius = Math.min(W, H) * 0.48;
       for (const w of waves) {
         const [cr, cg, cb] = w.color;
         ctx!.beginPath();
-        const dTheta = 0.08;
-        let first = true;
-        for (let theta = 0; theta <= 2 * Math.PI + 0.01; theta += dTheta) {
+        for (let i = 0; i < RING_POINTS; i++) {
+          const theta = (i / RING_POINTS) * 2 * Math.PI;
           const r = waveRAt(w, theta, time, maxRadius);
           const x = c.x + Math.cos(theta) * r;
           const y = c.y + Math.sin(theta) * r;
-          if (first) {
-            ctx!.moveTo(x, y);
-            first = false;
-          } else {
-            ctx!.lineTo(x, y);
-          }
+          if (i === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
         }
         ctx!.closePath();
 
@@ -1970,18 +1966,13 @@ export function createField(canvas: HTMLCanvasElement | null | undefined, opts: 
       for (const w of waves) {
         const [cr, cg, cb] = w.color;
         ctx!.beginPath();
-        const dTheta = 0.08;
-        let first = true;
-        for (let theta = 0; theta <= 2 * Math.PI + 0.01; theta += dTheta) {
+        for (let i = 0; i < RING_POINTS; i++) {
+          const theta = (i / RING_POINTS) * 2 * Math.PI;
           const r = waveRAt(w, theta, time, maxRadius);
           const x = c.x + Math.cos(theta) * r;
           const y = c.y + Math.sin(theta) * r;
-          if (first) {
-            ctx!.moveTo(x, y);
-            first = false;
-          } else {
-            ctx!.lineTo(x, y);
-          }
+          if (i === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
         }
         ctx!.closePath();
         ctx!.lineWidth = 5;
