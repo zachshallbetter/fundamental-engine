@@ -273,6 +273,123 @@ final class FieldEngine: FieldHandle {
         touching = nowTouching
     }
 
+    // MARK: Element motion (JS `updateMovers`, §22.3 and §22.4)
+
+    /// Frames before a view that went through a throat may go through another.
+    private static let warpCooldown = 45
+
+    private func moveViews() {
+        let movers = bodies.filter { $0.move != nil }
+        guard !movers.isEmpty else { return }
+        let centers = movers.map(\.center)
+        for (i, m) in movers.enumerated() {
+            if m.isDocked {
+                guard let sink = m.dockedIn, bodies.contains(where: { $0 === sink }) else {
+                    undock(m) // the sink left: give the view back
+                    continue
+                }
+                m.dockProgress = stepDock(m.dockProgress)
+                let k = m.dockProgress
+                let slot = centers[i] - Vec3(m.motion.x, m.motion.y, 0)
+                draw(m, ElementMotion(x: m.offset.x + (sink.center.x - slot.x - m.offset.x) * k,
+                                      y: m.offset.y + (sink.center.y - slot.y - m.offset.y) * k,
+                                      scale: 1 - k, opacity: 1 - k))
+                continue
+            }
+            let at = centers[i]
+            let slot = at - Vec3(m.motion.x, m.motion.y, 0)
+            let others = bodies.filter { b in
+                b !== m && b.isVisible && !b.tokens.isEmpty && (m.view == nil || b.view !== m.view)
+            }
+            let push = forceAt(bodies: others, forces: registry.forces, env: env, at: at)
+            let spring = anchorForce(m.offset)
+            var fx = push.x + spring.x, fy = push.y + spring.y
+            if m.move == .layout {
+                let apart = repelForce(centers, at: i)
+                let thin = densityPush(x: at.x, y: at.y, scale: 6) { x, y in
+                    Float(store.near(Vec3(x, y, at.z), r: 40).count)
+                }
+                fx += apart.x + thin.x
+                fy += apart.y + thin.y
+            }
+            integrateOffset(&m.offset, fx: fx, fy: fy, mass: m.elementInertia)
+            func within(_ b: Body) -> Bool {
+                hypot(b.center.x - slot.x - m.offset.x, b.center.y - slot.y - m.offset.y) < b.absorbR
+            }
+            if m.warpCooldown > 0 { m.warpCooldown -= 1 }
+            if m.dock, let sink = others.first(where: { $0.tokens.contains("sink") && within($0) }) {
+                m.isDocked = true
+                m.dockedIn = sink
+                fire(FieldEventPayload(event: .docked, body: m, other: sink))
+            } else if m.warp, m.warpCooldown == 0,
+                      let throat = others.first(where: { $0.warpHas && $0.tokens.contains("warp") && within($0) }),
+                      let exit = throat.warpTarget {
+                m.offset = ElementOffset()
+                m.offset.x = exit.x - slot.x
+                m.offset.y = exit.y - slot.y
+                m.warpCooldown = Self.warpCooldown
+                fire(FieldEventPayload(event: .relocated, body: m, other: throat))
+            }
+            draw(m, ElementMotion(x: m.offset.x, y: m.offset.y))
+        }
+    }
+
+    private func draw(_ m: Body, _ motion: ElementMotion) {
+        m.box.center.x += motion.x - m.motion.x
+        m.box.center.y += motion.y - m.motion.y
+        m.motion = motion
+        if let view = m.view { host.move(view, motion) }
+        m.onMove?(motion)
+    }
+
+    private func undock(_ m: Body) {
+        let sink = m.dockedIn
+        m.isDocked = false
+        m.dockedIn = nil
+        m.dockProgress = 0
+        draw(m, ElementMotion(x: m.offset.x, y: m.offset.y))
+        fire(FieldEventPayload(event: .undocked, body: m, other: sink))
+    }
+
+    /// Put a view back in its slot: its body, or the field, is going away.
+    private func settle(_ m: Body) {
+        guard m.move != nil else { return }
+        m.isDocked = false
+        m.dockedIn = nil
+        m.dockProgress = 0
+        m.offset = ElementOffset()
+        m.motion = ElementMotion()
+        if let view = m.view { host.move(view, nil) }
+        m.onMove?(m.motion)
+    }
+
+    // MARK: Section formations (JS `data-formation`, §7.1)
+
+    /// Seconds without a scroll before a section's formation gives way to `ambient`.
+    private static let sectionIdle: TimeInterval = 6
+    private var sectionForm: String?
+    private var sectionScroll: Float?
+    private var lastSectionScroll: TimeInterval = 0
+
+    /// Ease to the formation of the section spanning mid-viewport as it changes with the scroll. A field
+    /// with no sections never touches the formation the app set.
+    private func followSections(at now: TimeInterval) {
+        guard bodies.contains(where: { $0.formation != nil }) else { return }
+        if sectionScroll != host.scrollY {
+            sectionScroll = host.scrollY
+            lastSectionScroll = now
+            let mid = host.volume.height / 2
+            let section = bodies.last { $0.formation != nil && abs($0.center.y - mid) <= $0.box.hh }
+            if let name = section?.formation, name != sectionForm {
+                sectionForm = name
+                setFormation(name)
+            }
+        } else if let form = sectionForm, form != "ambient", now - lastSectionScroll > Self.sectionIdle {
+            sectionForm = "ambient"
+            setFormation("ambient")
+        }
+    }
+
     // MARK: Focus, pointer, pulse and tab order
 
     private var focusLedger = FocusLedger()
@@ -441,6 +558,7 @@ final class FieldEngine: FieldHandle {
             if self.sinkArmed.removeValue(forKey: ObjectIdentifier(b)) != nil {
                 self.fire(FieldEventPayload(event: .released, body: b, count: Float(ejected.count)))
             }
+            for m in self.bodies where m.dockedIn === b { self.undock(m) }
             // the blast also tears nearby bound matter off the Currents (§6.9, §2.4).
             let vol = self.host.volume
             tearBoundNear(bound: &self.bound, waves: self.waves, center: b.center, radius: 320,
@@ -478,7 +596,7 @@ final class FieldEngine: FieldHandle {
         for a in agents { store.add(a) }
 
         if options.waves {
-            waves = buildWaves(palette: [accent, COOL, WARM])
+            waves = buildWaves(palette: options.waveColors(accent: accent))
             bound = buildBound(waveCount: waves.count, density: density, rand: rng)
             boundTarget = bound.count
         } else {
@@ -689,6 +807,15 @@ final class FieldEngine: FieldHandle {
                 b.box = box
                 b.isVisible = boxVisible(box, in: vol)
             }
+            if b.rect != nil { // `rect` reports the layout slot; the field's own offset goes on top
+                b.box.center.x += b.motion.x
+                b.box.center.y += b.motion.y
+            }
+            if b.authority == .dynamic {
+                if let owned = b.owned { b.box.center = owned.position }
+            } else {
+                b.owned = nil
+            }
             if let tag = b.pairTag { b.pairBody = bodies.first { $0 !== b && $0.identity?.id == tag } }
             if let pair = b.pairBody {
                 b.warpTarget = pair.center
@@ -697,6 +824,12 @@ final class FieldEngine: FieldHandle {
                 b.warpHas = false
             }
         }
+
+        if env.dt != 0 {
+            moveDynamicBodies(bodies, forces: registry.forces, env: env, particles: store.particles,
+                              inertial: options.firstClassMass, reaction: options.reaction)
+        }
+        followSections(at: timestamp)
 
         // conserved attention (§2.4): one finite strength budget across the live bodies.
         if options.attention {
@@ -784,6 +917,8 @@ final class FieldEngine: FieldHandle {
             }
         }
 
+        if env.dt != 0 { moveViews() }
+
         // advance the scalar grids (diffuse blur / wave leapfrog / memory decay).
         for g in grids.values { g.step() }
 
@@ -826,6 +961,8 @@ final class FieldEngine: FieldHandle {
             b.pulse = level == 0 ? nil : next < PULSE_FLOOR ? 0 : next
         }
 
+        for b in bodies { b.runTriggers() }
+
         // edge dynamics — strength rises while source is salient, decays idle; memory accretes.
         if !edges.isEmpty {
             let dt = Float(env.dt)
@@ -857,7 +994,7 @@ final class FieldEngine: FieldHandle {
             let bodiesRef = bodies
             let forcesRef = registry.forces
             let envRef = env
-            renderer.render(frame: RenderFrame(
+            var frame = RenderFrame(
                 particles: store.particles, bodies: bodies, accent: accent,
                 mode: options.render, projection: host.projection, volume: vol,
                 time: animT, waves: waves, waveStyle: options.waveStyle, waveCenter: resolvedCenter,
@@ -869,16 +1006,15 @@ final class FieldEngine: FieldHandle {
                 flow: flow, threads: resolvedThreads(),
                 particleShape: options.particleShape,
                 particleGlow: options.particleGlow
-            ))
+            )
+            frame.style = options.renderStyle(scrollY: host.scrollY, height: vol.height, velocityCap: env.c)
+            renderer.render(frame: frame)
         }
     }
 
     /// Route a body's per-frame channels to the configured sink (Phase D3 seam) — the
     /// Swift counterpart of the CSS-variable write-back.
     private func emitFeedback(_ b: Body, lit: Float?) {
-        let hasSink = options.feedbackSink != nil && b.view != nil
-        let hasCallback = b.feedbackCallback != nil
-        guard hasSink || hasCallback else { return }
         var ch = FeedbackChannels()
         ch.density = b.d
         ch.load = sinkLoad(b)
@@ -893,6 +1029,7 @@ final class FieldEngine: FieldHandle {
         }
         ch.pulse = b.pulse
         if b === tabNextBody { ch.next = 1 } else if b === lastTabNext { ch.next = 0 }
+        b.channels = ch
         if let sink = options.feedbackSink, let view = b.view { sink(view, ch) }
         b.feedbackCallback?(ch)
     }
@@ -1046,6 +1183,7 @@ final class FieldEngine: FieldHandle {
             remove: { [weak self, weak body] in
                 guard let self, let body else { return }
                 self.programmaticBodies.removeAll { $0 === body }
+                self.settle(body)
                 self.bodies.removeAll { $0 === body }
                 self.bodyData.removeValue(forKey: ObjectIdentifier(body)) // release the carried data slot
                 self.sinkArmed.removeValue(forKey: ObjectIdentifier(body)) // and its capture-edge state
@@ -1175,7 +1313,7 @@ final class FieldEngine: FieldHandle {
 
     func pointer(_ position: Vec3, _ options: PointerOptions?) {
         // The sample clock is the event's, not the simulation's: a wake needs a real interval.
-        let now = options?.at ?? ProcessInfo.processInfo.systemUptime
+        let now = options?.at ?? self.options.now?() ?? ProcessInfo.processInfo.systemUptime
         pointerBox = Box(center: position, halfExtents: Vec3(0.5, 0.5, 0)) // its reach is `range`, not its size
         if pointerState == nil {
             pointerState = PointerState(x: position.x, y: position.y,
@@ -1209,6 +1347,20 @@ final class FieldEngine: FieldHandle {
 
     func pulse(view: AnyObject, energy: Float) {
         for b in bodies where b.view === view { b.pulse = pulseAdd(b.pulse ?? 0, energy) }
+    }
+
+    func fling(_ body: BodyHandle, velocity: Vec3) {
+        guard let b = body.bodyRef() as? Body, bodies.contains(where: { $0 === b }) else { return }
+        fling(b, velocity)
+    }
+
+    func fling(view: AnyObject, velocity: Vec3) {
+        for b in bodies where b.view === view { fling(b, velocity) }
+    }
+
+    private func fling(_ b: Body, _ velocity: Vec3) {
+        guard b.move != nil, !b.isDocked else { return }
+        (b.offset.vx, b.offset.vy) = flingVelocity(velocity.x, velocity.y)
     }
 
     func navigate(to goal: Vec3, obstacles: [NavObstacle], cell: Float?) {
@@ -1439,8 +1591,7 @@ final class FieldEngine: FieldHandle {
                 // The port has no measured field-dimension lane yet — empty, matching the JS field name.
                 dimensions: [:],
                 activeFormations: [formationName],
-                // No body-authority lane in the port yet — fixed "anchored", the JS default.
-                authority: "anchored"
+                authority: b.authority.rawValue
             )
         } : []
 
@@ -1501,8 +1652,7 @@ final class FieldEngine: FieldHandle {
             return FieldBodySnapshot(
                 id: identity.id,
                 identity: identity,
-                // No body-authority lane in the port yet — fixed "anchored", the JS default.
-                authority: "anchored",
+                authority: b.authority.rawValue,
                 rect: FieldRect(x: c.x - b.box.hw, y: c.y - b.box.hh, width: b.box.hw * 2, height: b.box.hh * 2),
                 position: Vec3(c.x, c.y, 0),
                 tokens: b.tokens,
@@ -1570,6 +1720,7 @@ final class FieldEngine: FieldHandle {
         if let token = loopToken { host.cancelFrame(token) }
         loopToken = nil
         for unsub in unsubscribers { unsub() }
+        for b in bodies where b.move != nil { settle(b) }
         unsubscribers.removeAll()
         store.clear()
         sparks.removeAll()

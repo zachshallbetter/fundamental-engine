@@ -104,7 +104,7 @@
       ],
       "counts": {
         "js": 58,
-        "swift": 60,
+        "swift": 61,
         "kotlin": 59
       },
       "planes": {
@@ -182,6 +182,7 @@
           "destroy",
           "diff",
           "energy",
+          "fling",
           "flowTo",
           "focus",
           "focusAt",
@@ -398,7 +399,7 @@
         {
           "symbol": "fling",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -705,6 +706,14 @@
         "swift": "the `FieldOptions` struct (plus the protocol’s `setX(_:)` requirements)",
         "kotlin": "`createField(host, …)` arguments plus the handle’s `setX(…)` setters"
       },
+      "notApplicable": {
+        "swift": {
+          "depth": "the host owns the volume; set its depth there",
+          "overlayBackend": "swaps the canvas drawing backend; Swift takes a FieldRenderer",
+          "overlayCanvas": "names a second canvas element; the field makes its own surface",
+          "overlayCanvasProvider": "makes that canvas element on demand; the field makes its own surface"
+        }
+      },
       "union": [
         "accent",
         "ambientOrbit",
@@ -717,7 +726,6 @@
         "depthFocal",
         "dprCap",
         "feedbackSink",
-        "firstClassMass",
         "formation",
         "gradientCool",
         "gradientWarm",
@@ -760,7 +768,7 @@
       ],
       "counts": {
         "js": 43,
-        "swift": 30,
+        "swift": 42,
         "kotlin": 24
       },
       "planes": {
@@ -817,14 +825,22 @@
           "background",
           "causality",
           "density",
+          "depthFocal",
           "dprCap",
           "feedbackSink",
-          "firstClassMass",
           "formation",
+          "gradientCool",
+          "gradientWarm",
+          "gridIntensity",
+          "gridWarp",
+          "heatCenter",
           "heatmap",
+          "heatmapFade",
           "host",
           "identify",
           "integrator",
+          "mass",
+          "now",
           "overlay",
           "palette",
           "particleGlow",
@@ -832,11 +848,15 @@
           "particleSize",
           "policy",
           "qualityTier",
+          "reaction",
+          "redshiftObserver",
           "render",
           "restingMotion",
           "rng",
           "separation",
+          "theme",
           "visible",
+          "waveBaseline",
           "waveCenter",
           "waveStyle",
           "waves"
@@ -920,7 +940,7 @@
         {
           "symbol": "depthFocal",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -936,12 +956,6 @@
           "kotlin": false
         },
         {
-          "symbol": "firstClassMass",
-          "js": false,
-          "swift": true,
-          "kotlin": false
-        },
-        {
           "symbol": "formation",
           "js": true,
           "swift": true,
@@ -950,31 +964,31 @@
         {
           "symbol": "gradientCool",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "gradientWarm",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "gridIntensity",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "gridWarp",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "heatCenter",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -986,7 +1000,7 @@
         {
           "symbol": "heatmapFade",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1016,13 +1030,13 @@
         {
           "symbol": "mass",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "now",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1094,13 +1108,13 @@
         {
           "symbol": "reaction",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "redshiftObserver",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1136,7 +1150,7 @@
         {
           "symbol": "theme",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1148,7 +1162,7 @@
         {
           "symbol": "waveBaseline",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1207,7 +1221,7 @@
       ],
       "counts": {
         "js": 4,
-        "swift": 3,
+        "swift": 5,
         "kotlin": 16
       },
       "planes": {
@@ -1218,9 +1232,11 @@
           "version"
         ],
         "swift": [
+          "guarantees",
           "overlayRegistry",
           "policy",
-          "projections"
+          "projections",
+          "version"
         ],
         "kotlin": [
           "accent",
@@ -1269,7 +1285,7 @@
         {
           "symbol": "guarantees",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1335,7 +1351,7 @@
         {
           "symbol": "version",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -1364,16 +1380,19 @@
         "body-add",
         "body-remove",
         "captured",
+        "docked",
         "enter",
         "exit",
         "focus",
         "met",
         "released",
-        "tick"
+        "relocated",
+        "tick",
+        "undocked"
       ],
       "counts": {
         "js": 6,
-        "swift": 9,
+        "swift": 12,
         "kotlin": 5
       },
       "planes": {
@@ -1389,12 +1408,15 @@
           "body-add",
           "body-remove",
           "captured",
+          "docked",
           "enter",
           "exit",
           "focus",
           "met",
           "released",
-          "tick"
+          "relocated",
+          "tick",
+          "undocked"
         ],
         "kotlin": [
           "body-add",
@@ -1422,6 +1444,12 @@
           "js": true,
           "swift": true,
           "kotlin": true
+        },
+        {
+          "symbol": "docked",
+          "js": false,
+          "swift": true,
+          "kotlin": false
         },
         {
           "symbol": "enter",
@@ -1454,10 +1482,22 @@
           "kotlin": true
         },
         {
+          "symbol": "relocated",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
           "symbol": "tick",
           "js": false,
           "swift": true,
           "kotlin": true
+        },
+        {
+          "symbol": "undocked",
+          "js": false,
+          "swift": true,
+          "kotlin": false
         }
       ]
     },
@@ -1747,6 +1787,7 @@
         "kotlin": "`BodyHandle` class — `data`, `set`, `remove`, `identity`, `load`, `drain`"
       },
       "union": [
+        "center",
         "channels",
         "data",
         "drain",
@@ -1758,7 +1799,7 @@
       ],
       "counts": {
         "js": 4,
-        "swift": 5,
+        "swift": 7,
         "kotlin": 7
       },
       "planes": {
@@ -1769,6 +1810,8 @@
           "set"
         ],
         "swift": [
+          "center",
+          "channels",
           "data",
           "drain",
           "load",
@@ -1787,9 +1830,15 @@
       },
       "support": [
         {
+          "symbol": "center",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
           "symbol": "channels",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2247,7 +2296,7 @@
       ],
       "counts": {
         "js": 13,
-        "swift": 7,
+        "swift": 13,
         "kotlin": 7
       },
       "planes": {
@@ -2267,10 +2316,16 @@
           "voronoi"
         ],
         "swift": [
+          "blackbody",
+          "depth",
           "dots",
+          "flow",
+          "knockout",
+          "lic",
           "links",
           "metaballs",
           "none",
+          "redshift",
           "streamlines",
           "trails",
           "voronoi"
@@ -2289,13 +2344,13 @@
         {
           "symbol": "blackbody",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "depth",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2307,19 +2362,19 @@
         {
           "symbol": "flow",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "knockout",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "lic",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2343,7 +2398,7 @@
         {
           "symbol": "redshift",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2538,6 +2593,7 @@
       "notApplicable": {
         "swift": {
           "class": "toggles a CSS class on the element; a native view has no class list",
+          "emit": "clones a DOM template on a timer; a native view cannot be cloned, so the app adds its own bodies",
           "opsz": "drives the CSS optical-size font axis; set the font on the native view",
           "fmin": "lower bound of the CSS font-weight axis mapping; set the font on the native view",
           "fmax": "upper bound of the CSS font-weight axis mapping; set the font on the native view"
@@ -2589,7 +2645,7 @@
       ],
       "counts": {
         "js": 42,
-        "swift": 31,
+        "swift": 37,
         "kotlin": 4
       },
       "planes": {
@@ -2641,17 +2697,22 @@
           "absorb",
           "affects",
           "angle",
+          "authority",
           "boundary",
           "budget",
           "cap",
           "charge-gated",
           "color",
+          "dock",
           "feedback",
+          "formation",
           "hot",
           "intensity",
           "intent",
           "life",
           "max",
+          "move",
+          "on",
           "pair",
           "potential",
           "preset",
@@ -2668,6 +2729,7 @@
           "target",
           "tokens",
           "twist",
+          "warp",
           "when"
         ],
         "kotlin": [
@@ -2699,7 +2761,7 @@
         {
           "symbol": "authority",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2741,7 +2803,7 @@
         {
           "symbol": "dock",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2771,7 +2833,7 @@
         {
           "symbol": "formation",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2807,13 +2869,13 @@
         {
           "symbol": "move",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "on",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2921,7 +2983,7 @@
         {
           "symbol": "warp",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -2950,10 +3012,15 @@
         "charge-gated",
         "color",
         "data",
+        "dock",
         "feedback",
+        "formation",
         "identity",
         "life",
         "max",
+        "move",
+        "on",
+        "on-move",
         "pair",
         "potential",
         "range",
@@ -2967,11 +3034,12 @@
         "target",
         "tokens",
         "twist",
+        "warp",
         "when"
       ],
       "counts": {
         "js": 12,
-        "swift": 26,
+        "swift": 33,
         "kotlin": 11
       },
       "planes": {
@@ -2993,15 +3061,21 @@
           "absorb-r",
           "affects",
           "angle",
+          "authority",
           "budget",
           "cap",
           "charge-gated",
           "color",
           "data",
+          "dock",
           "feedback",
+          "formation",
           "identity",
           "life",
           "max",
+          "move",
+          "on",
+          "on-move",
           "pair",
           "potential",
           "range",
@@ -3015,6 +3089,7 @@
           "target",
           "tokens",
           "twist",
+          "warp",
           "when"
         ],
         "kotlin": [
@@ -3053,7 +3128,7 @@
         {
           "symbol": "authority",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -3087,8 +3162,20 @@
           "kotlin": true
         },
         {
+          "symbol": "dock",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
           "symbol": "feedback",
           "js": true,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "formation",
+          "js": false,
           "swift": true,
           "kotlin": false
         },
@@ -3106,6 +3193,24 @@
         },
         {
           "symbol": "max",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "move",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "on",
+          "js": false,
+          "swift": true,
+          "kotlin": false
+        },
+        {
+          "symbol": "on-move",
           "js": false,
           "swift": true,
           "kotlin": false
@@ -3187,6 +3292,12 @@
           "js": false,
           "swift": true,
           "kotlin": true
+        },
+        {
+          "symbol": "warp",
+          "js": false,
+          "swift": true,
+          "kotlin": false
         },
         {
           "symbol": "when",
@@ -3334,7 +3445,7 @@
       ],
       "counts": {
         "js": 12,
-        "swift": 6,
+        "swift": 12,
         "kotlin": 6
       },
       "planes": {
@@ -3353,9 +3464,15 @@
           "voronoi"
         ],
         "swift": [
+          "blackbody",
+          "depth",
           "dots",
+          "flow",
+          "knockout",
+          "lic",
           "links",
           "metaballs",
+          "redshift",
           "streamlines",
           "trails",
           "voronoi"
@@ -3373,13 +3490,13 @@
         {
           "symbol": "blackbody",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "depth",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -3391,19 +3508,19 @@
         {
           "symbol": "flow",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "knockout",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
           "symbol": "lic",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {
@@ -3421,7 +3538,7 @@
         {
           "symbol": "redshift",
           "js": true,
-          "swift": false,
+          "swift": true,
           "kotlin": false
         },
         {

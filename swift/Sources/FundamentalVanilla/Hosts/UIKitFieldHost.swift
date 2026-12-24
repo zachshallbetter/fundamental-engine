@@ -228,7 +228,17 @@ final class UIKitFieldHost: FieldHost {
         visibilityObservers.forEach { $0() }
     }
 
-    public func release() { FieldRootClaims.release(by: self) }
+    public func release() {
+        motions.restoreAll()
+        FieldRootClaims.release(by: self)
+    }
+
+    private let motions = ElementMotions()
+
+    public func move(_ viewRef: AnyObject, _ motion: ElementMotion?) {
+        guard let view = viewRef as? UIView, let root = rootView else { return }
+        motions.apply(motion, to: view, in: root)
+    }
 
     deinit {
         FieldRootClaims.release(by: self)

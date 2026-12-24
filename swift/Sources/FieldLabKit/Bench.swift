@@ -84,7 +84,8 @@ public enum Bench {
         for scene in LabScenes.tour {
             rows.append(run(scene: scene, label: "scene: \(scene.id)", frames: frames))
         }
-        for mode in [RenderMode.dots, .trails, .links, .metaballs, .voronoi, .streamlines] {
+        for mode in [RenderMode.dots, .trails, .links, .metaballs, .voronoi, .streamlines,
+                     .flow, .lic, .knockout, .depth, .blackbody, .redshift] {
             var s = LabScenes.mass
             s.render = mode
             rows.append(run(scene: s, label: "matter: \(mode.rawValue)", frames: frames))

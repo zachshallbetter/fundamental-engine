@@ -59,9 +59,11 @@ public enum CapturedCloud {
 /// sprite + `particleRGB` cool→warm ramp read. The anchor sits at (W/2, 0.4·H), a touch
 /// above centre; distance normalizes by the farthest-corner reach, exactly as field.ts:
 /// `maxD = hypot(max(cx, W−cx), max(cy, H−cy))`.
-public func particleRS(x: Float, y: Float, width W: Float, height H: Float) -> Float {
-    let cx = W / 2
-    let cy = H * 0.4
+/// `center` moves that point (`heatCenter`).
+public func particleRS(x: Float, y: Float, width W: Float, height H: Float,
+                       center: SIMD2<Float> = SIMD2(0.5, 0.4)) -> Float {
+    let cx = W * center.x
+    let cy = H * center.y
     let mx = max(cx, W - cx)
     let my = max(cy, H - cy)
     let maxD = max((mx * mx + my * my).squareRoot(), 1)
@@ -90,8 +92,9 @@ public func particleSprite(size: Float, heat: Float, rs: Float,
 /// legible rather than reading over-saturated. Matches field.ts; shared by both
 /// backends (the Metal path previously substituted the stain for the accent, which
 /// over-saturated pigmented particles relative to the JS and CG treatments).
-public func particleTint(rs: Float, heat: Float, accent: RGB, stain: RGB?) -> RGB {
-    let base = particleRGB(rs: rs, heat: heat, accent: accent)
+public func particleTint(rs: Float, heat: Float, accent: RGB, stain: RGB?,
+                         cool: RGB = COOL, warm: RGB = WARM) -> RGB {
+    let base = particleRGB(rs: rs, heat: heat, accent: accent, cool: cool, warm: warm)
     guard let stain else { return base }
     return base + (stain - base) * 0.75
 }
@@ -246,3 +249,68 @@ public func linkSegments(particles: [Particle], radius r: Float = 70) -> [LinkSe
     }
     return out
 }
+
+// ── Knockout — matter as negative space ─────────────────────────────────────────
+
+/// Radius of the hole a particle punches in the sheet. `zk` is the depth factor, 1 in a flat field.
+public func knockoutHoleRadius(size: Float, heat: Float, zk: Float = 1) -> Float {
+    max(2, (size * 2.6 + heat * 2.5) * zk)
+}
+
+// ── Redshift — Doppler and gravitational tint ───────────────────────────────────
+
+/// Speed along the line from `observer`: positive receding, negative approaching.
+public func radialVelocity(position: SIMD2<Float>, velocity: SIMD2<Float>, observer: SIMD2<Float>) -> Float {
+    let d = position - observer, len = simd_length(d)
+    return len < 1e-6 ? 0 : simd_dot(d, velocity) / len
+}
+
+/// The Doppler term in [-1, 1], normalized by the velocity cap `c`.
+public func dopplerShift(_ radial: Float, c: Float) -> Float {
+    c > 0 ? clamp(radial / (0.35 * c), -1, 1) : 0
+}
+
+/// Depth in a well at squared distance `d2`: 1 at the core, 0 at its range and beyond.
+public func wellWeight(d2: Float, r2: Float) -> Float {
+    r2 <= 0 || d2 >= r2 ? 0 : 1 - (d2 / r2).squareRoot()
+}
+
+/// Both terms together, in [-1, 1]. A well only reddens.
+public func redshiftShift(doppler: Float, well: Float) -> Float { clamp(doppler + well * 0.6, -1, 1) }
+
+/// Blue at -1, near white at rest, red at 1.
+public func redshiftRGB(_ shift: Float) -> RGB {
+    let blue = RGB(96, 160, 255), rest = RGB(226, 230, 240), red = RGB(255, 72, 48)
+    let t = clamp(shift, -1, 1)
+    return t < 0 ? blue + (rest - blue) * (t + 1) : rest + (red - rest) * t
+}
+
+// ── Blackbody — energy as temperature ───────────────────────────────────────────
+
+/// Normalized temperature from carried heat and speed. The speed term is full at 0.3 of the cap `c`.
+public func blackbodyT(velocity: SIMD2<Float>, heat: Float, c: Float) -> Float {
+    let reference = 0.3 * c
+    let kinetic = reference > 0 ? min(1, simd_length_squared(velocity) / (reference * reference)) : 0
+    return clamp(0.55 * heat + 0.55 * kinetic, 0, 1)
+}
+
+private let BLACKBODY_STOPS = [RGB(12, 2, 0), RGB(130, 24, 2), RGB(235, 100, 10),
+                               RGB(255, 180, 90), RGB(255, 236, 200), RGB(201, 218, 255)]
+
+/// Ember, deep red, orange, warm white, then blue-white.
+public func blackbodyRGB(_ t: Float) -> RGB {
+    let scaled = clamp(t, 0, 1) * Float(BLACKBODY_STOPS.count - 1)
+    let i = min(Int(scaled), BLACKBODY_STOPS.count - 2)
+    return BLACKBODY_STOPS[i] + (BLACKBODY_STOPS[i + 1] - BLACKBODY_STOPS[i]) * (scaled - Float(i))
+}
+
+// ── Depth — the z lane in perspective ───────────────────────────────────────────
+
+/// Perspective scale at depth `|z|`: 1 on the page plane, toward 0 away from it.
+public func depthScale(z: Float, focal: Float) -> Float { focal / (focal + abs(z)) }
+
+/// Opacity at normalized depth: 1 on the page plane, 0.45 at the volume's edge.
+public func depthAlpha(_ zn: Float) -> Float { 1 - 0.55 * clamp(zn, 0, 1) }
+
+/// Extra halo radius at normalized depth, up to 4.5 points.
+public func depthBlurRadius(_ zn: Float) -> Float { 4.5 * clamp(zn, 0, 1) }

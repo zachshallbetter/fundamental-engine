@@ -169,6 +169,10 @@ public final class FieldField: FieldHandle {
     public func navigate(to goal: Vec3, obstacles: [NavObstacle] = [], cell: Float? = nil) {
         handle.navigate(to: goal, obstacles: obstacles, cell: cell)
     }
+    public var version: String                            { handle.version }
+    public var guarantees: FieldGuarantees                { handle.guarantees }
+    public func fling(_ body: BodyHandle, velocity: Vec3) { handle.fling(body, velocity: velocity) }
+    public func fling(view: AnyObject, velocity: Vec3)    { handle.fling(view: view, velocity: velocity) }
     public func clearNavigation()                         { handle.clearNavigation() }
     public func focus(_ target: FieldBodyIdentity, _ input: FocusInput = FocusInput()) { handle.focus(target, input) }
     public func focusState(_ options: FocusReadOptions = FocusReadOptions()) -> FocusState { handle.focusState(options) }

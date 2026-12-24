@@ -501,6 +501,12 @@ struct LabRootView: View {
                     Label("Metaballs", systemImage: "drop.fill").tag(RenderMode.metaballs)
                     Label("Voronoi", systemImage: "rectangle.split.3x3").tag(RenderMode.voronoi)
                     Label("Streamlines", systemImage: "water.waves").tag(RenderMode.streamlines)
+                    Label("Flow", systemImage: "wind").tag(RenderMode.flow)
+                    Label("Texture", systemImage: "line.3.horizontal").tag(RenderMode.lic)
+                    Label("Knockout", systemImage: "circle.slash").tag(RenderMode.knockout)
+                    Label("Depth", systemImage: "cube").tag(RenderMode.depth)
+                    Label("Blackbody", systemImage: "flame").tag(RenderMode.blackbody)
+                    Label("Redshift", systemImage: "dot.radiowaves.left.and.right").tag(RenderMode.redshift)
                 }
                 .onChange(of: renderMode) { _, _ in pin(.matter) }
                 .help("How the same matter is drawn — the simulation underneath is identical in every mode.")

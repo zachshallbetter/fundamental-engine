@@ -20,6 +20,18 @@ public enum WaveCenter {
 /// Render modes for the field underlay (§20.6).
 public enum RenderMode: String {
     case dots, trails, links, metaballs, voronoi, streamlines, none_
+    /// Dots with the streamline arrows over them.
+    case flow
+    /// The force field as texture: short hairs along it, banded by noise.
+    case lic
+    /// The field as an accent sheet, with matter punched out of it.
+    case knockout
+    /// Dots in perspective by `z`, far matter behind near, smaller, fainter and softer.
+    case depth
+    /// Dots coloured by energy, from ember to blue-white.
+    case blackbody
+    /// Dots coloured by motion toward or away from an observer, and by depth in a well.
+    case redshift
 }
 
 /// Overlay reading modes — additive (§Field Surfaces).
@@ -92,7 +104,35 @@ public struct FieldOptions {
     /// Underlay render mode. Default `.none_` (signals-first, JS #538 parity): the sim + feedback run
     /// but nothing is drawn. Pass `.dots` for the particle surface.
     public var render: RenderMode
+    /// Particle mass follows size, and a `dynamic` body resists by area. JS `mass`.
     public var firstClassMass: Bool
+    /// A `dynamic` body feels the opposite of the push it gives nearby matter, so a directional emitter
+    /// recoils. Pairs with `firstClassMass`. Default false. Mirrors JS `reaction`.
+    public var reaction: Bool = false
+    /// The clock for input the engine times itself, in seconds: ``FieldHandle/pointer(_:_:)`` samples
+    /// with no `at`. nil is the system uptime. Frames are timed by the host. Mirrors JS `now`.
+    public var now: (() -> Double)?
+    /// The ambient palette: `"warm"`, `"cool"` or `"mono"` (``THEMES``), for the particle heat ramp and
+    /// the resting waves. nil keeps this port's own waves, which follow the accent; an unknown name is
+    /// `"warm"`. Mirrors JS `theme`.
+    public var theme: String?
+    /// The resting and energized ends of the heat ramp, as hex. Each overrides the theme's.
+    public var gradientCool: String?
+    public var gradientWarm: String?
+    /// The resting wave colours, as hex stops. Overrides the theme's.
+    public var waveBaseline: [String]?
+    /// Where the cool-to-warm vignette is centred, as fractions of the viewport. Default (0.5, 0.4).
+    public var heatCenter: SIMD2<Float> = SIMD2(0.5, 0.4)
+    /// Where the `.redshift` observer stands, as fractions of the viewport. Default the centre.
+    public var redshiftObserver: SIMD2<Float> = SIMD2(0.5, 0.5)
+    /// Focal length of the `.depth` projection, in points. Default 480.
+    public var depthFocal: Float = 480
+    /// How the density glow fades as the host scrolls.
+    public var heatmapFade: HeatmapFade = HeatmapFade()
+    /// How far the `.grid` reading bends: 0 is flat, 1 the default, 2 to 3 exaggerated.
+    public var gridWarp: Float = 1
+    /// Stroke opacity of the `.grid` reading, 0 to 1. Default 0.16.
+    public var gridIntensity: Float = 0.16
     public var attention: Bool
     public var causality: Bool
     public var heatmap: Bool
@@ -270,6 +310,19 @@ public struct BodySpec {
     public var affects: Set<Int>?
     /// `fieldflow` moves only charged matter.
     public var chargeGated: Bool = false
+    /// Let the field move this body's view. Report the result with `onMove`.
+    public var move: BodyMove?
+    public var dock: Bool = false
+    public var warp: Bool = false
+    /// Who owns the position. See ``BodyAuthority``.
+    public var authority: BodyAuthority = .anchored
+    /// Called when the field moves the view: draw it with this translation, scale and opacity. `rect`
+    /// must keep reporting the layout slot, without them. SwiftUI's `.fieldBody` does both for you.
+    public var onMove: ((ElementMotion) -> Void)?
+    /// Actions to run as the body enters and leaves a state.
+    public var on: [BodyTrigger] = []
+    /// The formation the field eases to while this body spans mid-viewport.
+    public var formation: String?
 
     public init(tokens: [String], strength: Float = 1, range: Float = 100, spin: Float = 1,
                 angle: Float? = nil, color: String? = nil, data: (any Sendable)? = nil,
@@ -302,6 +355,13 @@ public struct BodySpec {
         body.species = species
         body.affects = affects
         body.chargeGated = chargeGated
+        body.move = move
+        body.dock = dock
+        body.warp = warp
+        body.authority = authority
+        body.onMove = onMove
+        body.on = on
+        body.formation = formation
         body.tint = color
         body.rect = rect
         body.feedbackCallback = onFeedback
@@ -348,6 +408,10 @@ public struct BodyHandle {
     }
     /// Remove the body from the field.
     public func remove() { removeImpl() }
+    /// This body's readings, as of the last frame. Mirrors JS `BodyHandle.channels`.
+    public var channels: FeedbackChannels { (bodyRef() as? Body)?.channels ?? FeedbackChannels() }
+    /// Where the body is now, including any motion the field has given it. nil once it is removed.
+    public var center: Vec3? { (bodyRef() as? Body)?.center }
     /// Current sink load: absorbed particles / capacity, ∈ [0, 1]. Zero if the body has no `sink` token.
     public var load: Float { loadImpl() }
     /// Drain all stored accretion and return the raw absorbed count (0–capacity). The body begins
@@ -434,6 +498,12 @@ public enum FieldEvent: Hashable {
     case met
     /// A ``FieldHandle/focus(_:_:)`` deposit landed; see ``FieldEventPayload/focus``.
     case focus
+    /// A moving view (`body`) docked into a sink (`other`), or came back out of it. JS dispatches these
+    /// as DOM events on the element (`field:captured`, `field:released`).
+    case docked
+    case undocked
+    /// A moving view (`body`) went through a warp throat (`other`). JS: `field:relocated`.
+    case relocated
 }
 
 /// The payload delivered to an `on` subscriber.
@@ -562,6 +632,13 @@ public protocol FieldHandle: AnyObject {
     func pulse(_ body: BodyHandle, energy: Float)
     /// The same, for the body or bodies hosted by a native view.
     func pulse(view: AnyObject, energy: Float)
+
+    /// Throw a moving view (`move` set) at a velocity in points per second, as a drag gesture's end
+    /// reports it. Its spring brings it back. A body that does not move, or is docked, is a no-op.
+    /// Mirrors JS `fling`.
+    func fling(_ body: BodyHandle, velocity: Vec3)
+    /// The same, for the body hosted by a native view.
+    func fling(view: AnyObject, velocity: Vec3)
 
     // ── navigation  (JS #439) ─────────────────────────────────────────────
     /// Route every navigating agent to a goal around impassable boxes. Sweeps the whole field once, so
@@ -778,9 +855,26 @@ public protocol FieldHandle: AnyObject {
     func resume()
     func setVisible(_ on: Bool)
     func destroy()
+
+    /// The engine version, ``FIELD_VERSION``. Mirrors JS `version`.
+    var version: String { get }
+    /// What this runtime promises about determinism. Mirrors JS `guarantees`.
+    var guarantees: FieldGuarantees { get }
+}
+
+/// Published, not inferred: the inputs a host can pin to make runs repeat, and the ones it cannot.
+public struct FieldGuarantees: Sendable, Equatable {
+    public let determinism = "conditionally-deterministic"
+    public let controlledInputs = ["injected-rng", "clock"]
+    public let uncontrolledInputs = ["host-geometry", "body-ordering"]
+    public let requirements = ["inject the rng", "dt === 1 for cross-run equivalence", "identical host geometry"]
+    public let crossPlaneTolerance = 1e-6
+    public init() {}
 }
 
 public extension FieldHandle {
+    var version: String { FIELD_VERSION }
+    var guarantees: FieldGuarantees { FieldGuarantees() }
     func pointer(_ position: Vec3) { pointer(position, nil) }
     func pulse(_ body: BodyHandle) { pulse(body, energy: 1) }
     func pulse(view: AnyObject) { pulse(view: view, energy: 1) }

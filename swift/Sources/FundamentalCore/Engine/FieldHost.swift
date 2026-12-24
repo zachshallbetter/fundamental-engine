@@ -135,6 +135,10 @@ public protocol FieldHost: MinimalFieldHost {
     /// Which of `views` holds keyboard focus, and which of them Tab reaches next, both in the platform's
     /// own key order. nil when none has focus or the platform cannot say. Default: nil.
     func tabFocus(among views: [AnyObject]) -> (current: AnyObject, next: AnyObject?)?
+    /// Draw a scanned view with this motion, about its layout slot, without touching its layout.
+    /// `worldBox(of:)` must then report where the view is drawn. nil puts the view back as it was.
+    /// Default: the view does not move.
+    func move(_ view: AnyObject, _ motion: ElementMotion?)
     /// The field was destroyed: give up anything held on its behalf, such as ownership of the bodies
     /// under this host's root. Default: nothing to give up.
     func release()
@@ -161,6 +165,7 @@ public extension FieldHost {
     var scrollHeight: Float { 0 }
     func isAttached(_ view: AnyObject) -> Bool { true }
     func release() {}
+    func move(_ view: AnyObject, _ motion: ElementMotion?) {}
     func tabFocus(among views: [AnyObject]) -> (current: AnyObject, next: AnyObject?)? { nil }
     func onResize(_ callback: @escaping () -> Void) -> () -> Void { {} }
     func onScroll(_ callback: @escaping () -> Void) -> () -> Void { {} }

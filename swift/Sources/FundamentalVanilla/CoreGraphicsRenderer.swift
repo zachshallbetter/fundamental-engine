@@ -14,6 +14,10 @@ public final class FieldSurfaceLayer: CALayer {
     /// EMA of the arrow-field normalization peak (overlay streamlines/force-vectors), so the
     /// arrow scale tracks real change while a quiet frame never flashes the whole lattice.
     private var arrowMaxSmoothed: Float = 0
+    /// The traced LIC hairs, the viewport they were traced for, and how many frames they have been drawn.
+    private var licHairs: [(points: [SIMD2<Float>], brightness: Float)]?
+    private var licSize = SIMD2<Float>.zero
+    private var licAge = 0
 
     /// Hybrid composition flags (HybridFieldRenderer): when the Metal layer beneath
     /// covers a pass, the CG layer skips it so nothing draws twice.
@@ -39,6 +43,9 @@ public final class FieldSurfaceLayer: CALayer {
 
     public override func draw(in ctx: CGContext) {
         guard let frame = frameData else { return }
+        // Knockout erases the layer beneath it, so it is composited alone before it meets the backdrop.
+        let knockout = frame.mode == .knockout && !skipMatter
+        if knockout { ctx.beginTransparencyLayer(auxiliaryInfo: nil) }
         // underlay stack: heatmap glow → waves + bound shimmer → matter → sparks
         if let hm = frame.heatmap { drawHeatmap(hm, frame, in: ctx) }
         if !skipAmbient, !frame.waves.isEmpty { drawWaves(frame, in: ctx) }
@@ -50,11 +57,21 @@ public final class FieldSurfaceLayer: CALayer {
             case .metaballs:   drawMetaballs(frame, in: ctx)
             case .voronoi:     drawVoronoi(frame, in: ctx); drawDots(frame, in: ctx)
             case .streamlines: drawStreamlineArrows(frame, in: ctx, raw: false)
+            case .flow:        drawDots(frame, in: ctx); drawStreamlineArrows(frame, in: ctx, raw: false)
+            case .lic:         drawLIC(frame, in: ctx)
+            case .depth:       drawDepth(frame, in: ctx)
+            case .blackbody:   drawBlackbody(frame, in: ctx)
+            case .redshift:    drawRedshift(frame, in: ctx)
+            case .knockout:    break // drawn below, over the sparks and threads
             case .none_:       break
             }
         }
         if !skipAmbient, !frame.sparks.isEmpty { drawSparks(frame, in: ctx) }
         if !frame.threads.isEmpty { drawThreads(frame, in: ctx) }
+        if knockout {
+            drawKnockout(frame, in: ctx) // last, so it punches through the sparks and threads too
+            ctx.endTransparencyLayer()
+        }
         // overlay readings, additive, in declared order
         for overlay in frame.overlays { drawOverlay(overlay, frame, in: ctx) }
     }
@@ -101,13 +118,15 @@ public final class FieldSurfaceLayer: CALayer {
     }
 
     private func particleColor(_ p: Particle, _ frame: RenderFrame, rs: Float) -> RGB {
-        particleTint(rs: rs, heat: p.heat, accent: frame.accent, stain: p.color.map(hexToRgb))
+        particleTint(rs: rs, heat: p.heat, accent: frame.accent, stain: p.color.map(hexToRgb),
+                     cool: frame.style.cool, warm: frame.style.warm)
     }
 
     /// The `rs` of a projected particle — normalized dist² from the swarm's thermal
     /// anchor (W/2, 0.4·H), shared with the sprite math (core `particleRS`).
     private func particleRS(_ x: Float, _ y: Float, _ frame: RenderFrame) -> Float {
-        FundamentalCore.particleRS(x: x, y: y, width: frame.volume.width, height: frame.volume.height)
+        FundamentalCore.particleRS(x: x, y: y, width: frame.volume.width, height: frame.volume.height,
+                                   center: frame.style.heatCenter)
     }
 
     // MARK: matter modes (§20.6)
@@ -118,64 +137,35 @@ public final class FieldSurfaceLayer: CALayer {
     /// occlude; CAPTURED matter (p.cap, §6.9) draws as the dim orbital cloud — small
     /// fixed accent dots, visibly held by the sink, distinct from the free swarm.
     ///
-    /// Batched by quantized color: hundreds of per-dot setFillColor + fillEllipse calls
-    /// collapse into one path-fill per color bucket (~20–40 buckets a frame). Each CG
-    /// state change + fill flushes the rasterizer; batching is the difference between
-    /// a CPU renderer that keeps 60fps and one that doesn't. DIVERGENCE (perf-forced):
-    /// same-bucket overlaps fill once per path instead of summing per particle (JS adds
-    /// per fill call); a particle's own bloom + core always land in different alpha
-    /// buckets, so the glow itself composes additively.
+    /// Each sprite is its own fill. One path per colour looks cheaper and is far dearer: CG resolves the
+    /// intersections of every overlapping disc in it, and a cluster at a well overlaps heavily.
     private func drawDots(_ frame: RenderFrame, in ctx: CGContext) {
         ctx.setBlendMode(.plusLighter) // the JS matter pass runs under 'lighter'
         defer { ctx.setBlendMode(.normal) }
-        var buckets: [UInt32: CGMutablePath] = [:]
-        var colors: [UInt32: (RGB, Float)] = [:]
-        // .dot keeps the fast addEllipse; a custom shape stamps its unit polygon scaled by the radius.
+        // .dot keeps the fast ellipse; a custom shape stamps its unit polygon scaled by the radius.
         let shape = frame.particleShape.vertices
         let glow = frame.particleGlow   // scales how much heat inflates + brightens each particle
-        func push(_ x: Float, _ y: Float, _ radius: CGFloat, _ rgb: RGB, _ alpha: Float, dot: Bool = false) {
-            // quantize to 16 levels/channel + 16 alpha steps → a stable, small bucket set
-            let k = ((UInt32(rgb.x) >> 4) << 12) | ((UInt32(rgb.y) >> 4) << 8)
-                  | ((UInt32(rgb.z) >> 4) << 4) | UInt32(clamp(alpha, 0, 1) * 15)
-            let path = buckets[k] ?? {
-                let p = CGMutablePath()
-                buckets[k] = p
-                colors[k] = (rgb, alpha)
-                return p
-            }()
-            if !dot, let verts = shape, verts.count >= 3 {
-                path.move(to: CGPoint(x: CGFloat(x) + CGFloat(verts[0].x) * radius,
-                                      y: CGFloat(y) + CGFloat(verts[0].y) * radius))
-                for j in 1..<verts.count {
-                    path.addLine(to: CGPoint(x: CGFloat(x) + CGFloat(verts[j].x) * radius,
-                                             y: CGFloat(y) + CGFloat(verts[j].y) * radius))
-                }
-                path.closeSubpath()
-            } else {
-                path.addEllipse(in: CGRect(x: CGFloat(x) - radius, y: CGFloat(y) - radius,
-                                           width: radius * 2, height: radius * 2))
-            }
+        func push(_ x: Float, _ y: Float, _ radius: Float, _ rgb: RGB, _ alpha: Float, dot: Bool = false) {
+            guard !dot, let verts = shape, verts.count >= 3 else { return disc(ctx, x, y, radius, rgb, alpha) }
+            fill(ctx, rgb, alpha)
+            ctx.addLines(between: verts.map { CGPoint(x: CGFloat(x + $0.x * radius), y: CGFloat(y + $0.y * radius)) })
+            ctx.closePath()
+            ctx.fillPath()
         }
         for p in frame.particles {
             let (x, y) = frame.projection.project(p.position)
             if p.cap != nil {
                 // captured matter is held in orbit by the sink — the dim orbital cloud,
                 // always a plain dot (the cloud reads as accretion, not as shaped matter).
-                push(x, y, CGFloat(CapturedCloud.radius), frame.accent, CapturedCloud.alpha, dot: true)
+                push(x, y, CapturedCloud.radius, frame.accent, CapturedCloud.alpha, dot: true)
                 continue
             }
             let rs = particleRS(x, y, frame)
             let sprite = particleSprite(size: p.size, heat: p.heat, rs: rs,
                                         depthHint: frame.projection.depthHint(p.position), glow: glow)
             let rgb = particleColor(p, frame, rs: rs)
-            push(x, y, CGFloat(sprite.bloomSize), rgb, sprite.bloomAlpha) // the wide, faint aura
-            push(x, y, CGFloat(sprite.size), rgb, sprite.alpha)           // the crisp bright core
-        }
-        for (k, path) in buckets {
-            let (rgb, alpha) = colors[k]!
-            fill(ctx, rgb, alpha)
-            ctx.addPath(path)
-            ctx.fillPath()
+            push(x, y, sprite.bloomSize, rgb, sprite.bloomAlpha) // the wide, faint aura
+            push(x, y, sprite.size, rgb, sprite.alpha)           // the crisp bright core
         }
     }
 
@@ -298,6 +288,113 @@ public final class FieldSurfaceLayer: CALayer {
         ctx.strokePath()
     }
 
+    private func disc(_ ctx: CGContext, _ x: Float, _ y: Float, _ radius: Float, _ rgb: RGB, _ alpha: Float) {
+        fill(ctx, rgb, alpha)
+        ctx.fillEllipse(in: CGRect(x: CGFloat(x - radius), y: CGFloat(y - radius),
+                                   width: CGFloat(radius * 2), height: CGFloat(radius * 2)))
+    }
+
+    /// The factor deep matter shrinks and fades by. 1 in a flat field.
+    private func recession(_ p: Particle, _ frame: RenderFrame) -> Float {
+        depthAlpha(frame.projection.depthHint(p.position))
+    }
+
+    /// The field as an accent sheet, with a feathered hole wherever there is matter. For a field that
+    /// shows only inside letters, mask the view with real type.
+    private func drawKnockout(_ frame: RenderFrame, in ctx: CGContext) {
+        fill(ctx, frame.accent, 0.22)
+        ctx.fill(CGRect(x: 0, y: 0, width: CGFloat(frame.volume.width), height: CGFloat(frame.volume.height)))
+        ctx.setBlendMode(.destinationOut)
+        defer { ctx.setBlendMode(.normal) }
+        for p in frame.particles where p.cap == nil {
+            let (x, y) = frame.projection.project(p.position)
+            let hole = knockoutHoleRadius(size: p.size, heat: p.heat, zk: recession(p, frame))
+            disc(ctx, x, y, hole + 2.2, .zero, 0.38)
+            disc(ctx, x, y, hole, .zero, 1)
+        }
+    }
+
+    /// Dots coloured by spectral shift: their speed from the observer, and their depth in a body's well.
+    private func drawRedshift(_ frame: RenderFrame, in ctx: CGContext) {
+        ctx.setBlendMode(.plusLighter)
+        defer { ctx.setBlendMode(.normal) }
+        let observer = frame.style.redshiftObserver * SIMD2(frame.volume.width, frame.volume.height)
+        for p in frame.particles where p.cap == nil {
+            let at = SIMD2(p.position.x, p.position.y)
+            var well: Float = 0
+            for b in frame.bodies {
+                let reach = b.range > 0 ? b.range : 200
+                well = max(well, wellWeight(d2: simd_length_squared(at - SIMD2(b.center.x, b.center.y)), r2: reach * reach))
+            }
+            let radial = radialVelocity(position: at, velocity: SIMD2(p.velocity.x, p.velocity.y), observer: observer)
+            let s = redshiftShift(doppler: dopplerShift(radial, c: frame.style.velocityCap), well: well)
+            let zk = recession(p, frame), (x, y) = frame.projection.project(p.position)
+            disc(ctx, x, y, (p.size + abs(s) * 1.6) * zk, redshiftRGB(s), (0.4 + 0.45 * abs(s)) * zk)
+        }
+    }
+
+    /// Dots coloured and brightened by energy. A reading of the field's own units, not radiometry.
+    private func drawBlackbody(_ frame: RenderFrame, in ctx: CGContext) {
+        ctx.setBlendMode(.plusLighter)
+        defer { ctx.setBlendMode(.normal) }
+        for p in frame.particles where p.cap == nil {
+            let t = blackbodyT(velocity: SIMD2(p.velocity.x, p.velocity.y), heat: p.heat, c: frame.style.velocityCap)
+            let zk = recession(p, frame), (x, y) = frame.projection.project(p.position)
+            let rgb = blackbodyRGB(t), size = (p.size + t * 2.2) * zk, alpha = (0.16 + 0.84 * t) * zk
+            disc(ctx, x, y, size + 1.4 + t * 2, rgb, 0.14 * alpha)
+            disc(ctx, x, y, size, rgb, alpha)
+        }
+    }
+
+    /// The z lane in perspective. Drawn far to near without adding light, so near matter covers far.
+    /// This mode is its own projection, so the host's is not applied.
+    private func drawDepth(_ frame: RenderFrame, in ctx: CGContext) {
+        let W = frame.volume.width, H = frame.volume.height, depth = frame.volume.depth
+        for p in frame.particles.filter({ $0.cap == nil }).sorted(by: { abs($0.position.z) > abs($1.position.z) }) {
+            let z = p.position.z, zn = depth > 0 ? min(abs(z) / depth, 1) : 0
+            let scale = depthScale(z: z, focal: frame.style.depthFocal)
+            let x = W / 2 + (p.position.x - W / 2) * scale, y = H / 2 + (p.position.y - H / 2) * scale
+            let rs = particleRS(x, y, frame), rgb = particleColor(p, frame, rs: rs)
+            let size = (p.size * (1 - 0.4 * rs) + p.heat * 2) * scale
+            let alpha = clamp((0.82 - 0.22 * rs + p.heat * 0.45) * depthAlpha(zn), 0, 1)
+            disc(ctx, x, y, size + 1.2 + depthBlurRadius(zn), rgb, 0.12 * alpha)
+            disc(ctx, x, y, size, rgb, alpha)
+        }
+    }
+
+    /// The force field as texture (core `licHair`). Tracing is the cost, and the field only changes when
+    /// bodies are measured, so hairs are kept for six frames unless a flow focus is moving them.
+    private func drawLIC(_ frame: RenderFrame, in ctx: CGContext) {
+        let size = SIMD2(frame.volume.width, frame.volume.height)
+        if licHairs == nil || licSize != size || frame.flow != nil || licAge >= 6 {
+            licHairs = licSeeds(width: size.x, height: size.y).compactMap { seed in
+                let pts = licHair(seed) { p in
+                    let f = frame.forceSampler(p)
+                    return frame.flow.map { f + flowBias(at: p, focus: $0, gain: 0.04) } ?? f
+                }
+                return pts.count > 1 ? (pts, seed.brightness) : nil
+            }
+            licSize = size
+            licAge = 0
+        }
+        licAge += 1
+        // A hair is stroked in runs of equal opacity. One path across hairs would be fewer calls and
+        // slower: CG resolves the intersections of everything in a path, and hairs meet at each well.
+        let levels: Float = 8
+        for (pts, brightness) in licHairs ?? [] {
+            func level(_ i: Int) -> Float { (licAlpha(brightness, step: i, of: pts.count) * levels).rounded() }
+            var i = 1
+            while i < pts.count {
+                let q = level(i), from = i - 1
+                while i < pts.count, level(i) == q { i += 1 }
+                guard q > 0 else { continue }
+                stroke(ctx, frame.accent, q / levels * 0.55, width: 1.15)
+                ctx.addLines(between: pts[from..<i].map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) })
+                ctx.strokePath()
+            }
+        }
+    }
+
     // MARK: waves + bound shimmer (§2.3/§2.4)
 
     private func drawWaves(_ frame: RenderFrame, in ctx: CGContext) {
@@ -383,6 +480,8 @@ public final class FieldSurfaceLayer: CALayer {
     // MARK: heatmap glow (H1)
 
     private func drawHeatmap(_ hm: Heatmap, _ frame: RenderFrame, in ctx: CGContext) {
+        let opacity = frame.style.heatmapOpacity
+        guard opacity > 0.01 else { return }
         let cell = hm.cell
         var y: Float = 0
         while y <= frame.volume.height {
@@ -390,7 +489,7 @@ public final class FieldSurfaceLayer: CALayer {
             while x <= frame.volume.width {
                 let v = hm.norm(at: Vec3(x, y, 0))
                 if v > 0.04 {
-                    fill(ctx, frame.accent, v * 0.16)
+                    fill(ctx, frame.accent, v * 0.16 * opacity)
                     ctx.fill(CGRect(x: CGFloat(x - cell / 2), y: CGFloat(y - cell / 2),
                                     width: CGFloat(cell), height: CGFloat(cell)))
                 }
@@ -509,60 +608,19 @@ public final class FieldSurfaceLayer: CALayer {
         }
     }
 
-    /// A reference lattice displaced by the local field — the deformation reading.
-    ///
-    /// The displacement is the field DIRECTION times a power-compressed, peak-normalized
-    /// magnitude: `dir · (|f|/peak)^0.4 · maxDisp`. Two problems the naive
-    /// `clamp(f, -1, 1)·10` had, both fixed here:
-    ///   · scale — a designed force (attract ≈ 0.3) and a real law (gravity ≈ M/d²)
-    ///     differ 100×, so the fixed clamp rendered gravity sub-pixel. Peak-normalizing
-    ///     makes any field scale read.
-    ///   · falloff shape — gravity's 1/d² spikes at the body and is ~0 elsewhere, so even
-    ///     normalized it gave one dimple, not a well. The 0.4 power lifts the weak-field
-    ///     deflections (at 4× distance, |f| = peak/16 → still 0.30·maxDisp) into the
-    ///     rubber-sheet funnel everyone reads as a gravity well.
+    /// A reference lattice bent along the felt field (core `DeformedGrid`). Each run is coloured by how
+    /// hard the field bends it: the accent where space is flat, through violet to pink at a well.
     private func drawDeformedGrid(_ frame: RenderFrame, in ctx: CGContext) {
-        let GRID: Float = 44
-        let SUB = GRID / 2
-        let maxDisp: Float = 18
-        let cols = Int(frame.volume.width / SUB) + 1
-        let rows = Int(frame.volume.height / SUB) + 1
-
-        // pass 1: sample the field at every lattice node, track the peak magnitude
-        var fx = [Float](repeating: 0, count: cols * rows)
-        var fy = [Float](repeating: 0, count: cols * rows)
-        var peak: Float = 1e-6
-        for gy in 0..<rows {
-            for gx in 0..<cols {
-                let f = frame.forceSampler(Vec3(Float(gx) * SUB, Float(gy) * SUB, 0))
-                let i = gy * cols + gx
-                fx[i] = f.x
-                fy[i] = f.y
-                peak = max(peak, simd_length(f))
-            }
+        let grid = DeformedGrid(width: frame.volume.width, height: frame.volume.height,
+                                warp: frame.style.gridWarp, force: frame.forceSampler)
+        let ramp = [frame.accent, RGB(120, 110, 255), RGB(240, 70, 255), RGB(255, 50, 130)]
+        for line in grid.lines() {
+            let rel = Float(line.band) / Float(DeformedGrid.bands)
+            stroke(ctx, sampleStops(ramp, frac: rel), frame.style.gridIntensity * (0.3 + 0.85 * rel),
+                   width: rel > 0.55 ? 1.4 : 1)
+            ctx.addLines(between: line.points.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) })
+            ctx.strokePath()
         }
-
-        @inline(__always) func node(_ gx: Int, _ gy: Int) -> CGPoint {
-            let i = gy * cols + gx
-            let mag = sqrt(fx[i] * fx[i] + fy[i] * fy[i])
-            guard mag > 1e-9 else { return CGPoint(x: CGFloat(Float(gx) * SUB), y: CGFloat(Float(gy) * SUB)) }
-            let disp = pow(mag / peak, 0.4) * maxDisp // power-compressed so weak field still reads
-            return CGPoint(x: CGFloat(Float(gx) * SUB + (fx[i] / mag) * disp),
-                           y: CGFloat(Float(gy) * SUB + (fy[i] / mag) * disp))
-        }
-
-        stroke(ctx, frame.accent, 0.22)
-        // horizontal lines (every other row, fine columns)
-        for gy in stride(from: 0, to: rows, by: 2) {
-            ctx.move(to: node(0, gy))
-            for gx in 1..<cols { ctx.addLine(to: node(gx, gy)) }
-        }
-        // vertical lines (every other column, fine rows)
-        for gx in stride(from: 0, to: cols, by: 2) {
-            ctx.move(to: node(gx, 0))
-            for gy in 1..<rows { ctx.addLine(to: node(gx, gy)) }
-        }
-        ctx.strokePath()
     }
 
     /// Iso-contour lines of a per-particle scalar (temperature / energy readings).

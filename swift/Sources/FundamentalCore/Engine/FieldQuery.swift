@@ -69,8 +69,7 @@ public struct FieldBodyReading: Sendable {
     public var dimensions: [String: Float]
     /// The Field Formation(s) biasing this body right now (the field's active formation).
     public var activeFormations: [String]
-    /// Who owns this body's position. Fixed `"anchored"` (the JS default) until the port adds a
-    /// body-authority lane — matching the Kotlin port.
+    /// Who owns this body's position: `"anchored"` (the default), `"kinematic"` or `"dynamic"`.
     public var authority: String
     public init(id: String, identity: FieldBodyIdentity, rect: FieldRect?, tokens: [String],
                 metrics: [String: Float], dimensions: [String: Float],

@@ -9,6 +9,11 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 ### Added
 
+- **Swift: the field can move a view.** `BodySpec.move` leans a view toward the wells around it (`.drift`) or also spreads it from its neighbours (`.layout`), on a spring back to its layout slot. `dock` collapses it into a sink until the sink bursts or leaves, `warp` sends it through a wormhole's throat, and `fling(_:velocity:)` throws it. UIKit, AppKit and SwiftUI apply the motion as a transform and never touch the frame; `onMove` reports it for a body with no view. New events: `docked`, `undocked` and `relocated`. (#1416, #1400)
+- **Swift: body authority.** `authority: .dynamic` hands a body's position to the field, and `query()` and `snapshot()` report it. The `reaction` option returns the push of a one-way emitter to its body. (#1416, #1407)
+- **Swift: triggers and sections.** `BodySpec.on` runs a closure when a body turns dense, sparse, engaged or captured, and again when it stops. `BodySpec.formation` sets the field's formation while that section is at mid-viewport, and the field returns to `ambient` after six idle seconds. (#1417)
+- **Swift: six render modes.** `.flow`, `.lic`, `.knockout`, `.depth`, `.blackbody` and `.redshift`, drawn by CoreGraphics, with the `depthFocal`, `redshiftObserver`, `heatCenter`, `heatmapFade`, `gridWarp` and `gridIntensity` options. (#1405, #1406)
+- **Swift: `theme`, `gradientCool`, `gradientWarm`, `waveBaseline` and the injected `now` clock**, and `version`, `guarantees` and `BodyHandle.channels` for reading. (#1407, #1408)
 - **Swift: navigation.** `navigate(to:obstacles:cell:)` and `clearNavigation()` build the `NavGrid` goal flow field, ported from JS. `AgentSpec(at:mass:maxSpeed:species:navigate:report:)` adds the agent that follows it: a particle the field moves, which bounces off the edge and is left out of the particle readouts. Until now a Swift agent could only sample the force at a position the app moved. (#1401)
 - **Swift: the pointer as a body.** `pointer(_:_:)` and `clearPointer()`, with the wake a moving pointer leaves in nearby matter. SwiftUI gets `.fieldPointer()`, which reports hover and drags. (#1400)
 - **Swift: `pulse(_:energy:)`** flares one body on a new `pulse` feedback channel, halving every 0.15 s, and moves no matter. (#1402)
@@ -25,11 +30,15 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 ### Changed
 
+- **Swift: the `.grid` reading is drawn as in JS.** Cells are 48 points, the lattice is smoothed, pinned at the viewport's edges and cannot fold, and its colour runs from the accent to pink where the field is strong. It was a flat accent lattice of 22-point nodes. **Behaviour change** for a field that shows `.grid`.
+- **Swift: the density glow fades as the host scrolls**, gone 1.15 viewports down, as in JS. Set `heatmapFade` to change it. **Behaviour change** for a scrolling field with `heatmap` on.
 - **Swift: `Body.fmin`, `Body.fmax` and the matching `BodyOptions` fields and `Body.init` parameters are removed.** They mirrored the CSS font-weight axis mapping, nothing in the Swift engine read them, and a native view sets its own font. **Breaking** for Swift code that passed or set them; delete the argument.
 - **Resting particles draw more opaque, in JS and Swift.** The per-particle alpha moved from `0.5 − 0.3·rs + 0.5·h` to `0.82 − 0.22·rs + 0.45·h` (`rs` the squared distance from the field's centre, normalised to 0–1; `h` the particle's heat), so a cool particle near the edge keeps its colour instead of fading toward the background. Halo radius is unchanged, so the bloom fixed in #434 does not return. The JS `dots` and depth render paths and Swift's `particleSprite` share the new formula; the Kotlin renderers draw particles with their own maths and are unchanged. Every consumer sees brighter resting particles, and hot particles still clamp at full alpha.
 
 ### Fixed
 
+- **Swift: the CoreGraphics dots pass draws each sprite on its own.** It batched every sprite of one colour into a single path, which CoreGraphics resolves far more slowly than separate fills once sprites overlap at a well, and overlapping glows of one colour did not add up as they do in JS. This path is used without Metal, for a custom particle shape and for `.flow`.
+- **Swift: circular waves draw on a device with Metal.** Metal has only the linear carrier waves and always owned that layer, so `waveStyle: .circular` drew straight waves. CoreGraphics now draws them.
 - **Swift: `strength` now sets a body's source mass.** `gravity` and `charge` read `Body.M`, which defaulted to 1 and which nothing set, so every body pulled as if its strength were 1. `M` now follows `strength`, as in JS, until it is set explicitly. **Behaviour change:** a Swift `gravity` or `charge` body with a strength other than 1 pulls in proportion to it. (#1424)
 - **Swift: an unbudgeted source gets the default budget.** A `spawn` body with no `life`, `sourceCap` or `budgeted` emitted without a cap. It now gets a life of 300 frames and a cap of 120, as in JS, and a debug build prints which body it was. **Behaviour change** for such a source; declare a budget to choose your own. (#1420)
 - **Swift: a nested field owns its own bodies.** The UIKit, AppKit and RealityKit scans walked through another field's root view, so an outer field also acted on the inner field's bodies. The scan now stops there, and the outer field gets the bodies back on its next scan after the inner one is destroyed. (#1421)
