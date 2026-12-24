@@ -313,11 +313,14 @@ The engine's pillars as live, interactive scenes, in a native macOS app:
 
 ```sh
 cd swift
-swift/Scripts/package-fieldlab.sh   # build + bundle dist/FieldLab.app + launch
+Scripts/package-fieldlab.sh   # build + bundle dist/FieldLab.app + launch
 ```
 
-- **The tour** — eight scenes, each one claim proven live: Mass, Magnetism, Attention,
-  Causality, Volume, Source & Sink, Warp, Storm.
+- **The tour** — nine scenes, each one claim proven live: Mass, Magnetism, Gravity Field,
+  Attention, Causality, Volume, Source & Sink, Warp, Storm.
+- **Motion and input** — nine scenes where the field moves the cards and the pointer reaches into
+  the field: Drift, Make Room, Docking, Passage, Wake, Wayfinding, Pulse, Focus, Ripples. The canvas
+  logs the field's own events (`enter`, `exit`, `met`, `docked`, `relocated`) as they fire.
 - **The force catalog** — all 36 registered forces as browsable scenes (canonical /
   natural / extended), each with its honest minimum pairing and a one-line physics blurb.
 - **The canon** — the locked 64 recipes, compiled and runnable, with each recipe's
@@ -327,7 +330,8 @@ swift/Scripts/package-fieldlab.sh   # build + bundle dist/FieldLab.app + launch
 - The inspector exposes everything live: formation, all twelve matter modes, all eight
   overlay readings, accent, density, and a frame-time readout.
 - Cards are real AppKit views that ARE bodies: hover engages, the feedback sink glows
-  them with gathered density. Click = burst, drag = flow focus.
+  them with gathered density. Click = burst, drag = flow focus; the motion and input scenes
+  use the pointer for their own subject, and each one's caption says how.
 
 ### Rendering: Metal + CoreGraphics hybrid
 
