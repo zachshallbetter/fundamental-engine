@@ -98,8 +98,8 @@ final class AppKitFieldHost: FieldHost {
 
     // MARK: FieldHost — events
 
-    /// Real resize wiring: the engine rebuilds its pool when the mount's frame changes
-    /// (the JS engine does the same on window resize).
+    /// Real resize wiring: reports each change of the mount's frame. The engine keeps the swarm
+    /// through the gesture and rebuilds its pool once after the changes stop (as the JS engine does).
     public func onResize(_ callback: @escaping () -> Void) -> () -> Void {
         guard let view = rootView else { return {} }
         view.postsFrameChangedNotifications = true

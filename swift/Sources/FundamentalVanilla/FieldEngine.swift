@@ -71,6 +71,17 @@ final class FieldEngine: FieldHandle {
     /// Set by destroy() — a late resume() can never resurrect a torn-down field's loop.
     private var destroyed = false
 
+    // Resize (mirrors the JS SOFT_RESIZE_PX / RESIZE_REBUILD_MS in field.ts).
+    /// A height change this small at the built width keeps the swarm for good.
+    private static let softResizeBand: Float = 160
+    /// How long after the last resize event the pool is rebuilt, in seconds of frame time.
+    private static let resizeRebuildWait: TimeInterval = 0.15
+    /// The volume the current pool was built for.
+    private var builtVolume: FieldVolume?
+    private var rebuildPending = false
+    /// The frame time the pending rebuild runs at; nil until the first frame after the last event.
+    private var rebuildDeadline: TimeInterval?
+
     /// The render backend, if the mount provides one (signals-only when nil).
     var renderer: (any FieldRenderer)?
 
@@ -250,7 +261,7 @@ final class FieldEngine: FieldHandle {
         hostPaused = host.isHidden
         syncLoop()
 
-        unsubscribers.append(host.onResize { [weak self] in self?.build() })
+        unsubscribers.append(host.onResize { [weak self] in self?.resized() })
         unsubscribers.append(host.onScroll { [weak self] in self?.sampleScroll() })
         // Presentation-aware auto-pause (#605): when the host reports a visibility change, stop the
         // display link entirely while hidden and restart it on return — the Swift counterpart of the
@@ -329,6 +340,9 @@ final class FieldEngine: FieldHandle {
     /// (Re)build the base pool — 130×density free particles, the waves, and the bound
     /// shimmer (16×density riders per wave), exactly the JS counts.
     private func build() {
+        rebuildPending = false
+        rebuildDeadline = nil
+        builtVolume = host.volume
         let density = max(options.density ?? 1, 0)
         store.clear()
         for _ in 0..<Int((130 * density).rounded()) {
@@ -346,12 +360,43 @@ final class FieldEngine: FieldHandle {
             boundTarget = 0
         }
 
+        sizeBuffers()
+    }
+
+    /// Size the volume-sized buffers (field grids, heatmap) to the host's current volume.
+    private func sizeBuffers() {
         let vol = host.volume
         for g in grids.values { g.resize(width: vol.width, height: vol.height) }
         // resize() preserves NOTHING, so every held raster is now all zeros — a flat potential.
         // Invalidate so the next force pass refills it; `relief` would otherwise read a zero gradient.
         invalidatePotentials()
         heatmap?.resize(width: vol.width, height: vol.height)
+    }
+
+    /// The host's resize seam fired. A frame change sends one event per step of a window drag or a
+    /// rotation, and rebuilding the pool on each reseeded the whole swarm for the length of the
+    /// gesture. Mirrors the JS `resize(defer)` (field.ts): size the buffers now, keep the swarm and
+    /// fold matter a shrink left outside the volume back in, and rebuild once after the events stop.
+    /// A height change within `softResizeBand` at the built width never rebuilds. The JS core waits
+    /// on a timer; this port has no timer seam, so the wait is counted on the frame clock (see
+    /// `tick`), and a paused or hidden field rebuilds on its first frame back.
+    private func resized() {
+        guard !destroyed else { return }
+        let vol = host.volume
+        guard let built = builtVolume, built.width > 0, built.height > 0, vol.width > 0, vol.height > 0 else {
+            build() // nothing usable was built yet: the first real size builds at once
+            return
+        }
+        sizeBuffers()
+        for p in store.particles {
+            if p.position.x > vol.width { p.position.x = p.position.x.truncatingRemainder(dividingBy: vol.width) }
+            if p.position.y > vol.height { p.position.y = p.position.y.truncatingRemainder(dividingBy: vol.height) }
+            if vol.depth > 0, p.position.z > vol.depth { p.position.z = p.position.z.truncatingRemainder(dividingBy: vol.depth) }
+        }
+        let soft = vol.width == built.width && vol.depth == built.depth
+            && abs(vol.height - built.height) <= Self.softResizeBand
+        rebuildPending = !soft // back inside the built volume cancels the wait
+        rebuildDeadline = nil  // a newer event restarts it, from the next frame
     }
 
     private func newParticle(at position: Vec3? = nil) -> Particle {
@@ -441,6 +486,13 @@ final class FieldEngine: FieldHandle {
 
     private func tick(at timestamp: TimeInterval) {
         guard !host.isHidden else { return }
+        if rebuildPending {
+            if let deadline = rebuildDeadline {
+                if timestamp >= deadline { build() }
+            } else {
+                rebuildDeadline = timestamp + Self.resizeRebuildWait
+            }
+        }
         if startTime == nil { startTime = timestamp }
         let vol = host.volume
 
@@ -1277,6 +1329,7 @@ final class FieldEngine: FieldHandle {
 
     func destroy() {
         destroyed = true // a late resume() must never resurrect the loop
+        rebuildPending = false
         if let token = loopToken { host.cancelFrame(token) }
         loopToken = nil
         for unsub in unsubscribers { unsub() }
