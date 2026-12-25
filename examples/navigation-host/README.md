@@ -29,7 +29,7 @@ What each cached result depends on:
 | cached | key | dropped by |
 |---|---|---|
 | goal field (one `NavGrid` sweep) | floor, floor revision, goal cell | `setObstacles` on that floor only |
-| route | start cell, goal cell, width | any change: `setOpen`, `reviseLink`, `setObstacles` |
+| route | start cell, goal point, width | any change: `setOpen`, `reviseLink`, `setObstacles` |
 
 A route planned before the latest change is stale and `legField` throws, even if the change could not
 have affected it. Closing, reopening or re-pricing a link therefore costs a graph search and no sweep.

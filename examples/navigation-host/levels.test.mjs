@@ -22,6 +22,13 @@ test('returns the chosen link ids and local goals, one direction at a time', () 
   assert.ok(back.cost > r.cost);
 });
 
+test('two goals in one cell each get their own point back', () => {
+  const w = createLevels(fixture());
+  const other = { ...down.to, x: down.to.x + 1 };
+  w.route(down);
+  assert.deepEqual(w.route({ ...down, to: other }).localGoals.at(-1), { ...other, link: null });
+});
+
 test('overlap in XY is not adjacency', () => {
   const w = createLevels({ ...fixture(), links: [] });
   const r = w.route({ from: at('upper', 2, 2), to: at('lower', 2, 2) });

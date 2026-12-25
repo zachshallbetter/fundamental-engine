@@ -22,7 +22,7 @@ export function createLevels({ floors, links }) {
   const floorMap = new Map();
   const linkMap = new Map();
   const fields = new Map(); // `floor|floorRevision|goalCell` -> NavGrid with a filled distance field
-  const routes = new Map(); // `floor|cell|floor|cell|width` -> route, cleared on any topology change
+  const routes = new Map(); // `floor|cell|floor|x|y|width` -> route, cleared on any topology change
   const stats = { sweeps: 0, fieldHits: 0, routeHits: 0, searches: 0 };
   let revision = 1;
 
@@ -120,7 +120,8 @@ export function createLevels({ floors, links }) {
     if (!positive(width)) throw new Error('width must be positive');
     const a = navCellAt(floorOf(from.floor).grid, from.x, from.y);
     const b = navCellAt(floorOf(to.floor).grid, to.x, to.y);
-    const key = `${from.floor}|${a}|${to.floor}|${b}|${width}`;
+    // The goal is keyed by point, not cell: the route hands `to` back as its last local goal.
+    const key = `${from.floor}|${a}|${to.floor}|${to.x}|${to.y}|${width}`;
     const cached = routes.get(key);
     if (cached) {
       stats.routeHits++;
