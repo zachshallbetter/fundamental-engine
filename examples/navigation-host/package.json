@@ -1,0 +1,14 @@
+{
+  "name": "fundamental-example-navigation-host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless Node example: host-side routing over @fundamental-engine/core's published NavGrid (linked floors, explained costs, shared goal fields).",
+  "scripts": {
+    "test": "node --expose-gc --test",
+    "measure:levels": "node measure-levels.mjs"
+  },
+  "dependencies": {
+    "@fundamental-engine/core": "^0.12.0"
+  }
+}

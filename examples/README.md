@@ -21,6 +21,12 @@ Three tiny, no-build, plain-HTML apps — copy one and start from it:
 All three are static HTML — serve the directory (`python3 -m http.server`) and
 open `index.html`.
 
+## Headless example (Node)
+
+| Example | Path | Shows |
+|---|---|---|
+| **navigation-host** | [`navigation-host/`](./navigation-host) | Host-side routing over `NavGrid` from `@fundamental-engine/core`: linked floors. `npm test`; CI does not run it. |
+
 ## Bundler examples (Track E — no-SSR)
 
 Full npm projects with TypeScript, bundlers, and hot reload. CI builds each one
