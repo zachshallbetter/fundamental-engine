@@ -42,3 +42,33 @@ work.
 Limits: clearance applies to links, not to passages within a floor (inflate obstacles for that); the
 graph search is a linear scan, meant for tens of links; a wall on a floor reads as `unreachable`, not
 `blocked`.
+
+## Explained route costs (`costs.mjs`)
+
+`NavGrid` counts steps and accepts no cell costs, so `costField(grid, goal, samples, weights)` is a host
+sweep (Dijkstra) over the grid's `blocked` mask, which stays authoritative: blocked cells are never
+entered, whatever the samples say. `explainRoute` returns the chosen route and the routes forced through
+each named waypoint, each with `steps`, `base`, `density`, `exposure`, `attraction` and `total`.
+
+Costs are integers in thousandths of a step. Entering a cell costs
+`1000 + wd × density + we × exposure − wa × attraction`.
+
+| influence | sample per cell | weight (thousandths of a step per unit) |
+|---|---|---|
+| `density` | agents in the cell, 0 to 8 | 0 to 4000 |
+| `exposure` | exposed fraction, 0 to 1 | 0 to 20000 |
+| `attraction` | fraction, 0 to 1 | 0 to 900, so every step still costs at least 100 |
+
+Out-of-range or non-finite samples, unknown names, wrong lengths and grids over 65,536 cells throw. With
+no samples or no weights, the distances equal `navFlowField`'s times 1000 on every cell.
+
+- **Work** per update is one sweep: each open cell settles once, at most `4 × cells + 1` queue pushes
+  (`work` in the result). `explainRoute` adds one sweep per waypoint.
+- **Ties:** among equal next steps the first of west, east, north, south wins.
+- **`revision` and `seed`** are the caller's and are echoed back. `fluctuate` is a seeded sample jitter.
+- **Host choices**, none of them core behavior: the influences, their units and weights, when to replan,
+  and any hysteresis. There is none here, so inputs that hover around a tie flip the preferred route.
+- **Missing contract:** the library has no weighted sweep, and `navFlowAt` reads step distances only, so
+  a weighted route is followed cell by cell. No core API is proposed by this example.
+
+The samples are caller-supplied; this example does not compute transport or diffusion.

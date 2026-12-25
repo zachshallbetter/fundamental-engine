@@ -25,7 +25,7 @@ open `index.html`.
 
 | Example | Path | Shows |
 |---|---|---|
-| **navigation-host** | [`navigation-host/`](./navigation-host) | Host-side routing over `NavGrid` from `@fundamental-engine/core`: linked floors. `npm test`; CI does not run it. |
+| **navigation-host** | [`navigation-host/`](./navigation-host) | Host-side routing over `NavGrid` from `@fundamental-engine/core`: linked floors, explained route costs. `npm test`; CI does not run it. |
 
 ## Bundler examples (Track E — no-SSR)
 
