@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { inline } from "./changelog-inline";
 import { engineVersion } from "./build-info";
 
 const here = dirname(fileURLToPath(import.meta.url)); // apps/site/src/lib
@@ -23,19 +24,6 @@ export interface ChangeVersion {
   date: string | null;
   unreleased: boolean;
   sections: ChangeSection[];
-}
-
-/** Minimal inline markdown → HTML for our OWN changelog text (trusted): escape, then code / bold /
- *  em / links. Order matters: escape first so code/bold operate on escaped text. */
-function inline(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/(?<![*\w])\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
 }
 
 /** Parse the Keep-a-Changelog body into versions → sections → items. Bullets that wrap across
