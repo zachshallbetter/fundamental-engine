@@ -190,7 +190,7 @@ const expItem = (sig: string): string | undefined => {
 // ── editorial grouping of the handle ─────────────────────────────────────────────────────────────
 // Order and grouping only, by what you are trying to DO — 55 rows in source order is a wall, not a
 // reference. MEMBERSHIP is asserted against HANDLE below, so this list cannot drift.
-const HANDLE_GROUPS: { title: string; blurb: string; sigs: string[] }[] = [
+const HANDLE_GROUPS: { anchor?: string; title: string; blurb: string; sigs: string[] }[] = [
   {
     title: 'The handle itself — lifecycle and provenance',
     blurb:
@@ -233,6 +233,7 @@ const HANDLE_GROUPS: { title: string; blurb: string; sigs: string[] }[] = [
     sigs: ['burst(x, y, hex?)', 'pulse(target, energy?)', 'flowTo(x, y, opts?)', 'clearFlow()', 'pointer(x, y, opts?)', 'clearPointer()', 'fling(el, vx, vy)', 'navigate(opts)', 'clearNavigation()', 'seed(atoms)'],
   },
   {
+    anchor: 'bodies',
     title: 'Bodies, edges and agents — participation without an element',
     blurb:
       'The non-DOM counterpart of the `[data-body]` scan. A Three.js mesh, a native view, a game entity or a headless model joins the field through these.',
@@ -642,7 +643,7 @@ body.remove();`;
     {
       HANDLE_GROUPS.map((g) => (
         <>
-          <h3>{g.title}</h3>
+          <h3 id={g.anchor}>{g.title}</h3>
           <p>{g.blurb}</p>
           <dl class="api-table">
             {g.sigs.map((sig) => {
