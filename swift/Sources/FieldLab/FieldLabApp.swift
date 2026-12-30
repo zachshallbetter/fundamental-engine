@@ -65,8 +65,6 @@ struct LabRootView: View {
     @State private var stats = LiveStats()
     /// Settings the user has pinned (everything else follows the scene).
     @State private var pinned: Set<SettingKey> = []
-    /// True while a scene's defaults are being applied — those writes never pin.
-    @State private var applyingScene = false
     // live body parameters the formula panel manipulates (reset per scene).
     @State private var paramStrength: Double = 1
     @State private var paramRange: Double = 240
@@ -79,12 +77,16 @@ struct LabRootView: View {
         "mass": "scalemass", "magnetism": "bolt.horizontal", "attention": "eye",
         "causality": "arrow.triangle.branch", "volume": "cube.transparent",
         "source-sink": "drop.triangle", "warp": "arrow.uturn.left.circle", "storm": "tornado",
+        "drift": "arrow.up.and.down.and.arrow.left.and.right", "make-room": "square.on.square.dashed",
+        "docking": "tray.and.arrow.down", "passage": "arrow.left.arrow.right", "wake": "cursorarrow.motionlines",
+        "wayfinding": "point.topleft.down.to.point.bottomright.curvepath", "pulse": "dot.radiowaves.left.and.right",
+        "focus": "scope", "ripples": "circle.circle",
     ]
 
     private var currentScene: LabScene {
         switch selection {
         case .tour(let id):
-            return LabScenes.tour.first { $0.id == id } ?? LabScenes.mass
+            return (LabScenes.tour + LabScenes.interaction).first { $0.id == id } ?? LabScenes.mass
         case .force(let token):
             return ForceCatalog.entry(token: token)?.scene ?? LabScenes.mass
         case .recipe(let id):
@@ -136,8 +138,6 @@ struct LabRootView: View {
     /// pinned — touched settings persist across the sidebar until Reset.
     private func applySceneDefaults() {
         let s = currentScene
-        applyingScene = true
-        defer { applyingScene = false }
         if !pinned.contains(.formation) { formation = s.formation }
         if !pinned.contains(.matter)    { renderMode = s.render }
         if !pinned.contains(.overlays)  { overlays = Set(s.overlay) }
@@ -156,9 +156,10 @@ struct LabRootView: View {
         // mass has no scene default (no tour scene uses it) — purely user-controlled
     }
 
-    /// Mark a setting user-pinned (no-op while a scene is being applied).
-    private func pin(_ key: SettingKey) {
-        if !applyingScene { pinned.insert(key) }
+    /// A control's binding: writing through it is the user's choice, so it pins. Scene defaults write the
+    /// state itself and never pin.
+    private func pinning<T>(_ value: Binding<T>, _ key: SettingKey) -> Binding<T> {
+        Binding(get: { value.wrappedValue }, set: { value.wrappedValue = $0; pinned.insert(key) })
     }
 
     // MARK: sidebar
@@ -167,6 +168,13 @@ struct LabRootView: View {
         List(selection: $selection) {
             Section("The tour") {
                 ForEach(LabScenes.tour, id: \.id) { scene in
+                    SidebarRow(symbol: Self.tourSymbols[scene.id] ?? "circle.dotted",
+                               title: scene.name, subtitle: scene.blurb)
+                        .tag(LabSelection.tour(scene.id))
+                }
+            }
+            Section("Motion and input") {
+                ForEach(LabScenes.interaction, id: \.id) { scene in
                     SidebarRow(symbol: Self.tourSymbols[scene.id] ?? "circle.dotted",
                                title: scene.name, subtitle: scene.blurb)
                         .tag(LabSelection.tour(scene.id))
@@ -363,7 +371,8 @@ struct LabRootView: View {
             if case .recipe(let id) = selection, let r = FieldPatterns.recipe(id: id) {
                 recipeDetails(r)
             }
-            Text("click → burst · drag → flow · hover a card → engage · adjust the formula in the inspector ›")
+            Text((currentScene.input?.hint ?? "click → burst · drag → flow · hover a card → engage")
+                 + " · adjust the formula in the inspector ›")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .padding(.top, 2)
@@ -487,14 +496,13 @@ struct LabRootView: View {
             }
 
             Section {
-                Picker("Formation", selection: $formation) {
+                Picker("Formation", selection: pinning($formation, .formation)) {
                     ForEach(FORMATIONS, id: \.id) { f in
                         Text(f.name).tag(f.id)
                     }
                 }
-                .onChange(of: formation) { _, _ in pin(.formation) }
                 .help(FORMATIONS.first { $0.id == formation }.map { "\($0.name) — \($0.cue)" } ?? "")
-                Picker("Matter", selection: $renderMode) {
+                Picker("Matter", selection: pinning($renderMode, .matter)) {
                     Label("Dots", systemImage: "circle.grid.3x3.fill").tag(RenderMode.dots)
                     Label("Trails", systemImage: "scribble.variable").tag(RenderMode.trails)
                     Label("Links", systemImage: "point.3.connected.trianglepath.dotted").tag(RenderMode.links)
@@ -508,19 +516,16 @@ struct LabRootView: View {
                     Label("Blackbody", systemImage: "flame").tag(RenderMode.blackbody)
                     Label("Redshift", systemImage: "dot.radiowaves.left.and.right").tag(RenderMode.redshift)
                 }
-                .onChange(of: renderMode) { _, _ in pin(.matter) }
                 .help("How the same matter is drawn — the simulation underneath is identical in every mode.")
                 ColorPicker("Accent", selection: $accent, supportsOpacity: false)
                     .help("The travelling accent color — heat blends matter toward it.")
                 LabeledContent("Density") {
-                    Slider(value: $density, in: 0.5...5, step: 0.5)
+                    Slider(value: pinning($density, .density), in: 0.5...5, step: 0.5)
                 }
-                .onChange(of: density) { _, _ in pin(.density) }
                 .help("Particle-count multiplier: the pool is 130 × density, conserved while the field runs.")
-                Toggle(isOn: $waves) {
+                Toggle(isOn: pinning($waves, .waves)) {
                     Label("Carrier waves", systemImage: "water.waves.slash")
                 }
-                .onChange(of: waves) { _, _ in pin(.waves) }
                 .help("The ambient resting structure (§2.3): five standing currents that carry bound shimmer and exchange matter with the free pool. Canon, but decorative here — off by default.")
             } header: {
                 Text("Field")
@@ -591,7 +596,7 @@ struct LabRootView: View {
     /// A Body Matter Interaction toggle: title + the conservation law it enacts.
     private func bmiToggle(_ binding: Binding<Bool>, _ key: SettingKey,
                            _ label: String, _ symbol: String, _ meaning: String) -> some View {
-        Toggle(isOn: binding) {
+        Toggle(isOn: pinning(binding, key)) {
             Label {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label)
@@ -603,7 +608,6 @@ struct LabRootView: View {
                 Image(systemName: symbol)
             }
         }
-        .onChange(of: binding.wrappedValue) { _, _ in pin(key) }
     }
 
     private func readingToggle(_ mode: FundamentalCore.OverlayMode, _ label: String,
@@ -612,7 +616,7 @@ struct LabRootView: View {
             get: { overlays.contains(mode) },
             set: { on in
                 if on { overlays.insert(mode) } else { overlays.remove(mode) }
-                pin(.overlays)
+                pinned.insert(.overlays)
             }
         )) {
             Label {

@@ -9,6 +9,7 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 ### Added
 
+- **FieldLab: nine motion and input scenes.** Drift, Make Room, Docking, Passage, Wake, Wayfinding, Pulse, Focus and Ripples run the element motion, pointer, navigation, pulse, focus, proximity event and theme APIs live, with a log of the events the field fires.
 - **Swift: the field can move a view.** `BodySpec.move` leans a view toward the wells around it (`.drift`) or also spreads it from its neighbours (`.layout`), on a spring back to its layout slot. `dock` collapses it into a sink until the sink bursts or leaves, `warp` sends it through a wormhole's throat, and `fling(_:velocity:)` throws it. UIKit, AppKit and SwiftUI apply the motion as a transform and never touch the frame; `onMove` reports it for a body with no view. New events: `docked`, `undocked` and `relocated`. (#1416, #1400)
 - **Swift: body authority.** `authority: .dynamic` hands a body's position to the field, and `query()` and `snapshot()` report it. The `reaction` option returns the push of a one-way emitter to its body. (#1416, #1407)
 - **Swift: triggers and sections.** `BodySpec.on` runs a closure when a body turns dense, sparse, engaged or captured, and again when it stops. `BodySpec.formation` sets the field's formation while that section is at mid-viewport, and the field returns to `ambient` after six idle seconds. (#1417)
@@ -37,6 +38,7 @@ a git tag (see [RELEASING.md](docs/meta/releasing.md)).
 
 ### Fixed
 
+- **FieldLab: the live scenes match their data again.** The formula panel copied the first card's strength, range and spin to every card, so Mass gave its light cards the heavy card's pull; cards now follow the sliders in proportion. The app never paired warp throats or set morph targets, so Warp moved nothing. Choosing Volume from the sidebar kept the flat field. And each scene's defaults pinned themselves, so one scene's settings carried into the next.
 - **Swift: the CoreGraphics dots pass draws each sprite on its own.** It batched every sprite of one colour into a single path, which CoreGraphics resolves far more slowly than separate fills once sprites overlap at a well, and overlapping glows of one colour did not add up as they do in JS. This path is used without Metal, for a custom particle shape and for `.flow`.
 - **Swift: circular waves draw on a device with Metal.** Metal has only the linear carrier waves and always owned that layer, so `waveStyle: .circular` drew straight waves. CoreGraphics now draws them.
 - **Swift: `strength` now sets a body's source mass.** `gravity` and `charge` read `Body.M`, which defaulted to 1 and which nothing set, so every body pulled as if its strength were 1. `M` now follows `strength`, as in JS, until it is set explicitly. **Behaviour change:** a Swift `gravity` or `charge` body with a strength other than 1 pulls in proportion to it. (#1424)

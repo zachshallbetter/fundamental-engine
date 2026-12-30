@@ -17,6 +17,31 @@ import FundamentalCore
 // touching the core package. The raw String value round-trips naturally.
 extension RenderMode: Codable {}
 extension OverlayMode: Codable {}
+extension BodyMove: Codable {}
+
+/// What the pointer does in a scene, in place of the default click-to-burst and drag-to-lead.
+public enum LabInput: String, Codable, Sendable {
+    /// Drag a card and let go: the release velocity becomes a `fling`.
+    case toss
+    /// Moving the pointer drives `pointer(_:_:)`: a wake, plus a repelling body under the cursor.
+    case pointer
+    /// Clicking sets a `navigate(to:)` goal. The cards are the obstacles.
+    case navigate
+    /// Clicking a card sends it a `pulse`.
+    case pulse
+    /// Clicking or tabbing to a card deposits `focus` on it.
+    case focus
+
+    public var hint: String {
+        switch self {
+        case .toss: return "drag a card and let go → toss it · click the background → burst"
+        case .pointer: return "move the pointer → wake · click → burst"
+        case .navigate: return "click anywhere → send the agents there, around the cards"
+        case .pulse: return "click a card → pulse"
+        case .focus: return "click a card, or press Tab → focus"
+        }
+    }
+}
 
 /// One card in a scene — a UI element that participates as a field body.
 public struct CardSpec: Codable {
@@ -43,13 +68,21 @@ public struct CardSpec: Codable {
     public var warpPair: Int?
     /// Give this card's body a ring of morph targets around its centre (`morph` scenes).
     public var morphRing: Bool = false
+    // Optional, so recipes saved before these existed still decode.
+    /// Let the field move this card.
+    public var move: BodyMove?
+    /// A moving card that reaches a sink collapses into it.
+    public var dock: Bool?
+    /// A moving card that reaches a paired throat jumps to the other end.
+    public var ridesWarp: Bool?
 
     public init(
         _ label: String, x: Float, y: Float, w: Float = 150, h: Float = 64,
         tokens: [String], strength: Float = 1, range: Float = 240, spin: Float = 1,
         angle: Float = -.pi / 2, feedback: Bool = true, engaged: Bool = false,
         tint: String? = nil, absorbR: Float = 26, capacity: Float = 40,
-        life: Float? = nil, warpPair: Int? = nil
+        life: Float? = nil, warpPair: Int? = nil,
+        move: BodyMove? = nil, dock: Bool? = nil, ridesWarp: Bool? = nil
     ) {
         self.label = label
         self.x = x; self.y = y; self.w = w; self.h = h
@@ -58,6 +91,18 @@ public struct CardSpec: Codable {
         self.feedback = feedback; self.engaged = engaged; self.tint = tint
         self.absorbR = absorbR; self.capacity = capacity; self.life = life
         self.warpPair = warpPair
+        self.move = move; self.dock = dock; self.ridesWarp = ridesWarp
+    }
+
+    /// The `morph` targets for a canvas of this size: a ring around the card, never words or
+    /// letterforms (§11). nil unless `morphRing`.
+    public func morphTargets(width: Float, height: Float) -> [Vec3]? {
+        guard morphRing else { return nil }
+        let r = min(width, height) * 0.28
+        return (0..<48).map { k in
+            let a = Float(k) / 48 * 2 * .pi
+            return Vec3(x * width + cos(a) * r, y * height + sin(a) * r, 0)
+        }
     }
 }
 
@@ -84,6 +129,12 @@ public struct LabScene: Codable {
     public var depth: Float = 0
     public var accent = "#4da3ff"
     public var density: Float = 2
+    // Optional, so recipes saved before these existed still decode.
+    public var input: LabInput?
+    /// The ambient palette, by `THEMES` name.
+    public var theme: String?
+    /// Carrier waves ring outward from the centre instead of crossing the canvas.
+    public var circularWaves: Bool?
 
     /// Primary init — scene narrative + cards; field defaults applied as stored-property
     /// initialisers above (formation, render, overlay, …).
@@ -129,7 +180,7 @@ public struct LabScene: Codable {
     }
 
     public func options() -> FieldOptions {
-        FieldOptions(
+        var o = FieldOptions(
             accent: accent,
             density: density,
             waves: waves,
@@ -139,12 +190,36 @@ public struct LabScene: Codable {
             heatmap: heatmap,
             overlay: overlay.isEmpty ? .single(.off) : .stack(overlay)
         )
+        o.theme = theme
+        if circularWaves == true { o.waveStyle = .circular }
+        return o
     }
 
-    /// Resolve the cards into authored bodies for a canvas of `width × height` points
-    /// (the headless path — the app builds real views from the same specs instead).
-    public func makeBodies(width: Float, height: Float) -> [Body] {
-        var bodies: [Body] = cards.map { c in
+    /// Whether switching to `other` can keep the running field. Depth, palette and wave shape are fixed
+    /// when a field is created.
+    public func sharesField(with other: LabScene) -> Bool {
+        depth == other.depth && theme == other.theme && (circularWaves ?? false) == (other.circularWaves ?? false)
+    }
+
+    /// Each card's parameters once the formula panel's sliders read `strength`, `range` and `spin`. The
+    /// sliders show the first card, and cards with the same primary force follow it in proportion, so a
+    /// light card stays lighter and opposite poles stay opposite. Other cards keep their own.
+    public func tuned(strength: Float, range: Float, spin: Float) -> [(strength: Float, range: Float, spin: Float)] {
+        guard let lead = cards.first else { return [] }
+        func follow(_ own: Float, _ lead: Float, _ value: Float) -> Float { lead == 0 ? own : own * (value / lead) }
+        return cards.enumerated().map { i, c in
+            if i == 0 { return (strength, range, spin) }
+            guard c.tokens.first == lead.tokens.first else { return (c.strength, c.range, c.spin) }
+            return (follow(c.strength, lead.strength, strength), follow(c.range, lead.range, range),
+                    follow(c.spin, lead.spin, spin))
+        }
+    }
+
+    /// The cards as bodies for a canvas of `width × height` points. The app hangs each one on a real view
+    /// and the headless path registers them as they are, so both run the same bodies. `authoredMass` gives
+    /// a body a source mass of its own; without it the mass follows strength, as in the app.
+    public func makeBodies(width: Float, height: Float, authoredMass: Bool = true) -> [Body] {
+        let bodies: [Body] = cards.enumerated().map { i, c in
             let b = Body(
                 tokens: c.tokens,
                 strength: c.strength,
@@ -156,27 +231,22 @@ public struct LabScene: Codable {
                 feedback: c.feedback,
                 box: Box(center: Vec3(c.x * width, c.y * height, 0),
                          halfExtents: Vec3(c.w / 2, c.h / 2, 0)),
-                M: 20 + c.strength * 40
+                M: authoredMass && c.move == nil ? 20 + c.strength * 40 : nil
             )
+            b.identity = FieldBodyIdentity(id: "\(id)/\(i)", kind: "card")
             b.isVisible = true
             b.isEngaged = c.engaged
             b.tint = c.tint
             b.life = c.life
-            if c.morphRing {
-                // a ring mark around the card — never words or letterforms (§11)
-                let r = min(width, height) * 0.28
-                b.targets = (0..<48).map { k in
-                    let a = Float(k) / 48 * 2 * .pi
-                    return Vec3(c.x * width + cos(a) * r, c.y * height + sin(a) * r, 0)
-                }
-            }
+            b.targets = c.morphTargets(width: width, height: height)
+            b.move = c.move
+            b.dock = c.dock ?? false
+            b.warp = c.ridesWarp ?? false
             return b
         }
         // resolve warp pairs after all bodies exist
-        for (i, c) in cards.enumerated() where c.warpPair != nil {
-            if bodies.indices.contains(c.warpPair!) {
-                bodies[i].pairBody = bodies[c.warpPair!]
-            }
+        for (i, c) in cards.enumerated() {
+            if let pair = c.warpPair, bodies.indices.contains(pair) { bodies[i].pairBody = bodies[pair] }
         }
         return bodies
     }
@@ -195,7 +265,7 @@ public enum LabScenes {
         cards: [
             CardSpec("Ship the keynote", x: 0.38, y: 0.42, w: 220, h: 84,
                      tokens: ["attract", "gravity"], strength: 1.8, range: 340),
-            CardSpec("Reply to Dana", x: 0.74, y: 0.28, w: 150, h: 56,
+            CardSpec("Reply to Dana", x: 0.74, y: 0.28, w: 175, h: 56,
                      tokens: ["attract"], strength: 0.55, range: 170),
             CardSpec("Book travel", x: 0.72, y: 0.62, w: 150, h: 56,
                      tokens: ["attract"], strength: 0.5, range: 160),
@@ -410,5 +480,136 @@ public enum LabScenes {
     /// The curated tour, in narrative order.
     public static let tour: [LabScene] = [
         mass, magnetism, gravityField, attention, causality, volume, sourceSink, warp, storm,
+    ]
+
+    // MARK: Motion and input — the field moves the cards, and the pointer reaches into the field
+
+    private static func scene(_ id: String, _ name: String, _ blurb: String, _ story: String,
+                              input: LabInput? = nil, cards: [CardSpec]) -> LabScene {
+        var s = LabScene(id: id, name: name, blurb: blurb, story: story, cards: cards)
+        s.input = input
+        return s
+    }
+
+    /// Cards on springs, pulled off their slots by a well.
+    public static let drift = scene(
+        "drift", "Drift",
+        "The well pulls the cards themselves, not only the matter. Toss one and it springs home.",
+        "Each outer card has a layout slot and an offset the field owns (move: .drift). The net force of the other bodies pushes the offset, a spring pulls it back, and a leash holds it within 80 points. The view is drawn through a transform, so layout never changes.",
+        input: .toss,
+        cards: [
+            CardSpec("Well", x: 0.5, y: 0.42, w: 170, h: 70, tokens: ["attract"], strength: 4, range: 620),
+            CardSpec("North", x: 0.5, y: 0.12, w: 130, h: 54, tokens: ["swirl"], strength: 0.3, range: 150, move: .drift),
+            CardSpec("West", x: 0.18, y: 0.42, w: 130, h: 54, tokens: ["swirl"], strength: 0.3, range: 150, move: .drift),
+            CardSpec("East", x: 0.82, y: 0.42, w: 130, h: 54, tokens: ["swirl"], strength: 0.3, range: 150, move: .drift),
+        ])
+
+    /// Cards laid out on top of each other that push themselves apart.
+    public static let makeRoom = scene(
+        "make-room", "Make Room",
+        "Five cards laid out in one pile spread themselves until each has room.",
+        "move: .layout adds two pushes to drift: away from every other moving card, and down the density gradient toward emptier field. The spring still holds each card near its slot, so the pile opens without flying apart.",
+        input: .toss,
+        cards: (0..<5).map { i in
+            let a = Float(i) / 5 * 2 * .pi
+            return CardSpec("Card \(i + 1)", x: 0.5 + cos(a) * 0.045, y: 0.4 + sin(a) * 0.045, w: 130, h: 54,
+                            tokens: ["swirl"], strength: 0.4, range: 170, move: .layout)
+        })
+
+    /// Cards that fall into a sink and come back when it lets go.
+    public static let docking = scene(
+        "docking", "Docking",
+        "Finished work falls into the sink and shrinks away. When the sink overflows, it all comes back.",
+        "A moving card with dock: true that comes within the sink's capture radius collapses into it, and its view is hidden so it leaves the key loop and VoiceOver. The sink keeps capturing matter; at capacity it releases everything, cards included.",
+        input: .toss,
+        cards: [
+            CardSpec("Done", x: 0.5, y: 0.4, w: 170, h: 70, tokens: ["sink", "attract"], strength: 6,
+                     range: 520, absorbR: 110, capacity: 160),
+            CardSpec("Draft", x: 0.36, y: 0.4, w: 120, h: 54, tokens: ["swirl"], strength: 0.3, range: 140,
+                     move: .drift, dock: true),
+            CardSpec("Review", x: 0.64, y: 0.4, w: 120, h: 54, tokens: ["swirl"], strength: 0.3, range: 140,
+                     move: .drift, dock: true),
+        ])
+
+    /// A card that goes through a wormhole.
+    public static let passage = scene(
+        "passage", "Passage",
+        "The traveller falls into one throat, comes out of the other, and springs home to go again.",
+        "The throats are paired, so they relocate matter. The card declares warp: true, so they relocate it too: its offset jumps to the far throat, a cooldown keeps it from bouncing straight back, and the spring walks it home.",
+        input: .toss,
+        cards: [
+            CardSpec("Here", x: 0.32, y: 0.4, w: 130, h: 60, tokens: ["warp", "attract"], strength: 6,
+                     range: 420, absorbR: 100, warpPair: 1),
+            CardSpec("There", x: 0.84, y: 0.4, w: 130, h: 60, tokens: ["warp"], strength: 1,
+                     range: 260, absorbR: 60, warpPair: 0),
+            CardSpec("Traveller", x: 0.2, y: 0.4, w: 145, h: 54, tokens: ["swirl"], strength: 0.3, range: 140,
+                     move: .drift, ridesWarp: true),
+        ])
+
+    /// The pointer as a body with a wake.
+    public static var wake: LabScene {
+        var s = scene(
+            "wake", "Wake",
+            "The pointer pushes through the medium and leaves a wake behind it.",
+            "pointer(_:_:) does two things with each sample: it drags nearby matter along with the pointer's velocity, and it moves a real repelling body under the cursor. Leaving the canvas removes both.",
+            input: .pointer,
+            cards: [CardSpec("Still water", x: 0.5, y: 0.4, w: 170, h: 66, tokens: ["swirl"], strength: 1, range: 320)])
+        s.density = 5
+        s.formation = "scatter"
+        return s
+    }
+
+    /// Driven agents that route around the interface.
+    public static let wayfinding = scene(
+        "wayfinding", "Wayfinding",
+        "Five agents walk to wherever you click, around the cards and not through them.",
+        "navigate(to:obstacles:) solves a route field over the canvas once, with the cards as obstacles. Each agent is a particle with a mass and a top speed that reads its next step from that field, so any number of them share one solution.",
+        input: .navigate,
+        cards: [
+            CardSpec("Toolbar", x: 0.5, y: 0.2, w: 320, h: 60, tokens: ["wall"], strength: 0.6, range: 40),
+            CardSpec("Sidebar", x: 0.28, y: 0.48, w: 130, h: 240, tokens: ["wall"], strength: 0.6, range: 40),
+            CardSpec("Panel", x: 0.68, y: 0.5, w: 200, h: 140, tokens: ["wall"], strength: 0.6, range: 40),
+        ])
+
+    /// An occurrence the app injects.
+    public static let pulse = scene(
+        "pulse", "Pulse",
+        "Something happened here: a click flares one card, and the flare decays by itself.",
+        "pulse(_:energy:) is for events the field cannot measure, such as a message arriving or a build finishing. It arrives on its own feedback channel, so a flare never passes for density.",
+        input: .pulse,
+        cards: [
+            CardSpec("Build", x: 0.24, y: 0.34, tokens: ["swirl"], strength: 1, range: 240),
+            CardSpec("Messages", x: 0.5, y: 0.34, tokens: ["swirl"], strength: 1, range: 240),
+            CardSpec("Deploys", x: 0.76, y: 0.34, tokens: ["swirl"], strength: 1, range: 240),
+        ])
+
+    /// Attention with a half-life, and the card Tab reaches next.
+    public static let focus = scene(
+        "focus", "Focus",
+        "Attention builds where you put it and goes stale when you leave.",
+        "Each deposit adds to a card's salience, which halves on a fixed half-life and strengthens the card's pull while it lasts. The dashed card is the one Tab reaches next, read from the window's own key order.",
+        input: .focus,
+        cards: [
+            CardSpec("Brief", x: 0.24, y: 0.34, tokens: ["attract", "swirl"], strength: 0.6, range: 240),
+            CardSpec("Sources", x: 0.5, y: 0.34, tokens: ["attract", "swirl"], strength: 0.6, range: 240),
+            CardSpec("Notes", x: 0.76, y: 0.34, tokens: ["attract", "swirl"], strength: 0.6, range: 240),
+        ])
+
+    /// A palette and ringing waves.
+    public static var ripples: LabScene {
+        var s = scene(
+            "ripples", "Ripples",
+            "The cool theme, with carrier waves that ring outward from the centre.",
+            "theme sets the resting waves and both ends of the heat ramp together. waveStyle: .circular turns the five currents into rings.",
+            cards: [CardSpec("Centre", x: 0.5, y: 0.5, w: 150, h: 60, tokens: ["swirl"], strength: 1, range: 320)])
+        s.waves = true
+        s.circularWaves = true
+        s.theme = "cool"
+        s.density = 4
+        return s
+    }
+
+    public static let interaction: [LabScene] = [
+        drift, makeRoom, docking, passage, wake, wayfinding, pulse, focus, ripples,
     ]
 }
