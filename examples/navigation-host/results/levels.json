@@ -1,0 +1,123 @@
+{
+  "environment": {
+    "takenAt": "2026-12-25T16:57:30.632Z",
+    "core": "0.12.0",
+    "baseRevision": "0a0b6daf59167c2fdf164c25d00c1a83a75cfcff",
+    "sourceSha256": "0e045160fc15ec2a0193611ff823600dd5bd6244953daa7f84195f711c4acdca",
+    "sources": [
+      "levels.mjs",
+      "levels-fixture.mjs",
+      "levels-reference.mjs",
+      "measure-levels.mjs"
+    ],
+    "node": "v26.15.1",
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "memoryGiB": 48,
+    "os": "darwin 27.2.0",
+    "loadavg": [
+      10.6,
+      9.3,
+      7.2
+    ]
+  },
+  "runs": 200,
+  "replanBothDirections": {
+    "cold plan": {
+      "sweeps": 5,
+      "cellsPerSweep": 50,
+      "medianMs": 0.005,
+      "p95Ms": 0.0138
+    },
+    "no change": {
+      "sweeps": 0,
+      "cellsPerSweep": 50,
+      "medianMs": 0.0004,
+      "p95Ms": 0.0011
+    },
+    "close drop": {
+      "sweeps": 0,
+      "cellsPerSweep": 50,
+      "medianMs": 0.0019,
+      "p95Ms": 0.0047
+    },
+    "reopen drop": {
+      "sweeps": 0,
+      "cellsPerSweep": 50,
+      "medianMs": 0.0021,
+      "p95Ms": 0.0056
+    },
+    "revise drop cost": {
+      "sweeps": 0,
+      "cellsPerSweep": 50,
+      "medianMs": 0.002,
+      "p95Ms": 0.0054
+    },
+    "move drop entrance": {
+      "sweeps": 1,
+      "cellsPerSweep": 50,
+      "medianMs": 0.0027,
+      "p95Ms": 0.0085
+    },
+    "change lower obstacles": {
+      "sweeps": 2,
+      "cellsPerSweep": 50,
+      "medianMs": 0.0033,
+      "p95Ms": 0.0087
+    },
+    "change both floors": {
+      "sweeps": 5,
+      "cellsPerSweep": 50,
+      "medianMs": 0.0049,
+      "p95Ms": 0.0112
+    }
+  },
+  "comparison": [
+    {
+      "query": "down",
+      "width": 1,
+      "status": "ok",
+      "links": [
+        "drop"
+      ],
+      "cost": 5,
+      "reference": 5
+    },
+    {
+      "query": "down",
+      "width": 2,
+      "status": "ok",
+      "links": [
+        "ramp-down"
+      ],
+      "cost": 28,
+      "reference": 28
+    },
+    {
+      "query": "down",
+      "width": 3,
+      "status": "unreachable",
+      "links": [],
+      "cost": -1,
+      "reference": -1
+    },
+    {
+      "query": "up",
+      "width": 1,
+      "status": "ok",
+      "links": [
+        "ramp-up"
+      ],
+      "cost": 28,
+      "reference": 28
+    },
+    {
+      "query": "up",
+      "width": 3,
+      "status": "unreachable",
+      "links": [],
+      "cost": -1,
+      "reference": -1
+    }
+  ]
+}

@@ -1,0 +1,2069 @@
+{
+ "environment": {
+  "takenAt": "2026-12-25T13:02:40.700Z",
+  "core": "0.12.0",
+  "baseRevision": "f572f05b83c126a626673560703929a9457b449d",
+  "sourceSha256": "3d216d829822fe8e9ea4087f6a3cb1f9afb44376566f293c537105ac61843967",
+  "sources": [
+   "scale.mjs",
+   "goal-fields.mjs",
+   "levels-fixture.mjs",
+   "measure-scale.mjs"
+  ],
+  "node": "v26.15.1",
+  "cpu": "Apple M4 Pro",
+  "cores": 14,
+  "memoryGiB": 48,
+  "os": "darwin 27.2.0",
+  "loadavg": [
+   11.5,
+   12.4,
+   14.3
+  ],
+  "loadavgAfter": [
+   11.9,
+   12.4,
+   14.2
+  ]
+ },
+ "surface": {
+  "cols": 40,
+  "rows": 24
+ },
+ "ticksPerTrial": 120,
+ "trialsMeasured": 6,
+ "matrix": [
+  {
+   "agents": 12,
+   "mode": "one",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.058,
+    "routingP95Ms": 0.082,
+    "trialMedianRangeMs": [
+     0.057,
+     0.061
+    ],
+    "routingTotalMs": 7.961,
+    "collisionMedianMs": 0.004,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.006,
+    "trialMedianRangeMs": [
+     0.003,
+     0.003
+    ],
+    "routingTotalMs": 0.434,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 1439,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 18.343
+  },
+  {
+   "agents": 12,
+   "mode": "one",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.057,
+    "routingP95Ms": 0.075,
+    "trialMedianRangeMs": [
+     0.057,
+     0.059
+    ],
+    "routingTotalMs": 7.474,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.006,
+    "trialMedianRangeMs": [
+     0.003,
+     0.003
+    ],
+    "routingTotalMs": 0.467,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 1439,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 16.004
+  },
+  {
+   "agents": 12,
+   "mode": "several",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.059,
+    "routingP95Ms": 0.08,
+    "trialMedianRangeMs": [
+     0.058,
+     0.071
+    ],
+    "routingTotalMs": 7.716,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.006,
+    "trialMedianRangeMs": [
+     0.002,
+     0.006
+    ],
+    "routingTotalMs": 0.412,
+    "collisionMedianMs": 0.003,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 1436,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 18.728
+  },
+  {
+   "agents": 12,
+   "mode": "several",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.059,
+    "routingP95Ms": 0.089,
+    "trialMedianRangeMs": [
+     0.058,
+     0.068
+    ],
+    "routingTotalMs": 8.011,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.004,
+    "trialMedianRangeMs": [
+     0.003,
+     0.003
+    ],
+    "routingTotalMs": 0.436,
+    "collisionMedianMs": 0.003,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 1436,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 18.374
+  },
+  {
+   "agents": 12,
+   "mode": "changing",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.062,
+    "routingP95Ms": 0.139,
+    "trialMedianRangeMs": [
+     0.06,
+     0.063
+    ],
+    "routingTotalMs": 7.92,
+    "collisionMedianMs": 0.004,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.006,
+    "trialMedianRangeMs": [
+     0.003,
+     0.003
+    ],
+    "routingTotalMs": 0.55,
+    "collisionMedianMs": 0.003,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 1425,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 14.4
+  },
+  {
+   "agents": 12,
+   "mode": "changing",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.064,
+    "routingP95Ms": 0.118,
+    "trialMedianRangeMs": [
+     0.062,
+     0.069
+    ],
+    "routingTotalMs": 8.477,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.015,
+    "trialMedianRangeMs": [
+     0.003,
+     0.006
+    ],
+    "routingTotalMs": 0.818,
+    "collisionMedianMs": 0.003,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 1425,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 10.363
+  },
+  {
+   "agents": 12,
+   "mode": "unique",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.064,
+    "routingP95Ms": 0.087,
+    "trialMedianRangeMs": [
+     0.06,
+     0.073
+    ],
+    "routingTotalMs": 8.632,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.004,
+    "trialMedianRangeMs": [
+     0.003,
+     0.003
+    ],
+    "routingTotalMs": 0.519,
+    "collisionMedianMs": 0.003,
+    "sweeps": 12,
+    "typedArrayBytesAllocated": 92160,
+    "retainedCacheBytes": 46080,
+    "cache": {
+     "hits": 1428,
+     "misses": 12,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 12
+    }
+   },
+   "totalSpeedup": 16.632
+  },
+  {
+   "agents": 12,
+   "mode": "unique",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.063,
+    "routingP95Ms": 0.072,
+    "trialMedianRangeMs": [
+     0.062,
+     0.065
+    ],
+    "routingTotalMs": 7.815,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.003,
+    "routingP95Ms": 0.004,
+    "trialMedianRangeMs": [
+     0.003,
+     0.003
+    ],
+    "routingTotalMs": 0.522,
+    "collisionMedianMs": 0.003,
+    "sweeps": 12,
+    "typedArrayBytesAllocated": 92160,
+    "retainedCacheBytes": 46080,
+    "cache": {
+     "hits": 1428,
+     "misses": 12,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 12
+    }
+   },
+   "totalSpeedup": 14.971
+  },
+  {
+   "agents": 60,
+   "mode": "one",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.316,
+    "routingP95Ms": 0.394,
+    "trialMedianRangeMs": [
+     0.302,
+     0.379
+    ],
+    "routingTotalMs": 40.606,
+    "collisionMedianMs": 0.021,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.014,
+    "routingP95Ms": 0.018,
+    "trialMedianRangeMs": [
+     0.011,
+     0.014
+    ],
+    "routingTotalMs": 1.855,
+    "collisionMedianMs": 0.02,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 7199,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 21.89
+  },
+  {
+   "agents": 60,
+   "mode": "one",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.326,
+    "routingP95Ms": 0.393,
+    "trialMedianRangeMs": [
+     0.303,
+     0.35
+    ],
+    "routingTotalMs": 39.954,
+    "collisionMedianMs": 0.018,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.014,
+    "routingP95Ms": 0.016,
+    "trialMedianRangeMs": [
+     0.011,
+     0.015
+    ],
+    "routingTotalMs": 1.801,
+    "collisionMedianMs": 0.017,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 7199,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 22.184
+  },
+  {
+   "agents": 60,
+   "mode": "several",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.31,
+    "routingP95Ms": 0.38,
+    "trialMedianRangeMs": [
+     0.304,
+     0.348
+    ],
+    "routingTotalMs": 38.324,
+    "collisionMedianMs": 0.018,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.014,
+    "routingP95Ms": 0.016,
+    "trialMedianRangeMs": [
+     0.012,
+     0.015
+    ],
+    "routingTotalMs": 1.791,
+    "collisionMedianMs": 0.018,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 7196,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 21.398
+  },
+  {
+   "agents": 60,
+   "mode": "several",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.32,
+    "routingP95Ms": 0.379,
+    "trialMedianRangeMs": [
+     0.308,
+     0.346
+    ],
+    "routingTotalMs": 39.444,
+    "collisionMedianMs": 0.017,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.015,
+    "routingP95Ms": 0.029,
+    "trialMedianRangeMs": [
+     0.012,
+     0.018
+    ],
+    "routingTotalMs": 2.079,
+    "collisionMedianMs": 0.017,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 7196,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 18.973
+  },
+  {
+   "agents": 60,
+   "mode": "changing",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.302,
+    "routingP95Ms": 0.355,
+    "trialMedianRangeMs": [
+     0.289,
+     0.305
+    ],
+    "routingTotalMs": 35.325,
+    "collisionMedianMs": 0.019,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.015,
+    "routingP95Ms": 0.023,
+    "trialMedianRangeMs": [
+     0.013,
+     0.016
+    ],
+    "routingTotalMs": 2.058,
+    "collisionMedianMs": 0.019,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 7185,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 17.165
+  },
+  {
+   "agents": 60,
+   "mode": "changing",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.301,
+    "routingP95Ms": 0.378,
+    "trialMedianRangeMs": [
+     0.288,
+     0.307
+    ],
+    "routingTotalMs": 35.776,
+    "collisionMedianMs": 0.017,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.015,
+    "routingP95Ms": 0.031,
+    "trialMedianRangeMs": [
+     0.012,
+     0.016
+    ],
+    "routingTotalMs": 2.053,
+    "collisionMedianMs": 0.016,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 7185,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 17.426
+  },
+  {
+   "agents": 60,
+   "mode": "unique",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.319,
+    "routingP95Ms": 0.413,
+    "trialMedianRangeMs": [
+     0.294,
+     0.333
+    ],
+    "routingTotalMs": 40.342,
+    "collisionMedianMs": 0.017,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.016,
+    "routingP95Ms": 0.018,
+    "trialMedianRangeMs": [
+     0.013,
+     0.017
+    ],
+    "routingTotalMs": 2.47,
+    "collisionMedianMs": 0.016,
+    "sweeps": 60,
+    "typedArrayBytesAllocated": 460800,
+    "retainedCacheBytes": 230400,
+    "cache": {
+     "hits": 7140,
+     "misses": 60,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 60
+    }
+   },
+   "totalSpeedup": 16.333
+  },
+  {
+   "agents": 60,
+   "mode": "unique",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.324,
+    "routingP95Ms": 0.608,
+    "trialMedianRangeMs": [
+     0.312,
+     0.345
+    ],
+    "routingTotalMs": 46.094,
+    "collisionMedianMs": 0.017,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.017,
+    "routingP95Ms": 0.031,
+    "trialMedianRangeMs": [
+     0.014,
+     0.018
+    ],
+    "routingTotalMs": 2.882,
+    "collisionMedianMs": 0.016,
+    "sweeps": 60,
+    "typedArrayBytesAllocated": 460800,
+    "retainedCacheBytes": 230400,
+    "cache": {
+     "hits": 7140,
+     "misses": 60,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 60
+    }
+   },
+   "totalSpeedup": 15.994
+  },
+  {
+   "agents": 150,
+   "mode": "one",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.759,
+    "routingP95Ms": 0.91,
+    "trialMedianRangeMs": [
+     0.719,
+     0.83
+    ],
+    "routingTotalMs": 94.243,
+    "collisionMedianMs": 0.066,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.027,
+    "routingP95Ms": 0.036,
+    "trialMedianRangeMs": [
+     0.025,
+     0.034
+    ],
+    "routingTotalMs": 3.562,
+    "collisionMedianMs": 0.064,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 17999,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 26.458
+  },
+  {
+   "agents": 150,
+   "mode": "one",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.758,
+    "routingP95Ms": 0.962,
+    "trialMedianRangeMs": [
+     0.72,
+     0.819
+    ],
+    "routingTotalMs": 96.249,
+    "collisionMedianMs": 0.052,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.027,
+    "routingP95Ms": 0.055,
+    "trialMedianRangeMs": [
+     0.026,
+     0.028
+    ],
+    "routingTotalMs": 3.91,
+    "collisionMedianMs": 0.05,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 17999,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 24.616
+  },
+  {
+   "agents": 150,
+   "mode": "several",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.787,
+    "routingP95Ms": 0.989,
+    "trialMedianRangeMs": [
+     0.771,
+     0.872
+    ],
+    "routingTotalMs": 99.877,
+    "collisionMedianMs": 0.057,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.029,
+    "routingP95Ms": 0.053,
+    "trialMedianRangeMs": [
+     0.027,
+     0.031
+    ],
+    "routingTotalMs": 4.125,
+    "collisionMedianMs": 0.055,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 17996,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 24.213
+  },
+  {
+   "agents": 150,
+   "mode": "several",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.779,
+    "routingP95Ms": 1.161,
+    "trialMedianRangeMs": [
+     0.732,
+     0.821
+    ],
+    "routingTotalMs": 101.551,
+    "collisionMedianMs": 0.047,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.029,
+    "routingP95Ms": 0.054,
+    "trialMedianRangeMs": [
+     0.029,
+     0.031
+    ],
+    "routingTotalMs": 4.211,
+    "collisionMedianMs": 0.046,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 17996,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 24.116
+  },
+  {
+   "agents": 150,
+   "mode": "changing",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.732,
+    "routingP95Ms": 0.942,
+    "trialMedianRangeMs": [
+     0.727,
+     0.77
+    ],
+    "routingTotalMs": 90.249,
+    "collisionMedianMs": 0.053,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.028,
+    "routingP95Ms": 0.055,
+    "trialMedianRangeMs": [
+     0.028,
+     0.029
+    ],
+    "routingTotalMs": 3.97,
+    "collisionMedianMs": 0.051,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 17985,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 22.733
+  },
+  {
+   "agents": 150,
+   "mode": "changing",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.74,
+    "routingP95Ms": 0.96,
+    "trialMedianRangeMs": [
+     0.731,
+     0.787
+    ],
+    "routingTotalMs": 95.108,
+    "collisionMedianMs": 0.044,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.03,
+    "routingP95Ms": 0.058,
+    "trialMedianRangeMs": [
+     0.029,
+     0.031
+    ],
+    "routingTotalMs": 4.263,
+    "collisionMedianMs": 0.043,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 17985,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 22.31
+  },
+  {
+   "agents": 150,
+   "mode": "unique",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 0.874,
+    "routingP95Ms": 1.552,
+    "trialMedianRangeMs": [
+     0.832,
+     0.972
+    ],
+    "routingTotalMs": 123.259,
+    "collisionMedianMs": 0.049,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.034,
+    "routingP95Ms": 0.046,
+    "trialMedianRangeMs": [
+     0.034,
+     0.034
+    ],
+    "routingTotalMs": 5.453,
+    "collisionMedianMs": 0.044,
+    "sweeps": 150,
+    "typedArrayBytesAllocated": 1152000,
+    "retainedCacheBytes": 576000,
+    "cache": {
+     "hits": 17850,
+     "misses": 150,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 150
+    }
+   },
+   "totalSpeedup": 22.604
+  },
+  {
+   "agents": 150,
+   "mode": "unique",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.949,
+    "routingP95Ms": 2.445,
+    "trialMedianRangeMs": [
+     0.918,
+     0.978
+    ],
+    "routingTotalMs": 141.159,
+    "collisionMedianMs": 0.048,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.037,
+    "routingP95Ms": 0.186,
+    "trialMedianRangeMs": [
+     0.035,
+     0.04
+    ],
+    "routingTotalMs": 8.437,
+    "collisionMedianMs": 0.043,
+    "sweeps": 150,
+    "typedArrayBytesAllocated": 1152000,
+    "retainedCacheBytes": 576000,
+    "cache": {
+     "hits": 17850,
+     "misses": 150,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 150
+    }
+   },
+   "totalSpeedup": 16.731
+  },
+  {
+   "agents": 300,
+   "mode": "one",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 1.687,
+    "routingP95Ms": 2.855,
+    "trialMedianRangeMs": [
+     1.567,
+     1.809
+    ],
+    "routingTotalMs": 223.464,
+    "collisionMedianMs": 0.175,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.058,
+    "routingP95Ms": 0.105,
+    "trialMedianRangeMs": [
+     0.055,
+     0.063
+    ],
+    "routingTotalMs": 7.263,
+    "collisionMedianMs": 0.175,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 35999,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 30.767
+  },
+  {
+   "agents": 300,
+   "mode": "one",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.81,
+    "routingP95Ms": 2.746,
+    "trialMedianRangeMs": [
+     1.798,
+     1.832
+    ],
+    "routingTotalMs": 235.374,
+    "collisionMedianMs": 0.154,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.063,
+    "routingP95Ms": 0.107,
+    "trialMedianRangeMs": [
+     0.06,
+     0.066
+    ],
+    "routingTotalMs": 7.997,
+    "collisionMedianMs": 0.138,
+    "sweeps": 1,
+    "typedArrayBytesAllocated": 7680,
+    "retainedCacheBytes": 3840,
+    "cache": {
+     "hits": 35999,
+     "misses": 1,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 1
+    }
+   },
+   "totalSpeedup": 29.433
+  },
+  {
+   "agents": 300,
+   "mode": "several",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 1.689,
+    "routingP95Ms": 2.192,
+    "trialMedianRangeMs": [
+     1.57,
+     1.718
+    ],
+    "routingTotalMs": 213.061,
+    "collisionMedianMs": 0.159,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.064,
+    "routingP95Ms": 0.121,
+    "trialMedianRangeMs": [
+     0.059,
+     0.066
+    ],
+    "routingTotalMs": 8.426,
+    "collisionMedianMs": 0.165,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 35996,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 25.286
+  },
+  {
+   "agents": 300,
+   "mode": "several",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.581,
+    "routingP95Ms": 2.418,
+    "trialMedianRangeMs": [
+     1.537,
+     1.673
+    ],
+    "routingTotalMs": 203.235,
+    "collisionMedianMs": 0.116,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.061,
+    "routingP95Ms": 0.139,
+    "trialMedianRangeMs": [
+     0.059,
+     0.11
+    ],
+    "routingTotalMs": 8.284,
+    "collisionMedianMs": 0.117,
+    "sweeps": 4,
+    "typedArrayBytesAllocated": 30720,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 35996,
+     "misses": 4,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 24.533
+  },
+  {
+   "agents": 300,
+   "mode": "changing",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 1.564,
+    "routingP95Ms": 3.312,
+    "trialMedianRangeMs": [
+     1.468,
+     1.615
+    ],
+    "routingTotalMs": 221.519,
+    "collisionMedianMs": 0.135,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.058,
+    "routingP95Ms": 0.1,
+    "trialMedianRangeMs": [
+     0.056,
+     0.06
+    ],
+    "routingTotalMs": 7.874,
+    "collisionMedianMs": 0.128,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 35985,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 28.133
+  },
+  {
+   "agents": 300,
+   "mode": "changing",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.566,
+    "routingP95Ms": 2.082,
+    "trialMedianRangeMs": [
+     1.549,
+     1.665
+    ],
+    "routingTotalMs": 187.926,
+    "collisionMedianMs": 0.104,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.061,
+    "routingP95Ms": 0.1,
+    "trialMedianRangeMs": [
+     0.06,
+     0.062
+    ],
+    "routingTotalMs": 7.981,
+    "collisionMedianMs": 0.098,
+    "sweeps": 15,
+    "typedArrayBytesAllocated": 115200,
+    "retainedCacheBytes": 15360,
+    "cache": {
+     "hits": 35985,
+     "misses": 15,
+     "invalidations": 11,
+     "evictions": 0,
+     "entries": 4
+    }
+   },
+   "totalSpeedup": 23.547
+  },
+  {
+   "agents": 300,
+   "mode": "unique",
+   "placement": "clustered",
+   "perAgent": {
+    "routingMedianMs": 1.732,
+    "routingP95Ms": 2.152,
+    "trialMedianRangeMs": [
+     1.681,
+     1.81
+    ],
+    "routingTotalMs": 219.706,
+    "collisionMedianMs": 0.115,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.07,
+    "routingP95Ms": 0.126,
+    "trialMedianRangeMs": [
+     0.067,
+     0.073
+    ],
+    "routingTotalMs": 11.866,
+    "collisionMedianMs": 0.109,
+    "sweeps": 300,
+    "typedArrayBytesAllocated": 2304000,
+    "retainedCacheBytes": 1152000,
+    "cache": {
+     "hits": 35700,
+     "misses": 300,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 300
+    }
+   },
+   "totalSpeedup": 18.516
+  },
+  {
+   "agents": 300,
+   "mode": "unique",
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.771,
+    "routingP95Ms": 2.317,
+    "trialMedianRangeMs": [
+     1.718,
+     1.83
+    ],
+    "routingTotalMs": 224.634,
+    "collisionMedianMs": 0.101,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.071,
+    "routingP95Ms": 0.117,
+    "trialMedianRangeMs": [
+     0.071,
+     0.074
+    ],
+    "routingTotalMs": 11.423,
+    "collisionMedianMs": 0.092,
+    "sweeps": 300,
+    "typedArrayBytesAllocated": 2304000,
+    "retainedCacheBytes": 1152000,
+    "cache": {
+     "hits": 35700,
+     "misses": 300,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 300
+    }
+   },
+   "totalSpeedup": 19.665
+  }
+ ],
+ "crossover": [
+  {
+   "agents": 12,
+   "mode": "churn",
+   "distinct": 1,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.066,
+    "routingP95Ms": 0.079,
+    "trialMedianRangeMs": [
+     0.062,
+     0.078
+    ],
+    "routingTotalMs": 8.252,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.01,
+    "routingP95Ms": 0.013,
+    "trialMedianRangeMs": [
+     0.01,
+     0.011
+    ],
+    "routingTotalMs": 1.294,
+    "collisionMedianMs": 0.003,
+    "sweeps": 120,
+    "typedArrayBytesAllocated": 921600,
+    "retainedCacheBytes": 460800,
+    "cache": {
+     "hits": 1320,
+     "misses": 120,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 120
+    }
+   },
+   "totalSpeedup": 6.377
+  },
+  {
+   "agents": 12,
+   "mode": "churn",
+   "distinct": 4,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.07,
+    "routingP95Ms": 0.083,
+    "trialMedianRangeMs": [
+     0.066,
+     0.081
+    ],
+    "routingTotalMs": 8.893,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.03,
+    "routingP95Ms": 0.042,
+    "trialMedianRangeMs": [
+     0.029,
+     0.031
+    ],
+    "routingTotalMs": 3.728,
+    "collisionMedianMs": 0.003,
+    "sweeps": 480,
+    "typedArrayBytesAllocated": 3686400,
+    "retainedCacheBytes": 1843200,
+    "cache": {
+     "hits": 960,
+     "misses": 480,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 480
+    }
+   },
+   "totalSpeedup": 2.385
+  },
+  {
+   "agents": 12,
+   "mode": "churn",
+   "distinct": 12,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.077,
+    "routingP95Ms": 0.113,
+    "trialMedianRangeMs": [
+     0.072,
+     0.078
+    ],
+    "routingTotalMs": 9.874,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 5529600,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.085,
+    "routingP95Ms": 0.112,
+    "trialMedianRangeMs": [
+     0.081,
+     0.093
+    ],
+    "routingTotalMs": 10.793,
+    "collisionMedianMs": 0.003,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 11059200,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 0,
+     "misses": 1440,
+     "invalidations": 0,
+     "evictions": 928,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 0.915
+  },
+  {
+   "agents": 60,
+   "mode": "churn",
+   "distinct": 1,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.308,
+    "routingP95Ms": 0.35,
+    "trialMedianRangeMs": [
+     0.293,
+     0.329
+    ],
+    "routingTotalMs": 37.219,
+    "collisionMedianMs": 0.016,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.025,
+    "routingP95Ms": 0.032,
+    "trialMedianRangeMs": [
+     0.023,
+     0.028
+    ],
+    "routingTotalMs": 3.149,
+    "collisionMedianMs": 0.016,
+    "sweeps": 120,
+    "typedArrayBytesAllocated": 921600,
+    "retainedCacheBytes": 460800,
+    "cache": {
+     "hits": 7080,
+     "misses": 120,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 120
+    }
+   },
+   "totalSpeedup": 11.819
+  },
+  {
+   "agents": 60,
+   "mode": "churn",
+   "distinct": 4,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.31,
+    "routingP95Ms": 0.373,
+    "trialMedianRangeMs": [
+     0.303,
+     0.345
+    ],
+    "routingTotalMs": 38.418,
+    "collisionMedianMs": 0.017,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.044,
+    "routingP95Ms": 0.05,
+    "trialMedianRangeMs": [
+     0.04,
+     0.045
+    ],
+    "routingTotalMs": 5.391,
+    "collisionMedianMs": 0.016,
+    "sweeps": 480,
+    "typedArrayBytesAllocated": 3686400,
+    "retainedCacheBytes": 1843200,
+    "cache": {
+     "hits": 6720,
+     "misses": 480,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 480
+    }
+   },
+   "totalSpeedup": 7.126
+  },
+  {
+   "agents": 60,
+   "mode": "churn",
+   "distinct": 12,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.328,
+    "routingP95Ms": 0.41,
+    "trialMedianRangeMs": [
+     0.322,
+     0.358
+    ],
+    "routingTotalMs": 41.906,
+    "collisionMedianMs": 0.016,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.097,
+    "routingP95Ms": 0.147,
+    "trialMedianRangeMs": [
+     0.093,
+     0.1
+    ],
+    "routingTotalMs": 12.199,
+    "collisionMedianMs": 0.016,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 11059200,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 5760,
+     "misses": 1440,
+     "invalidations": 0,
+     "evictions": 928,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 3.435
+  },
+  {
+   "agents": 60,
+   "mode": "churn",
+   "distinct": 60,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.358,
+    "routingP95Ms": 0.448,
+    "trialMedianRangeMs": [
+     0.338,
+     0.38
+    ],
+    "routingTotalMs": 45.966,
+    "collisionMedianMs": 0.017,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 27648000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.422,
+    "routingP95Ms": 0.561,
+    "trialMedianRangeMs": [
+     0.408,
+     0.441
+    ],
+    "routingTotalMs": 51.516,
+    "collisionMedianMs": 0.017,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 55296000,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 0,
+     "misses": 7200,
+     "invalidations": 0,
+     "evictions": 6688,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 0.892
+  },
+  {
+   "agents": 150,
+   "mode": "churn",
+   "distinct": 1,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.738,
+    "routingP95Ms": 0.907,
+    "trialMedianRangeMs": [
+     0.729,
+     0.767
+    ],
+    "routingTotalMs": 93.098,
+    "collisionMedianMs": 0.044,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.053,
+    "routingP95Ms": 0.072,
+    "trialMedianRangeMs": [
+     0.052,
+     0.061
+    ],
+    "routingTotalMs": 6.571,
+    "collisionMedianMs": 0.041,
+    "sweeps": 120,
+    "typedArrayBytesAllocated": 921600,
+    "retainedCacheBytes": 460800,
+    "cache": {
+     "hits": 17880,
+     "misses": 120,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 120
+    }
+   },
+   "totalSpeedup": 14.168
+  },
+  {
+   "agents": 150,
+   "mode": "churn",
+   "distinct": 4,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.78,
+    "routingP95Ms": 0.946,
+    "trialMedianRangeMs": [
+     0.742,
+     0.824
+    ],
+    "routingTotalMs": 98.875,
+    "collisionMedianMs": 0.044,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.071,
+    "routingP95Ms": 0.081,
+    "trialMedianRangeMs": [
+     0.065,
+     0.075
+    ],
+    "routingTotalMs": 9.02,
+    "collisionMedianMs": 0.042,
+    "sweeps": 480,
+    "typedArrayBytesAllocated": 3686400,
+    "retainedCacheBytes": 1843200,
+    "cache": {
+     "hits": 17520,
+     "misses": 480,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 480
+    }
+   },
+   "totalSpeedup": 10.962
+  },
+  {
+   "agents": 150,
+   "mode": "churn",
+   "distinct": 12,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.78,
+    "routingP95Ms": 0.948,
+    "trialMedianRangeMs": [
+     0.77,
+     0.839
+    ],
+    "routingTotalMs": 99.675,
+    "collisionMedianMs": 0.044,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.119,
+    "routingP95Ms": 0.136,
+    "trialMedianRangeMs": [
+     0.109,
+     0.126
+    ],
+    "routingTotalMs": 14.396,
+    "collisionMedianMs": 0.042,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 11059200,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 16560,
+     "misses": 1440,
+     "invalidations": 0,
+     "evictions": 928,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 6.924
+  },
+  {
+   "agents": 150,
+   "mode": "churn",
+   "distinct": 60,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.855,
+    "routingP95Ms": 1.033,
+    "trialMedianRangeMs": [
+     0.841,
+     0.922
+    ],
+    "routingTotalMs": 106.902,
+    "collisionMedianMs": 0.044,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.433,
+    "routingP95Ms": 0.556,
+    "trialMedianRangeMs": [
+     0.423,
+     0.447
+    ],
+    "routingTotalMs": 54.75,
+    "collisionMedianMs": 0.044,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 55296000,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 10800,
+     "misses": 7200,
+     "invalidations": 0,
+     "evictions": 6688,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 1.953
+  },
+  {
+   "agents": 150,
+   "mode": "churn",
+   "distinct": 150,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 0.881,
+    "routingP95Ms": 1.094,
+    "trialMedianRangeMs": [
+     0.849,
+     0.91
+    ],
+    "routingTotalMs": 112.83,
+    "collisionMedianMs": 0.045,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 69120000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 1.015,
+    "routingP95Ms": 1.361,
+    "trialMedianRangeMs": [
+     0.994,
+     1.068
+    ],
+    "routingTotalMs": 126.372,
+    "collisionMedianMs": 0.046,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 0,
+     "misses": 18000,
+     "invalidations": 0,
+     "evictions": 17488,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 0.893
+  },
+  {
+   "agents": 300,
+   "mode": "churn",
+   "distinct": 1,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.493,
+    "routingP95Ms": 1.88,
+    "trialMedianRangeMs": [
+     1.464,
+     1.543
+    ],
+    "routingTotalMs": 190.561,
+    "collisionMedianMs": 0.1,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.114,
+    "routingP95Ms": 0.148,
+    "trialMedianRangeMs": [
+     0.099,
+     0.12
+    ],
+    "routingTotalMs": 13.756,
+    "collisionMedianMs": 0.095,
+    "sweeps": 120,
+    "typedArrayBytesAllocated": 921600,
+    "retainedCacheBytes": 460800,
+    "cache": {
+     "hits": 35880,
+     "misses": 120,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 120
+    }
+   },
+   "totalSpeedup": 13.853
+  },
+  {
+   "agents": 300,
+   "mode": "churn",
+   "distinct": 4,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.491,
+    "routingP95Ms": 1.874,
+    "trialMedianRangeMs": [
+     1.476,
+     1.565
+    ],
+    "routingTotalMs": 191.146,
+    "collisionMedianMs": 0.099,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.117,
+    "routingP95Ms": 0.139,
+    "trialMedianRangeMs": [
+     0.11,
+     0.121
+    ],
+    "routingTotalMs": 14.416,
+    "collisionMedianMs": 0.093,
+    "sweeps": 480,
+    "typedArrayBytesAllocated": 3686400,
+    "retainedCacheBytes": 1843200,
+    "cache": {
+     "hits": 35520,
+     "misses": 480,
+     "invalidations": 0,
+     "evictions": 0,
+     "entries": 480
+    }
+   },
+   "totalSpeedup": 13.259
+  },
+  {
+   "agents": 300,
+   "mode": "churn",
+   "distinct": 12,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.585,
+    "routingP95Ms": 2.27,
+    "trialMedianRangeMs": [
+     1.517,
+     1.692
+    ],
+    "routingTotalMs": 213.973,
+    "collisionMedianMs": 0.101,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.164,
+    "routingP95Ms": 0.259,
+    "trialMedianRangeMs": [
+     0.155,
+     0.174
+    ],
+    "routingTotalMs": 21.37,
+    "collisionMedianMs": 0.093,
+    "sweeps": 1440,
+    "typedArrayBytesAllocated": 11059200,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 34560,
+     "misses": 1440,
+     "invalidations": 0,
+     "evictions": 928,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 10.013
+  },
+  {
+   "agents": 300,
+   "mode": "churn",
+   "distinct": 60,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.771,
+    "routingP95Ms": 2.417,
+    "trialMedianRangeMs": [
+     1.728,
+     1.922
+    ],
+    "routingTotalMs": 223.056,
+    "collisionMedianMs": 0.105,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 0.51,
+    "routingP95Ms": 0.727,
+    "trialMedianRangeMs": [
+     0.49,
+     0.521
+    ],
+    "routingTotalMs": 65.693,
+    "collisionMedianMs": 0.101,
+    "sweeps": 7200,
+    "typedArrayBytesAllocated": 55296000,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 28800,
+     "misses": 7200,
+     "invalidations": 0,
+     "evictions": 6688,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 3.395
+  },
+  {
+   "agents": 300,
+   "mode": "churn",
+   "distinct": 150,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.798,
+    "routingP95Ms": 2.291,
+    "trialMedianRangeMs": [
+     1.731,
+     1.842
+    ],
+    "routingTotalMs": 223.47,
+    "collisionMedianMs": 0.101,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 1.096,
+    "routingP95Ms": 1.415,
+    "trialMedianRangeMs": [
+     1.071,
+     1.125
+    ],
+    "routingTotalMs": 142.123,
+    "collisionMedianMs": 0.1,
+    "sweeps": 18000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 18000,
+     "misses": 18000,
+     "invalidations": 0,
+     "evictions": 17488,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 1.572
+  },
+  {
+   "agents": 300,
+   "mode": "churn",
+   "distinct": 300,
+   "placement": "dispersed",
+   "perAgent": {
+    "routingMedianMs": 1.744,
+    "routingP95Ms": 2.15,
+    "trialMedianRangeMs": [
+     1.718,
+     1.785
+    ],
+    "routingTotalMs": 219.637,
+    "collisionMedianMs": 0.098,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 138240000,
+    "retainedCacheBytes": 0,
+    "cache": null
+   },
+   "shared": {
+    "routingMedianMs": 2.073,
+    "routingP95Ms": 2.877,
+    "trialMedianRangeMs": [
+     2.032,
+     2.107
+    ],
+    "routingTotalMs": 260.009,
+    "collisionMedianMs": 0.103,
+    "sweeps": 36000,
+    "typedArrayBytesAllocated": 276480000,
+    "retainedCacheBytes": 1966080,
+    "cache": {
+     "hits": 0,
+     "misses": 36000,
+     "invalidations": 0,
+     "evictions": 35488,
+     "entries": 512
+    }
+   },
+   "totalSpeedup": 0.845
+  }
+ ],
+ "setupTeardown": {
+  "cycles": 30,
+  "first": {
+   "arrayBuffers": 152715,
+   "heapUsed": 7616072
+  },
+  "last": {
+   "arrayBuffers": 152715,
+   "heapUsed": 7662080
+  },
+  "maxArrayBuffers": 152715
+ }
+}
