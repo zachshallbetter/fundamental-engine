@@ -6,6 +6,7 @@ import '../styles/ds-tokens.css';
 import DataConsole from '../components/DataConsole.astro';
 import { ogImageForPath, ogImageAltForPath } from '../lib/og-cards';
 interface Props {
+  skipTarget?: string;
   title?: string;
   description?: string;
   ogImage?: string;
@@ -27,6 +28,7 @@ const {
   ogImageAlt,
   robots = 'index, follow',
   ogType = 'website',
+  skipTarget = 'main',
   canonical: canonicalProp,
   jsonLd,
 } = Astro.props;
@@ -189,9 +191,8 @@ const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/eli5' || A
   <body>
     <!-- skip navigation: the first focusable element on every page. Visually hidden
          until focused so keyboard users can jump past the nav/sidebar directly to the
-         main content landmark. The #main anchor is placed on the primary <main> (or
-         the home page's manual-shell <div>) by each layout/page. -->
-    <a class="skip-link" href="#main">Skip to content</a>
+         main content landmark. Pages with a named landmark supply its ID as skipTarget. -->
+    <a class="skip-link" href={`#${skipTarget}`}>Skip to content</a>
     <!-- the CSS gradient is color ambiance; the live <field-root> renders the
          particle field over it, reacting to [data-body] elements on the page.
          transition:persist keeps the engine running across client-side navigation —

@@ -6,8 +6,8 @@ const description =
   'The same reciprocal field engine that drives the DOM, rendered headless as a volumetric THREE.Points swarm with @fundamental-engine/three.';
 ---
 
-<Base title={title} description={description}>
-  <main id="three-main" class="three-demo">
+<Base skipTarget="three-main" title={title} description={description}>
+  <main id="three-main" tabindex="-1" class="three-demo">
     <header class="three-demo__head">
       <h1>Fundamental in Three.js</h1>
       <p>
@@ -17,6 +17,7 @@ const description =
         engine's optional depth lane gives the swarm real depth, which the layer maps into the scene.
         <strong>Move your pointer over the field</strong> — the matter attends to it, gathering and
         heating toward the point; click to burst.
+        <a href="/pollinate/">See how individual meshes respond in Pollinate</a>.
       </p>
       <div class="three-demo__controls">
         <button type="button" data-action="burst">Burst</button>
